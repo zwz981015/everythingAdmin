@@ -1,0 +1,64 @@
+package com.everything.system.controller;
+
+import com.everything.common.result.Result;
+import com.everything.system.service.AuthService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
+
+/**
+ * 认证控制器
+ */
+@RequiredArgsConstructor
+@RestController
+@RequestMapping("/api/auth")
+public class AuthController {
+
+    private final AuthService authService;
+
+    /**
+     * 用户登录
+     */
+    @PostMapping("/login")
+    public Result<Map<String, Object>> login(@Validated @RequestBody Map<String, String> loginRequest) {
+        String username = loginRequest.get("username");
+        String password = loginRequest.get("password");
+        Map<String, Object> result = authService.login(username, password);
+        return Result.success("登录成功", result);
+    }
+
+    /**
+     * 用户登出
+     */
+    @PostMapping("/logout")
+    public Result<Void> logout() {
+        authService.logout();
+        Result<Void> result = Result.success();
+        result.setMessage("登出成功");
+        return result;
+    }
+
+    /**
+     * 获取当前用户信息
+     */
+    @GetMapping("/userinfo")
+    public Result<Map<String, Object>> getUserInfo() {
+        Map<String, Object> userInfo = authService.getUserInfo();
+        return Result.success(userInfo);
+    }
+
+    /**
+     * 修改密码
+     */
+    @PutMapping("/password")
+    public Result<Void> changePassword(@RequestBody Map<String, String> passwordRequest) {
+        String oldPassword = passwordRequest.get("oldPassword");
+        String newPassword = passwordRequest.get("newPassword");
+        authService.changePassword(oldPassword, newPassword);
+        Result<Void> result = Result.success();
+        result.setMessage("密码修改成功");
+        return result;
+    }
+}
