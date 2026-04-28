@@ -1,11 +1,16 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import type { UserInfo } from '@/api/types'
+import type { MenuTreeNode } from '@/api/types'
 import { authApi } from '@/api/modules/auth'
+import { menuApi } from '@/api/modules/menu'
+import { permissionApi } from '@/api/modules/permission'
 
 export const useUserStore = defineStore('user', () => {
   const token = ref(localStorage.getItem('token') || '')
   const userInfo = ref<UserInfo | null>(null)
+  const menus = ref<MenuTreeNode[]>([])
+  const buttonPermissions = ref<string[]>([])
 
   const setToken = (newToken: string) => {
     token.value = newToken
@@ -16,18 +21,48 @@ export const useUserStore = defineStore('user', () => {
     userInfo.value = info
   }
 
+  const setMenus = (menuList: MenuTreeNode[]) => {
+    menus.value = menuList
+  }
+
   const login = async (username: string, password: string) => {
     const res = await authApi.login({ username, password })
     setToken(res.data.token)
     setUserInfo(res.data.userInfo)
+    // 登录后获取菜单和按钮权限
+    await Promise.all([fetchMenus(), fetchButtonPermissions()])
     return res
+  }
+
+  const fetchMenus = async () => {
+    try {
+      const res = await menuApi.userMenus()
+      if (res.data) {
+        setMenus(res.data)
+      }
+    } catch (e) {
+      console.error('获取菜单失败', e)
+    }
   }
 
   const logout = async () => {
     await authApi.logout()
     token.value = ''
     userInfo.value = null
+    menus.value = []
+    buttonPermissions.value = []
     localStorage.removeItem('token')
+  }
+
+  const fetchButtonPermissions = async () => {
+    try {
+      const res = await permissionApi.getButtons()
+      if (res.data) {
+        buttonPermissions.value = res.data
+      }
+    } catch (e) {
+      console.error('获取按钮权限失败', e)
+    }
   }
 
   const getUserInfo = async () => {
@@ -39,10 +74,15 @@ export const useUserStore = defineStore('user', () => {
   return {
     token,
     userInfo,
+    menus,
+    buttonPermissions,
     setToken,
     setUserInfo,
+    setMenus,
     login,
     logout,
-    getUserInfo
+    getUserInfo,
+    fetchMenus,
+    fetchButtonPermissions
   }
 })

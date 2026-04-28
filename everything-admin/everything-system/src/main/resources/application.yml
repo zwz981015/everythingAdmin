@@ -1,16 +1,19 @@
 server:
-  port: 8080
+  port: 8088
+  servlet:
+    context-path: /api
 
 spring:
   application:
     name: everything-admin
-  autoconfigure:
-    exclude:
-      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
-      - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
+  http:
+    encoding:
+      enabled: true
+      charset: UTF-8
+      force: true
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/everything_admin?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    url: jdbc:mysql://localhost:3306/everything_admin?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
     username: root
     password: root
   data:
@@ -28,7 +31,7 @@ mybatis-plus:
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
 
 jwt:
-  secret: everything-admin-secret-key-change-in-production
+  secret: ${JWT_SECRET:}  # 必须设置环境变量 JWT_SECRET
   expiration: 86400000
 
 logging:

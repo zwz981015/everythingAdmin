@@ -10,6 +10,7 @@
             #{roleId}
         </foreach>
         AND m.deleted = 0 AND m.status = 1
+        ORDER BY m.sort ASC
     </select>
 
 </mapper>

@@ -1,6 +1,7 @@
 package com.everything.system.controller;
 
 import com.everything.common.result.Result;
+import com.everything.system.aspect.OperLog;
 import com.everything.system.service.AuthService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
@@ -13,7 +14,7 @@ import java.util.Map;
  */
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/api/auth")
+@RequestMapping("/auth")
 public class AuthController {
 
     private final AuthService authService;
@@ -59,6 +60,21 @@ public class AuthController {
         authService.changePassword(oldPassword, newPassword);
         Result<Void> result = Result.success();
         result.setMessage("密码修改成功");
+        return result;
+    }
+
+    /**
+     * 更新个人资料
+     */
+    @OperLog("更新个人资料")
+    @PutMapping("/profile")
+    public Result<Void> updateProfile(@RequestBody Map<String, String> profileRequest) {
+        String nickname = profileRequest.get("nickname");
+        String email = profileRequest.get("email");
+        String phone = profileRequest.get("phone");
+        authService.updateProfile(nickname, email, phone);
+        Result<Void> result = Result.success();
+        result.setMessage("资料更新成功");
         return result;
     }
 }

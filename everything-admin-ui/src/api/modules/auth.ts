@@ -16,5 +16,9 @@ export const authApi = {
 
   changePassword(data: { oldPassword: string; newPassword: string }) {
     return request.put('/auth/password', data)
+  },
+
+  updateProfile(data: { nickname: string; email: string; phone: string }) {
+    return request.put('/auth/profile', data)
   }
 }

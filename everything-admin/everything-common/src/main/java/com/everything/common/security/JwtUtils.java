@@ -23,7 +23,7 @@ import java.util.function.Function;
 @Component
 public class JwtUtils {
 
-    @Value("${jwt.secret:everything-admin-secret-key-change-in-production}")
+    @Value("${jwt.secret:}")
     private String secret;
 
     @Value("${jwt.expiration:86400000}")
@@ -33,12 +33,20 @@ public class JwtUtils {
 
     @PostConstruct
     public void init() {
-        // 确保密钥长度足够
-        String paddedSecret = secret;
-        while (paddedSecret.getBytes(StandardCharsets.UTF_8).length < 32) {
-            paddedSecret += secret;
+        if (secret == null || secret.isBlank()) {
+            throw new IllegalStateException("JWT_SECRET 环境变量必须设置！请设置一个至少32字符的密钥。");
         }
-        this.secretKey = Keys.hmacShaKeyFor(paddedSecret.getBytes(StandardCharsets.UTF_8));
+        byte[] secretBytes = secret.getBytes(StandardCharsets.UTF_8);
+        if (secretBytes.length < 32) {
+            // 如果密钥太短，使用重复填充到32字节
+            StringBuilder padded = new StringBuilder(secret);
+            while (padded.length() < 32) {
+                padded.append(secret);
+            }
+            this.secretKey = Keys.hmacShaKeyFor(padded.toString().getBytes(StandardCharsets.UTF_8));
+        } else {
+            this.secretKey = Keys.hmacShaKeyFor(secretBytes);
+        }
     }
 
     /**
