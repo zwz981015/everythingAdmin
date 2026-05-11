@@ -38,15 +38,9 @@ public class JwtUtils {
         }
         byte[] secretBytes = secret.getBytes(StandardCharsets.UTF_8);
         if (secretBytes.length < 32) {
-            // 如果密钥太短，使用重复填充到32字节
-            StringBuilder padded = new StringBuilder(secret);
-            while (padded.length() < 32) {
-                padded.append(secret);
-            }
-            this.secretKey = Keys.hmacShaKeyFor(padded.toString().getBytes(StandardCharsets.UTF_8));
-        } else {
-            this.secretKey = Keys.hmacShaKeyFor(secretBytes);
+            throw new IllegalStateException("JWT_SECRET 长度至少32字符，当前长度: " + secretBytes.length);
         }
+        this.secretKey = Keys.hmacShaKeyFor(secretBytes);
     }
 
     /**

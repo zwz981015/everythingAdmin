@@ -1,6 +1,8 @@
 export interface LoginRequest {
   username: string
   password: string
+  captchaKey?: string
+  captchaCode?: string
 }
 
 export interface LoginResponse {
@@ -43,6 +45,7 @@ export interface User {
   nickname: string
   email?: string
   phone?: string
+  gender?: string
   avatar?: string
   status: number
   deptId?: number
@@ -59,6 +62,7 @@ export interface UserQuery {
   nickname?: string
   status?: number
   deptId?: number
+  gender?: string
 }
 
 // 角色管理
@@ -144,4 +148,108 @@ export interface PageQuery {
   pageNum?: number
   pageSize?: number
   [key: string]: any
+}
+
+// 代码生成
+export interface GenTable {
+  tableId?: number
+  tableName?: string
+  tableComment?: string
+  className?: string
+  tplCategory?: string
+  packageName?: string
+  moduleName?: string
+  businessName?: string
+  functionName?: string
+  functionAuthor?: string
+  genType?: string
+  genPath?: string
+  options?: string
+  createBy?: string
+  createTime?: string
+  updateBy?: string
+  updateTime?: string
+}
+
+export interface GenTableQuery {
+  tableName?: string
+  tableComment?: string
+}
+
+export interface GenTableColumn {
+  columnId?: number
+  tableId?: number
+  columnName?: string
+  columnComment?: string
+  columnType?: string
+  javaType?: string
+  javaField?: string
+  isPk?: string
+  isIncrement?: string
+  isRequired?: string
+  isInsert?: string
+  isEdit?: string
+  isList?: string
+  isQuery?: string
+  queryType?: string
+  htmlType?: string
+  dictType?: string
+  sort?: number
+  createBy?: string
+  createTime?: string
+  updateBy?: string
+  updateTime?: string
+}
+
+// 定时任务
+export interface Job {
+  jobId?: number
+  jobName: string
+  jobGroup: string
+  invokeTarget: string
+  cronExpression: string
+  misfirePolicy?: string
+  concurrent?: number
+  status: number
+  createBy?: string
+  createTime?: string
+  updateBy?: string
+  updateTime?: string
+  remark?: string
+}
+
+export interface JobQuery {
+  jobName?: string
+  jobGroup?: string
+  status?: number
+}
+
+export interface JobLog {
+  jobLogId?: number
+  jobId: number
+  jobName: string
+  jobGroup: string
+  invokeTarget: string
+  jobMessage?: string
+  status: number
+  exceptionInfo?: string
+  startTime?: string
+  stopTime?: string
+  createTime?: string
+}
+
+export interface JobLogQuery {
+  jobName?: string
+  jobGroup?: string
+  status?: number
+}
+
+// Excel导入导出结果
+export interface ExcelResultVO {
+  success: boolean
+  message: string
+  totalRows: number
+  successRows: number
+  failRows: number
+  errors?: string[]
 }

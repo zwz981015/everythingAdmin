@@ -266,3 +266,89 @@ VALUES
     ('sys.upload.maxSize',   '10',                    'number',  'upload', '上传文件最大大小（MB）',    1, 'system'),
     ('sys.upload.allowTypes','jpg,jpeg,png,gif,pdf',  'string',  'upload', '允许上传的文件类型',        1, 'system'),
     ('sys.log.retain.days',  '90',                    'number',  'log',    '日志保留天数',              1, 'system');
+
+-- ============================================================
+-- 定时任务表 sys_job
+-- ============================================================
+CREATE TABLE IF NOT EXISTS sys_job (
+    job_id          BIGINT       PRIMARY KEY AUTO_INCREMENT COMMENT '任务ID',
+    job_name        VARCHAR(64)  NOT NULL DEFAULT '' COMMENT '任务名称',
+    job_group       VARCHAR(64)  NOT NULL DEFAULT 'DEFAULT' COMMENT '任务组名',
+    invoke_target   VARCHAR(500) NOT NULL COMMENT '调用目标字符串',
+    cron_expression VARCHAR(255) NOT NULL DEFAULT '' COMMENT 'cron执行表达式',
+    misfire_policy  VARCHAR(20)  DEFAULT '3' COMMENT '计划执行错误策略（1立即执行 2执行一次 3放弃执行）',
+    concurrent      TINYINT      DEFAULT 1 COMMENT '是否并发执行（0允许 1禁止）',
+    status          TINYINT      DEFAULT 1 COMMENT '状态（0暂停 1正常）',
+    create_by       VARCHAR(64)  DEFAULT '' COMMENT '创建者',
+    create_time     DATETIME     DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_by       VARCHAR(64)  DEFAULT '' COMMENT '更新者',
+    update_time     DATETIME     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    remark          VARCHAR(500) DEFAULT '' COMMENT '备注信息',
+    deleted         TINYINT      DEFAULT 0 COMMENT '是否删除',
+    INDEX idx_status (status),
+    INDEX idx_job_group (job_group)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='定时任务表';
+
+-- ============================================================
+-- 定时任务日志表 sys_job_log
+-- ============================================================
+CREATE TABLE IF NOT EXISTS sys_job_log (
+    job_log_id      BIGINT       PRIMARY KEY AUTO_INCREMENT COMMENT '任务日志ID',
+    job_id          BIGINT       NOT NULL COMMENT '任务ID',
+    job_name        VARCHAR(64)  NOT NULL DEFAULT '' COMMENT '任务名称',
+    job_group       VARCHAR(64)  NOT NULL DEFAULT 'DEFAULT' COMMENT '任务组名',
+    invoke_target   VARCHAR(500) NOT NULL COMMENT '调用目标字符串',
+    job_message     VARCHAR(500) DEFAULT '' COMMENT '日志信息',
+    status          TINYINT      DEFAULT 1 COMMENT '执行状态（0失败 1正常）',
+    exception_info  TEXT         COMMENT '异常信息',
+    start_time      DATETIME     COMMENT '开始时间',
+    stop_time       DATETIME     COMMENT '结束时间',
+    create_time     DATETIME     DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    INDEX idx_job_id (job_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='定时任务日志表';
+
+-- 定时任务菜单
+INSERT INTO sys_menu (id, parent_id, name, code, type, path, component, icon, sort, visible, status, create_time, update_time, deleted)
+VALUES
+(200, 1, '定时任务', NULL, 'dir', 'system/job', NULL, 'Timer', 6, 1, 1, NOW(), NOW(), 0),
+(201, 200, '任务管理', 'system:job:list', 'menu', 'system/job', 'system/job/index.vue', 'Timer', 1, 1, 1, NOW(), NOW(), 0),
+(202, 200, '任务日志', 'system:job:log', 'menu', 'system/job-log', 'system/job/jobLog.vue', 'Document', 2, 1, 1, NOW(), NOW(), 0),
+(2011, 201, '任务查询', 'system:job:query', 'button', '', NULL, NULL, 1, 1, 1, NOW(), NOW(), 0),
+(2012, 201, '任务新增', 'system:job:add', 'button', '', NULL, NULL, 2, 1, 1, NOW(), NOW(), 0),
+(2013, 201, '任务修改', 'system:job:edit', 'button', '', NULL, NULL, 3, 1, 1, NOW(), NOW(), 0),
+(2014, 201, '任务删除', 'system:job:remove', 'button', '', NULL, NULL, 4, 1, 1, NOW(), NOW(), 0),
+(2015, 201, '任务导出', 'system:job:export', 'button', '', NULL, NULL, 5, 1, 1, NOW(), NOW(), 0),
+(2016, 201, '任务暂停', 'system:job:pause', 'button', '', NULL, NULL, 6, 1, 1, NOW(), NOW(), 0),
+(2017, 201, '任务恢复', 'system:job:resume', 'button', '', NULL, NULL, 7, 1, 1, NOW(), NOW(), 0),
+(2018, 201, '任务执行', 'system:job:run', 'button', '', NULL, NULL, 8, 1, 1, NOW(), NOW(), 0);
+
+INSERT INTO sys_role_menu (role_id, menu_id)
+SELECT 1, id FROM sys_menu WHERE id BETWEEN 200 AND 202 OR id BETWEEN 2011 AND 2018;
+
+-- ============================================================
+-- 文件管理表 sys_file
+-- ============================================================
+CREATE TABLE IF NOT EXISTS sys_file (
+    file_id         BIGINT       PRIMARY KEY AUTO_INCREMENT COMMENT '文件ID',
+    file_name       VARCHAR(255) NOT NULL COMMENT '存储文件名',
+    original_name   VARCHAR(255) NOT NULL COMMENT '原始文件名',
+    file_path       VARCHAR(500) NOT NULL COMMENT '文件路径/URL',
+    file_size       BIGINT       NOT NULL DEFAULT 0 COMMENT '文件大小(字节)',
+    file_type       VARCHAR(50)  DEFAULT '' COMMENT '文件扩展名',
+    mime_type       VARCHAR(100) DEFAULT '' COMMENT 'MIME类型',
+    storage_type    VARCHAR(20)  DEFAULT 's3' COMMENT '存储类型(local/s3)',
+    create_by       VARCHAR(64)  DEFAULT '' COMMENT '上传人',
+    create_time     DATETIME     DEFAULT CURRENT_TIMESTAMP COMMENT '上传时间',
+    deleted         TINYINT      DEFAULT 0 COMMENT '逻辑删除(0正常 1删除)'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='文件管理表';
+
+-- 文件管理菜单
+INSERT INTO sys_menu (id, parent_id, name, code, type, path, component, icon, sort, visible, status, create_time, update_time, deleted)
+VALUES
+(210, 1, '文件管理', 'system:file:list', 'C', '/system/file', 'system/file/index', 'Folder', 7, 1, 1, NOW(), NOW(), 0),
+(211, 210, '文件上传', 'system:file:upload', 'F', NULL, NULL, NULL, 1, 1, 1, NOW(), NOW(), 0),
+(212, 210, '文件下载', 'system:file:download', 'F', NULL, NULL, NULL, 2, 1, 1, NOW(), NOW(), 0),
+(213, 210, '文件删除', 'system:file:delete', 'F', NULL, NULL, NULL, 3, 1, 1, NOW(), NOW(), 0);
+
+INSERT INTO sys_role_menu (role_id, menu_id)
+SELECT 1, id FROM sys_menu WHERE id BETWEEN 210 AND 213;

@@ -1,3 +1,9 @@
+/* Global Styles - Import Order Matters */
+@import './variables.css';
+@import './element-plus.css';
+@import './common.css';
+
+/* Base reset */
 * {
   margin: 0;
   padding: 0;
@@ -9,4 +15,16 @@ body,
 #app {
   width: 100%;
   height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', sans-serif;
+  font-size: var(--font-size-base);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Selection styling */
+::selection {
+  background-color: var(--color-primary-lighter);
+  color: var(--color-primary-dark);
 }

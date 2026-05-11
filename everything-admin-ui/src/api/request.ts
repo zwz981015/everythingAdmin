@@ -24,6 +24,24 @@ request.interceptors.request.use(
 // 响应拦截器
 request.interceptors.response.use(
   (response: AxiosResponse) => {
+    // blob响应直接返回
+    if (response.config.responseType === 'blob') {
+      // 检查是否是错误响应（Content-Type为json）
+      const contentType = response.headers['content-type']
+      if (contentType && contentType.includes('application/json')) {
+        // 解析JSON错误
+        const text = response.data
+        try {
+          const json = JSON.parse(text)
+          ElMessage.error(json.message || '请求失败')
+          return Promise.reject(new Error(json.message || '请求失败'))
+        } catch {
+          ElMessage.error('请求失败')
+          return Promise.reject(new Error('请求失败'))
+        }
+      }
+      return response.data
+    }
     const res = response.data
     if (res.code !== 200) {
       ElMessage.error(res.message || '请求失败')

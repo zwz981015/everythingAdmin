@@ -2,6 +2,7 @@ import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import App from './App.vue'
 import router from './router'
+import i18n from './i18n'
 import 'uno.css'
 import '@unocss/reset/tailwind.css'
 import ElementPlus from 'element-plus'
@@ -24,6 +25,7 @@ app.directive('permission:disabled', permissionDisabled)
 
 app.use(createPinia())
 app.use(router)
+app.use(i18n)
 app.use(ElementPlus)
 
 app.mount('#app')

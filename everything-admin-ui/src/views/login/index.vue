@@ -59,6 +59,20 @@
               />
             </el-form-item>
 
+            <!-- 验证码 -->
+            <el-form-item v-if="captchaEnabled && captchaImage">
+              <div class="captcha-wrapper">
+                <el-input
+                  v-model="loginForm.captchaCode"
+                  placeholder="请输入验证码"
+                  size="large"
+                  style="flex: 1"
+                  @keyup.enter="handleLogin"
+                />
+                <img :src="captchaImage" class="captcha-image" @click="refreshCaptcha" title="点击刷新" />
+              </div>
+            </el-form-item>
+
             <div class="form-options">
               <el-checkbox v-model="rememberMe">记住我</el-checkbox>
               <a href="#" class="forgot-link">忘记密码？</a>
@@ -104,8 +118,13 @@ const rememberMe = ref(false)
 
 const loginForm = reactive({
   username: 'admin',
-  password: 'admin123'
+  password: 'admin123',
+  captchaKey: '',
+  captchaCode: ''
 })
+
+const captchaEnabled = ref(false)
+const captchaImage = ref('')
 
 const rules = {
   username: [
@@ -125,17 +144,37 @@ const handleLogin = async () => {
     if (valid) {
       loading.value = true
       try {
-        await userStore.login(loginForm.username, loginForm.password)
+        await userStore.login(loginForm.username, loginForm.password, loginForm.captchaKey, loginForm.captchaCode)
         ElMessage.success('登录成功')
         router.push('/')
       } catch (error) {
         console.error('登录失败:', error)
+        if (captchaEnabled.value) {
+          refreshCaptcha()
+        }
       } finally {
         loading.value = false
       }
     }
   })
 }
+
+const refreshCaptcha = async () => {
+  try {
+    const res = await fetch('/api/system/captcha/generate')
+    const data = await res.json()
+    if (data.data) {
+      captchaEnabled.value = true
+      captchaImage.value = data.data.image
+      loginForm.captchaKey = data.data.captchaKey
+    }
+  } catch (error) {
+    console.error('获取验证码失败:', error)
+  }
+}
+
+// 初始化验证码
+refreshCaptcha()
 </script>
 
 <style scoped>
@@ -295,5 +334,18 @@ const handleLogin = async () => {
   .login-right {
     padding: 40px 30px;
   }
+}
+
+.captcha-wrapper {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.captcha-image {
+  height: 40px;
+  cursor: pointer;
+  border-radius: 4px;
+  border: 1px solid #dcdfe6;
 }
 </style>

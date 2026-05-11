@@ -16,6 +16,16 @@ public interface AuthService {
     Map<String, Object> login(String username, String password);
 
     /**
+     * 用户登录（带验证码）
+     * @param username 用户名
+     * @param password 密码
+     * @param captchaKey 验证码key
+     * @param captchaCode 验证码
+     * @return 登录结果（包含token和用户信息）
+     */
+    Map<String, Object> login(String username, String password, String captchaKey, String captchaCode);
+
+    /**
      * 用户登出
      */
     void logout();
@@ -38,6 +48,7 @@ public interface AuthService {
      * @param nickname 昵称
      * @param email 邮箱
      * @param phone 手机号
+     * @param avatar 头像URL
      */
-    void updateProfile(String nickname, String email, String phone);
+    void updateProfile(String nickname, String email, String phone, String avatar);
 }

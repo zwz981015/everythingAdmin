@@ -5,6 +5,7 @@ import type { MenuTreeNode } from '@/api/types'
 import { authApi } from '@/api/modules/auth'
 import { menuApi } from '@/api/modules/menu'
 import { permissionApi } from '@/api/modules/permission'
+import { generateDynamicRoutes } from '@/router'
 
 export const useUserStore = defineStore('user', () => {
   const token = ref(localStorage.getItem('token') || '')
@@ -23,10 +24,12 @@ export const useUserStore = defineStore('user', () => {
 
   const setMenus = (menuList: MenuTreeNode[]) => {
     menus.value = menuList
+    // 生成动态路由
+    generateDynamicRoutes(menuList)
   }
 
-  const login = async (username: string, password: string) => {
-    const res = await authApi.login({ username, password })
+  const login = async (username: string, password: string, captchaKey?: string, captchaCode?: string) => {
+    const res = await authApi.login({ username, password, captchaKey, captchaCode })
     setToken(res.data.token)
     setUserInfo(res.data.userInfo)
     // 登录后获取菜单和按钮权限

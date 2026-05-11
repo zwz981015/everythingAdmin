@@ -33,7 +33,7 @@
           >
             <template #title>
               <el-icon><component :is="getMenuIcon(menu.icon)" /></el-icon>
-              <span>{{ menu.name }}</span>
+              <span>{{ getMenuName(menu.path, menu.name) }}</span>
             </template>
             <el-menu-item
               v-for="child in menu.children"
@@ -41,7 +41,7 @@
               :index="child.path || `system-child-${child.id}`"
             >
               <el-icon v-if="child.icon"><component :is="getMenuIcon(child.icon)" /></el-icon>
-              <span>{{ child.name }}</span>
+              <span>{{ getMenuName(child.path, child.name) }}</span>
             </el-menu-item>
           </el-sub-menu>
           <el-menu-item
@@ -49,7 +49,7 @@
             :index="menu.path"
           >
             <el-icon><component :is="getMenuIcon(menu.icon)" /></el-icon>
-            <template #title>{{ menu.name }}</template>
+            <template #title>{{ getMenuName(menu.path, menu.name) }}</template>
           </el-menu-item>
         </template>
       </el-menu>
@@ -82,6 +82,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
+import { useI18n } from 'vue-i18n'
 import { Fold, Expand, Monitor } from '@element-plus/icons-vue'
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
 import Breadcrumb from './components/Breadcrumb.vue'
@@ -90,11 +91,22 @@ import UserDropdown from './components/UserDropdown.vue'
 const route = useRoute()
 const router = useRouter()
 const userStore = useUserStore()
+const { t } = useI18n()
 
 const isCollapsed = ref(false)
 
 const activeMenu = computed(() => route.path)
 const menus = computed(() => userStore.menus || [])
+
+// 根据路径获取翻译后的菜单名称
+const getMenuName = (path?: string, fallbackName?: string) => {
+  if (!path) return fallbackName || ''
+  // 去掉开头的 /
+  const key = path.startsWith('/') ? path.slice(1) : path
+  const translated = t(`route.${key}`)
+  // 如果翻译结果和key相同，说明没有翻译，使用原始名称
+  return translated === `route.${key}` ? (fallbackName || '') : translated
+}
 
 const getMenuIcon = (icon?: string) => {
   if (!icon) return ElementPlusIconsVue.Setting

@@ -6,6 +6,10 @@ server:
 spring:
   application:
     name: everything-admin
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
   http:
     encoding:
       enabled: true
@@ -13,15 +17,20 @@ spring:
       force: true
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/everything_admin?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
-    username: root
-    password: root
+    url: jdbc:mysql://localhost:3306/everything_admin?useUnicode=true&characterEncoding=UTF-8&connectionCollation=utf8mb4_unicode_ci&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
   data:
     redis:
-      host: localhost
-      port: 6379
-      password:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
       timeout: 5000
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+    serialization:
+      write-dates-as-timestamps: false
 
 mybatis-plus:
   mapper-locations: classpath*:/mapper/**/*.xml
@@ -31,9 +40,29 @@ mybatis-plus:
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
 
 jwt:
-  secret: ${JWT_SECRET:}  # 必须设置环境变量 JWT_SECRET
+  secret: ${JWT_SECRET:everything-admin-jwt-secret-key-2024-at-least-32-chars}
   expiration: 86400000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when_authorized
 
 logging:
   level:
     com.everything: debug
+
+file:
+  upload:
+    path: /Users/zhangwenzhuo/AI/claudecode/everythingAdmin/everything-admin/uploads
+
+rustfs:
+  endpoint: http://140.143.209.189:9001
+  access-key: x5Om7fWQKFNVCBEOmaiQ
+  secret-key: Q5l8EIhTpkztglcSRam8lABjlE4eLiop8MxHJaLx
+  bucket: everything
+  region: us-east-1

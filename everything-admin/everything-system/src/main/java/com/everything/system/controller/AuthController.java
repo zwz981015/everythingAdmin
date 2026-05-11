@@ -26,7 +26,9 @@ public class AuthController {
     public Result<Map<String, Object>> login(@Validated @RequestBody Map<String, String> loginRequest) {
         String username = loginRequest.get("username");
         String password = loginRequest.get("password");
-        Map<String, Object> result = authService.login(username, password);
+        String captchaKey = loginRequest.get("captchaKey");
+        String captchaCode = loginRequest.get("captchaCode");
+        Map<String, Object> result = authService.login(username, password, captchaKey, captchaCode);
         return Result.success("登录成功", result);
     }
 
@@ -72,7 +74,8 @@ public class AuthController {
         String nickname = profileRequest.get("nickname");
         String email = profileRequest.get("email");
         String phone = profileRequest.get("phone");
-        authService.updateProfile(nickname, email, phone);
+        String avatar = profileRequest.get("avatar");
+        authService.updateProfile(nickname, email, phone, avatar);
         Result<Void> result = Result.success();
         result.setMessage("资料更新成功");
         return result;

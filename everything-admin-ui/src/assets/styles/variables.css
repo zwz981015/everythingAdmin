@@ -1,0 +1,96 @@
+/* ============================================
+   CSS Custom Properties - Theme Variables
+   ============================================ */
+
+:root {
+  /* Primary palette - Element Plus primary */
+  --color-primary: #409eff;
+  --color-primary-light: #79bbff;
+  --color-primary-lighter: #c6e2ff;
+  --color-primary-dark: #337ecc;
+  --color-primary-darker: #2b5a8f;
+
+  /* Success, warning, danger colors */
+  --color-success: #67c23a;
+  --color-warning: #e6a23c;
+  --color-danger: #f56c6c;
+  --color-info: #909399;
+
+  /* Sidebar theme */
+  --sidebar-bg: #263445;
+  --sidebar-text: #bfcbd9;
+  --sidebar-active-bg: #1f2d3d;
+  --sidebar-hover-bg: #304156;
+  --sidebar-width: 200px;
+  --sidebar-collapsed-width: 64px;
+
+  /* Header theme */
+  --header-bg: #ffffff;
+  --header-height: 60px;
+  --header-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  --header-border-bottom: 1px solid #e6e6e6;
+
+  /* Layout */
+  --content-bg: #f0f2f5;
+  --card-bg: #ffffff;
+  --border-color: #ebeef5;
+  --border-light: #f0f0f0;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.08);
+
+  /* Border radius */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-round: 50%;
+
+  /* Typography */
+  --font-size-xs: 12px;
+  --font-size-sm: 13px;
+  --font-size-base: 14px;
+  --font-size-lg: 16px;
+  --font-size-xl: 18px;
+  --font-size-xxl: 24px;
+
+  /* Text colors */
+  --text-primary: #303133;
+  --text-regular: #606266;
+  --text-secondary: #909399;
+  --text-placeholder: #c0c4cc;
+  --text-disabled: #c0c4cc;
+
+  /* Spacing */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-lg: 16px;
+  --spacing-xl: 20px;
+  --spacing-xxl: 24px;
+  --spacing-xxxl: 32px;
+
+  /* Transitions */
+  --transition-fast: 0.15s ease;
+  --transition-normal: 0.3s ease;
+  --transition-slow: 0.5s ease;
+
+  /* Z-index layers */
+  --z-index-dropdown: 1000;
+  --z-index-sticky: 1020;
+  --z-index-fixed: 1030;
+  --z-index-modal-backdrop: 1040;
+  --z-index-modal: 1050;
+  --z-index-popover: 1060;
+  --z-index-tooltip: 1070;
+}
+
+/* Dark sidebar mode */
+.sidebar-dark {
+  --sidebar-bg: #1a1a1a;
+  --sidebar-text: #e0e0e0;
+  --sidebar-active-bg: #2d2d2d;
+  --sidebar-hover-bg: #252525;
+}

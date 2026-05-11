@@ -1,0 +1,220 @@
+/* ============================================
+   Element Plus Component Overrides
+   ============================================ */
+
+/* Button enhancements */
+.el-button {
+  border-radius: var(--radius-sm);
+  font-weight: 400;
+  transition: all var(--transition-fast);
+}
+
+.el-button--primary {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.el-button--primary:hover,
+.el-button--primary:focus {
+  background-color: var(--color-primary-light);
+  border-color: var(--color-primary-light);
+}
+
+.el-button--primary.is-active {
+  background-color: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+}
+
+/* Input enhancements */
+.el-input__wrapper {
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 0 1px var(--border-color) inset;
+  transition: all var(--transition-fast);
+}
+
+.el-input__wrapper:hover {
+  box-shadow: 0 0 0 1px var(--color-primary) inset;
+}
+
+.el-input__wrapper.is-focus {
+  box-shadow: 0 0 0 1px var(--color-primary) inset;
+}
+
+/* Select enhancements */
+.el-select .el-input__wrapper {
+  border-radius: var(--radius-sm);
+}
+
+/* Table enhancements */
+.el-table {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.el-table th.el-table__cell {
+  background-color: #fafafa !important;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.el-table tr {
+  transition: background-color var(--transition-fast);
+}
+
+.el-table--striped .el-table__body tr.el-table__row--striped td.el-table__cell {
+  background-color: #fafafa;
+}
+
+.el-table__body tr:hover > td.el-table__cell {
+  background-color: var(--color-primary-lighter) !important;
+}
+
+/* Card enhancements */
+.el-card {
+  border-radius: var(--radius-md);
+  border: none;
+  box-shadow: var(--shadow-card);
+  transition: box-shadow var(--transition-fast);
+}
+
+.el-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+/* Dialog enhancements */
+.el-dialog {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.el-dialog__header {
+  padding: var(--spacing-lg) var(--spacing-xl);
+  border-bottom: var(--border-light);
+  margin: 0;
+}
+
+.el-dialog__title {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.el-dialog__body {
+  padding: var(--spacing-xl);
+}
+
+/* Menu enhancements */
+.el-menu {
+  border-right: none;
+}
+
+.el-menu-item,
+.el-sub-menu__title {
+  transition: all var(--transition-fast);
+}
+
+.el-menu-item:hover,
+.el-sub-menu__title:hover {
+  background-color: var(--sidebar-hover-bg) !important;
+}
+
+.el-menu-item.is-active {
+  background-color: var(--sidebar-active-bg) !important;
+  color: var(--color-primary) !important;
+}
+
+.el-menu-item.is-active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background-color: var(--color-primary);
+}
+
+/* Pagination */
+.el-pagination {
+  margin-top: var(--spacing-lg);
+  justify-content: flex-end;
+}
+
+.el-pagination button,
+.el-pager li {
+  border-radius: var(--radius-sm);
+}
+
+.el-pager li.is-active {
+  background-color: var(--color-primary);
+  color: #fff;
+}
+
+/* Form label */
+.el-form-item__label {
+  font-weight: 500;
+  color: var(--text-regular);
+}
+
+/* Tag enhancements */
+.el-tag {
+  border-radius: var(--radius-sm);
+}
+
+/* Dropdown menu */
+.el-dropdown-menu__item:hover {
+  background-color: var(--color-primary-lighter);
+  color: var(--color-primary);
+}
+
+/* Message box */
+.el-message-box {
+  border-radius: var(--radius-lg);
+}
+
+/* Breadcrumb */
+.el-breadcrumb {
+  font-size: var(--font-size-sm);
+}
+
+.el-breadcrumb__inner {
+  color: var(--text-secondary);
+}
+
+.el-breadcrumb__inner.is-link:hover {
+  color: var(--color-primary);
+}
+
+.el-breadcrumb__separator {
+  color: var(--text-placeholder);
+}
+
+/* Tooltip */
+.el-tooltip__trigger {
+  outline: none;
+}
+
+/* Switch */
+.el-switch.is-checked .el-switch__core {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+/* Checkbox & Radio */
+.el-checkbox__input.is-checked .el-checkbox__inner,
+.el-radio__input.is-checked .el-radio__inner {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+/* Tabs */
+.el-tabs__item.is-active {
+  color: var(--color-primary);
+}
+
+.el-tabs__active-bar {
+  background-color: var(--color-primary);
+}
+
+.el-tabs__item:hover {
+  color: var(--color-primary);
+}
