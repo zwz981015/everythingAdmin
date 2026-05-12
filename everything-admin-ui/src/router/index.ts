@@ -110,6 +110,12 @@ const routes: RouteRecordRaw[] = [
         name: 'SystemFile',
         component: () => import('@/views/system/file/index.vue'),
         meta: { title: 'route.system/file', requiresAuth: true }
+      },
+      {
+        path: 'system/monitor',
+        name: 'SystemMonitor',
+        component: () => import('@/views/system/monitor/index.vue'),
+        meta: { title: 'route.system/monitor', requiresAuth: true }
       }
     ]
   },

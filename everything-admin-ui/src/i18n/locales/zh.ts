@@ -13,6 +13,7 @@ export default {
     'system/dict': '字典管理',
     'system/config': '系统配置',
     'system/file': '文件管理',
+    'system/monitor': '服务器监控',
     profile: '个人中心'
   },
   common: {
@@ -261,5 +262,32 @@ export default {
     updateFail: '更新失败',
     passwordChangeSuccess: '密码修改成功',
     passwordChangeFail: '密码修改失败'
+  },
+  monitor: {
+    cpu: 'CPU 信息',
+    memory: '内存信息',
+    jvm: 'JVM 信息',
+    system: '系统信息',
+    disk: '磁盘信息',
+    coreCount: '核心数',
+    usageRate: '使用率',
+    userRate: '用户使用率',
+    sysRate: '系统使用率',
+    idleRate: '空闲率',
+    totalMemory: '总内存',
+    usedMemory: '已使用',
+    freeMemory: '剩余',
+    jvmVersion: 'Java版本',
+    jvmHome: 'Java路径',
+    maxMemory: '最大内存',
+    startTime: '启动时间',
+    runTime: '运行时长',
+    osName: '操作系统',
+    osArch: '系统架构',
+    hostname: '主机名',
+    serverIp: '服务器IP',
+    mountPoint: '挂载点',
+    diskType: '磁盘类型',
+    loadDataFail: '加载服务器信息失败'
   }
 }

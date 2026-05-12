@@ -13,6 +13,7 @@ export default {
     'system/dict': 'Dictionary',
     'system/config': 'Configuration',
     'system/file': 'File Management',
+    'system/monitor': 'Server Monitor',
     profile: 'Profile'
   },
   common: {
@@ -261,5 +262,32 @@ export default {
     updateFail: 'Update failed',
     passwordChangeSuccess: 'Password changed successfully',
     passwordChangeFail: 'Password change failed'
+  },
+  monitor: {
+    cpu: 'CPU Info',
+    memory: 'Memory Info',
+    jvm: 'JVM Info',
+    system: 'System Info',
+    disk: 'Disk Info',
+    coreCount: 'Cores',
+    usageRate: 'Usage Rate',
+    userRate: 'User Rate',
+    sysRate: 'System Rate',
+    idleRate: 'Idle Rate',
+    totalMemory: 'Total',
+    usedMemory: 'Used',
+    freeMemory: 'Free',
+    jvmVersion: 'Java Version',
+    jvmHome: 'Java Home',
+    maxMemory: 'Max Memory',
+    startTime: 'Start Time',
+    runTime: 'Uptime',
+    osName: 'OS',
+    osArch: 'Architecture',
+    hostname: 'Hostname',
+    serverIp: 'Server IP',
+    mountPoint: 'Mount Point',
+    diskType: 'Type',
+    loadDataFail: 'Failed to load server info'
   }
 }
