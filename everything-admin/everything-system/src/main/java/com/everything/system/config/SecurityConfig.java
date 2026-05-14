@@ -51,7 +51,7 @@ public class SecurityConfig {
             .headers(headers -> headers
                 .frameOptions(frame -> frame.sameOrigin()))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/auth/**", "/system/captcha/**", "/system/dept/**", "/system/role/**", "/system/user/**", "/system/menu/**", "/system/permission/**", "/system/log-login/**", "/system/log-operation/**", "/system/job/**", "/system/gen/**", "/dashboard/**", "/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html", "/uploads/**").permitAll()
+                .requestMatchers("/auth/**", "/ws/**", "/system/captcha/**", "/system/dept/**", "/system/role/**", "/system/user/**", "/system/menu/**", "/system/permission/**", "/system/log-login/**", "/system/log-operation/**", "/system/job/**", "/system/gen/**", "/dashboard/**", "/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html", "/uploads/**").permitAll()
                 .anyRequest().authenticated()
             );
         return http.build();
