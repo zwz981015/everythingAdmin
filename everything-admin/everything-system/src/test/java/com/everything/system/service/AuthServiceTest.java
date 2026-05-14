@@ -19,10 +19,14 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.everything.common.exception.ServiceException;
+
 import java.util.*;
 
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 /**
@@ -181,6 +185,108 @@ class AuthServiceTest {
         assertThatThrownBy(() -> authService.getUserInfo())
                 .isInstanceOf(AuthException.class)
                 .hasMessageContaining("用户未登录");
+    }
+
+    // ============ Phase 3.3: updateProfile 增强测试 ============
+
+    @Test
+    @DisplayName("更新个人资料 - 支持 gender 字段")
+    void updateProfile_withGender() {
+        // Given
+        LoginUser loginUser = createLoginUser();
+        setCurrentLoginUser(loginUser);
+
+        User existingUser = createTestUser(1L, "admin", "encodedPwd");
+        when(userMapper.selectById(1L)).thenReturn(existingUser);
+        when(userMapper.updateById(any())).thenReturn(1);
+
+        // When
+        authService.updateProfile("新昵称", "new@example.com", "13900139000", "new-avatar.png", "1");
+
+        // Then
+        verify(userMapper).updateById(argThat(user ->
+                "新昵称".equals(user.getNickname())
+                        && "new@example.com".equals(user.getEmail())
+                        && "13900139000".equals(user.getPhone())
+                        && "new-avatar.png".equals(user.getAvatar())
+                        && "1".equals(user.getGender())
+        ));
+    }
+
+    @Test
+    @DisplayName("更新个人资料 - 邮箱已被其他用户使用时抛异常")
+    void updateProfile_emailAlreadyUsedByOther() {
+        // Given
+        LoginUser loginUser = createLoginUser();
+        setCurrentLoginUser(loginUser);
+
+        User existingUser = createTestUser(1L, "admin", "encodedPwd");
+        when(userMapper.selectById(1L)).thenReturn(existingUser);
+
+        // 模拟邮箱已被 id=2 的用户使用
+        User otherUser = createTestUser(2L, "other", "encodedPwd");
+        otherUser.setEmail("taken@example.com");
+        when(userMapper.selectOne(any(LambdaQueryWrapper.class))).thenReturn(otherUser);
+
+        // When/Then
+        assertThatThrownBy(() -> authService.updateProfile("昵称", "taken@example.com", "13800138000", null, null))
+                .isInstanceOf(ServiceException.class)
+                .hasMessageContaining("邮箱已被其他用户使用");
+    }
+
+    @Test
+    @DisplayName("更新个人资料 - 邮箱未被占用时正常更新")
+    void updateProfile_emailNotTaken() {
+        // Given
+        LoginUser loginUser = createLoginUser();
+        setCurrentLoginUser(loginUser);
+
+        User existingUser = createTestUser(1L, "admin", "encodedPwd");
+        when(userMapper.selectById(1L)).thenReturn(existingUser);
+        when(userMapper.selectOne(any(LambdaQueryWrapper.class))).thenReturn(null);
+        when(userMapper.updateById(any())).thenReturn(1);
+
+        // When
+        authService.updateProfile("昵称", "available@example.com", "13800138000", null, null);
+
+        // Then
+        verify(userMapper).updateById(any());
+    }
+
+    // ============ Phase 3.3: changePassword 增强测试 ============
+
+    @Test
+    @DisplayName("修改密码 - 新旧密码相同时抛异常")
+    void changePassword_sameAsOldPassword() {
+        // Given
+        LoginUser loginUser = createLoginUser();
+        setCurrentLoginUser(loginUser);
+
+        // When/Then - 同密码检查在查询用户之前，无需 stub mapper
+        assertThatThrownBy(() -> authService.changePassword("SamePass1!", "SamePass1!"))
+                .isInstanceOf(ServiceException.class)
+                .hasMessageContaining("新密码不能与旧密码相同");
+    }
+
+    @Test
+    @DisplayName("修改密码 - 成功后清除 Redis token 缓存")
+    void changePassword_clearsRedisCache() {
+        // Given
+        LoginUser loginUser = createLoginUser();
+        loginUser.setToken("test-token");
+        setCurrentLoginUser(loginUser);
+
+        User existingUser = createTestUser(1L, "admin", "encodedPwd");
+        when(userMapper.selectById(1L)).thenReturn(existingUser);
+        when(passwordEncoder.matches("OldPass1!", "encodedPwd")).thenReturn(true);
+        when(passwordEncoder.encode("NewPass2!")).thenReturn("newEncodedPwd");
+        when(userMapper.updateById(any())).thenReturn(1);
+
+        // When
+        authService.changePassword("OldPass1!", "NewPass2!");
+
+        // Then
+        verify(redisTemplate).delete("admin:token:test-token");
     }
 
     // ============ Helper Methods ============

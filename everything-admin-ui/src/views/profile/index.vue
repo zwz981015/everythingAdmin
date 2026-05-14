@@ -34,6 +34,13 @@
             <el-form-item :label="$t('user.phone')" prop="phone">
               <el-input v-model="profileForm.phone" :placeholder="$t('user.phone')" />
             </el-form-item>
+            <el-form-item label="性别">
+              <el-radio-group v-model="profileForm.gender">
+                <el-radio value="0">男</el-radio>
+                <el-radio value="1">女</el-radio>
+                <el-radio value="2">保密</el-radio>
+              </el-radio-group>
+            </el-form-item>
             <el-form-item>
               <el-button type="primary" :loading="profileLoading" @click="handleUpdateProfile">
                 {{ $t('profile.saveChanges') }}
@@ -54,6 +61,7 @@
             </el-form-item>
             <el-form-item :label="$t('profile.newPassword')" prop="newPassword">
               <el-input v-model="passwordForm.newPassword" type="password" show-password :placeholder="$t('profile.newPassword')" />
+              <PasswordStrength :password="passwordForm.newPassword" />
             </el-form-item>
             <el-form-item :label="$t('profile.confirmPassword')" prop="confirmPassword">
               <el-input v-model="passwordForm.confirmPassword" type="password" show-password :placeholder="$t('profile.confirmPassword')" />
@@ -67,6 +75,42 @@
         </el-card>
       </el-col>
     </el-row>
+
+    <!-- Login Log -->
+    <el-card class="card" shadow="never" style="margin-top: 20px;">
+      <template #header>
+        <span class="card-title">{{ $t('profile.loginLog') }}</span>
+      </template>
+      <el-table :data="loginLogs" v-loading="logLoading" stripe>
+        <el-table-column prop="ip" label="IP" min-width="140" />
+        <el-table-column prop="location" :label="$t('logLogin.loginLocation')" min-width="140">
+          <template #default="{ row }">{{ row.location || '-' }}</template>
+        </el-table-column>
+        <el-table-column prop="device" :label="$t('logLogin.device')" min-width="120">
+          <template #default="{ row }">{{ row.device || '-' }}</template>
+        </el-table-column>
+        <el-table-column prop="status" :label="$t('logLogin.status')" width="100">
+          <template #default="{ row }">
+            <el-tag :type="row.status === 1 ? 'success' : 'danger'" size="small">
+              {{ row.status === 1 ? $t('logLogin.success') : $t('logLogin.fail') }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="loginTime" :label="$t('logLogin.loginTime')" min-width="180">
+          <template #default="{ row }">{{ formatDate(row.loginTime) }}</template>
+        </el-table-column>
+      </el-table>
+      <el-pagination
+        class="pagination"
+        :current-page="logPagination.pageNum"
+        :page-size="logPagination.pageSize"
+        :total="logPagination.total"
+        :page-sizes="[10, 20, 50]"
+        layout="total, sizes, prev, pager, next"
+        @size-change="(s: number) => { logPagination.pageSize = s; loadLoginLogs() }"
+        @current-change="(p: number) => { logPagination.pageNum = p; loadLoginLogs() }"
+      />
+    </el-card>
   </div>
 </template>
 
@@ -77,6 +121,7 @@ import { ElMessage } from 'element-plus'
 import type { FormInstance, UploadInstance } from 'element-plus'
 import { authApi } from '@/api/modules/auth'
 import { useUserStore } from '@/stores/user'
+import PasswordStrength from '@/components/common/PasswordStrength.vue'
 import request from '@/api/request'
 
 const { t } = useI18n()
@@ -87,13 +132,17 @@ const uploadRef = ref<UploadInstance>()
 const profileLoading = ref(false)
 const passwordLoading = ref(false)
 const uploading = ref(false)
+const logLoading = ref(false)
+const loginLogs = ref<any[]>([])
+const logPagination = reactive({ pageNum: 1, pageSize: 10, total: 0 })
 
 const profileForm = reactive({
   username: '',
   nickname: '',
   email: '',
   phone: '',
-  avatar: ''
+  avatar: '',
+  gender: ''
 })
 
 const passwordForm = reactive({
@@ -136,7 +185,7 @@ const passwordRules = {
   ]
 }
 
-const loadUserInfo = () => {
+const loadUserInfo = async () => {
   const info = userStore.userInfo
   if (info) {
     profileForm.username = info.username || ''
@@ -144,6 +193,7 @@ const loadUserInfo = () => {
     profileForm.email = info.email || ''
     profileForm.phone = info.phone || ''
     profileForm.avatar = info.avatar || ''
+    profileForm.gender = (info as any).gender || '2'
   }
 }
 
@@ -199,7 +249,8 @@ const handleUpdateProfile = async () => {
           nickname: profileForm.nickname,
           email: profileForm.email,
           phone: profileForm.phone,
-          avatar: profileForm.avatar
+          avatar: profileForm.avatar,
+          gender: profileForm.gender
         })
         ElMessage.success(t('profile.updateSuccess'))
         userStore.getUserInfo()
@@ -233,12 +284,35 @@ const handleChangePassword = async () => {
   })
 }
 
+const loadLoginLogs = async () => {
+  logLoading.value = true
+  try {
+    const res = await request.get('/auth/login-log', {
+      params: { pageNum: logPagination.pageNum, pageSize: logPagination.pageSize }
+    })
+    loginLogs.value = res.data?.records || []
+    logPagination.total = res.data?.total || 0
+  } catch {
+    // silent
+  } finally {
+    logLoading.value = false
+  }
+}
+
+const formatDate = (date: string) => {
+  if (!date) return '-'
+  return new Date(date).toLocaleString('zh-CN', {
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit'
+  })
+}
+
 onMounted(async () => {
-  // 如果store中没有用户信息，先获取
   if (!userStore.userInfo) {
     await userStore.getUserInfo()
   }
   loadUserInfo()
+  loadLoginLogs()
 })
 </script>
 
@@ -265,6 +339,12 @@ onMounted(async () => {
   font-size: 16px;
   font-weight: 600;
   color: #1a1a1a;
+}
+
+.pagination {
+  margin-top: 16px;
+  display: flex;
+  justify-content: flex-end;
 }
 
 @keyframes fadeIn {

@@ -1,8 +1,12 @@
 package com.everything.system.controller;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.everything.common.result.Result;
+import com.everything.common.security.SecurityUtils;
 import com.everything.system.aspect.OperLog;
+import com.everything.system.entity.LogLogin;
 import com.everything.system.service.AuthService;
+import com.everything.system.service.LogLoginService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -18,6 +22,7 @@ import java.util.Map;
 public class AuthController {
 
     private final AuthService authService;
+    private final LogLoginService logLoginService;
 
     /**
      * 用户登录
@@ -75,9 +80,22 @@ public class AuthController {
         String email = profileRequest.get("email");
         String phone = profileRequest.get("phone");
         String avatar = profileRequest.get("avatar");
-        authService.updateProfile(nickname, email, phone, avatar);
+        String gender = profileRequest.get("gender");
+        authService.updateProfile(nickname, email, phone, avatar, gender);
         Result<Void> result = Result.success();
         result.setMessage("资料更新成功");
         return result;
+    }
+
+    /**
+     * 获取当前用户登录日志
+     */
+    @GetMapping("/login-log")
+    public Result<IPage<LogLogin>> getLoginLogs(
+            @RequestParam(defaultValue = "1") int pageNum,
+            @RequestParam(defaultValue = "10") int pageSize) {
+        Long userId = SecurityUtils.getUserId();
+        IPage<LogLogin> page = logLoginService.pageByUserId(userId, pageNum, pageSize);
+        return Result.success(page);
     }
 }

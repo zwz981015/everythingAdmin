@@ -49,6 +49,7 @@ public interface AuthService {
      * @param email 邮箱
      * @param phone 手机号
      * @param avatar 头像URL
+     * @param gender 性别
      */
-    void updateProfile(String nickname, String email, String phone, String avatar);
+    void updateProfile(String nickname, String email, String phone, String avatar, String gender);
 }

@@ -203,6 +203,9 @@ public class AuthServiceImpl implements AuthService {
         result.put("email", loginUser.getEmail());
         result.put("phone", loginUser.getPhone());
         result.put("avatar", loginUser.getAvatar());
+        // 查询 gender 字段（LoginUser 中未缓存）
+        User user = userMapper.selectById(loginUser.getUserId());
+        result.put("gender", user != null ? user.getGender() : null);
         result.put("deptId", loginUser.getDeptId());
         // 查询部门名称
         if (loginUser.getDeptId() != null) {
@@ -222,6 +225,11 @@ public class AuthServiceImpl implements AuthService {
         LoginUser loginUser = getCurrentLoginUser();
         if (loginUser == null) {
             throw new AuthException("用户未登录");
+        }
+
+        // 新旧密码不能相同
+        if (oldPassword.equals(newPassword)) {
+            throw new ServiceException("新密码不能与旧密码相同");
         }
 
         // 验证新密码强度
@@ -253,7 +261,7 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public void updateProfile(String nickname, String email, String phone, String avatar) {
+    public void updateProfile(String nickname, String email, String phone, String avatar, String gender) {
         LoginUser loginUser = getCurrentLoginUser();
         if (loginUser == null) {
             throw new AuthException("用户未登录");
@@ -262,10 +270,23 @@ public class AuthServiceImpl implements AuthService {
         if (user == null) {
             throw new ServiceException("用户不存在");
         }
+
+        // 邮箱唯一性校验（排除自身）
+        if (email != null && !email.isEmpty()) {
+            User existing = userMapper.selectOne(new LambdaQueryWrapper<User>()
+                    .eq(User::getEmail, email)
+                    .ne(User::getId, loginUser.getUserId())
+                    .eq(User::getDeleted, 0));
+            if (existing != null) {
+                throw new ServiceException("邮箱已被其他用户使用");
+            }
+        }
+
         user.setNickname(nickname);
         user.setEmail(email);
         user.setPhone(phone);
         user.setAvatar(avatar);
+        user.setGender(gender);
         userMapper.updateById(user);
         // 更新缓存
         loginUser.setNickname(nickname);
