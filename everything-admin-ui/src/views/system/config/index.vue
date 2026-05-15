@@ -29,9 +29,12 @@
       <template #header>
         <div class="table-header">
           <span class="table-title">{{ $t('config.listTitle') }}</span>
-          <el-button type="primary" @click="handleAdd">
-            <el-icon><Plus /></el-icon> {{ $t('common.add') }}
-          </el-button>
+          <div class="header-actions">
+            <ExportButton api-url="/export/configs" filename="系统配置" :label="$t('common.export')" />
+            <el-button type="primary" @click="handleAdd">
+              <el-icon><Plus /></el-icon> {{ $t('common.add') }}
+            </el-button>
+          </div>
         </div>
       </template>
       <el-table :data="tableData" v-loading="loading" stripe>
@@ -86,6 +89,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Refresh, Plus, Edit, Delete } from '@element-plus/icons-vue'
 import { configApi } from '@/api/modules'
 import ConfigModal from './components/ConfigModal.vue'
+import ExportButton from '@/components/ExportButton.vue'
 
 const { t } = useI18n()
 const loading = ref(false)
@@ -176,6 +180,11 @@ onMounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
 }
 
 .table-title {

@@ -14,6 +14,9 @@ export default {
     'system/config': 'Configuration',
     'system/file': 'File Management',
     'system/monitor': 'Server Monitor',
+    'system/cache': 'Cache Management',
+    'system/notification': 'Notification Center',
+    'system/export': 'Data Export',
     profile: 'Profile'
   },
   common: {
@@ -261,7 +264,8 @@ export default {
     updateSuccess: 'Profile updated successfully',
     updateFail: 'Update failed',
     passwordChangeSuccess: 'Password changed successfully',
-    passwordChangeFail: 'Password change failed'
+    passwordChangeFail: 'Password change failed',
+    loginLog: 'Login Log'
   },
   monitor: {
     cpu: 'CPU Info',
@@ -289,5 +293,76 @@ export default {
     mountPoint: 'Mount Point',
     diskType: 'Type',
     loadDataFail: 'Failed to load server info'
+  },
+  notification: {
+    title: 'Notification Center',
+    markAllRead: 'Mark All Read',
+    markRead: 'Mark Read',
+    markReadSuccess: 'Marked as read',
+    markAllReadSuccess: 'All marked as read',
+    viewAll: 'View All',
+    noNotifications: 'No notifications',
+    filterAll: 'All',
+    filterUnread: 'Unread',
+    filterRead: 'Read',
+    columnTitle: 'Title',
+    columnContent: 'Content',
+    columnType: 'Type',
+    columnStatus: 'Status',
+    columnTime: 'Time',
+    unread: 'Unread',
+    read: 'Read',
+    typeSystem: 'System',
+    typeMessage: 'Message',
+    typeTodo: 'Todo',
+    typeUnknown: 'Unknown',
+    justNow: 'Just now',
+    minutesAgo: '{n}m ago',
+    hoursAgo: '{n}h ago',
+    daysAgo: '{n}d ago',
+    confirmDelete: 'Delete notification "{title}"?'
+  },
+  cache: {
+    title: 'Cache Management',
+    cacheInfo: 'Cache Info',
+    cacheList: 'Cache List',
+    keyName: 'Key',
+    keyValue: 'Value',
+    search: 'Search',
+    reset: 'Reset',
+    clear: 'Clear Cache',
+    delete: 'Delete',
+    viewValue: 'View Value',
+    pattern: 'Key Pattern',
+    patternPlaceholder: 'Enter key pattern, e.g. admin:*',
+    confirmDelete: 'Are you sure to delete cache key "{key}"?',
+    confirmClear: 'Are you sure to clear all cache matching "{pattern}"?',
+    deleteSuccess: 'Deleted successfully',
+    clearSuccess: 'Cleared successfully',
+    loadDataFail: 'Failed to load data',
+    usedMemory: 'Used Memory',
+    connectedClients: 'Connected Clients',
+    uptime: 'Uptime (days)',
+    redisVersion: 'Redis Version',
+    dbSize: 'Key Count',
+    hitRate: 'Hit Rate',
+    noValue: 'No value or key expired'
+  },
+  export: {
+    title: 'Data Export',
+    description: 'Select the data type to export, click the export button to download the Excel file',
+    types: {
+      user: 'User Data',
+      key: 'Role Data',
+      officebuilding: 'Department Data',
+      setting: 'System Config'
+    },
+    tips: 'Export Tips',
+    tip1Title: 'Export Format',
+    tip1: 'All data is exported in Excel (.xlsx) format, can be opened directly with Excel or WPS',
+    tip2Title: 'Data Scope',
+    tip2: 'Exports include all non-deleted records, excluding deleted data',
+    tip3Title: 'File Naming',
+    tip3: 'Exported files are automatically named with data type and timestamp to avoid overwriting'
   }
 }

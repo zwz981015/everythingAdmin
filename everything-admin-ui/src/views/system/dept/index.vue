@@ -4,9 +4,12 @@
       <template #header>
         <div class="table-header">
           <span class="table-title">{{ $t('dept.title') }}</span>
-          <el-button type="primary" v-permission="'dept:add'" @click="handleAdd(null)">
-            <el-icon><Plus /></el-icon> {{ $t('common.add') }}
-          </el-button>
+          <div class="header-actions">
+            <ExportButton api-url="/export/depts" filename="部门列表" :label="$t('common.export')" />
+            <el-button type="primary" v-permission="'dept:add'" @click="handleAdd(null)">
+              <el-icon><Plus /></el-icon> {{ $t('common.add') }}
+            </el-button>
+          </div>
         </div>
       </template>
       <el-table v-loading="loading" :data="tableData" row-key="id" default-expand-all :tree-props="{ children: 'children' }" stripe>
@@ -52,6 +55,7 @@ import type { Dept } from '@/api/types'
 import { deptApi } from '@/api/modules'
 import DeptModal from './components/DeptModal.vue'
 import { Plus, Edit, Delete } from '@element-plus/icons-vue'
+import ExportButton from '@/components/ExportButton.vue'
 
 const tableData = ref<Dept[]>([])
 const deptModalRef = ref()
@@ -109,6 +113,11 @@ onMounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
 }
 
 .table-title {

@@ -14,6 +14,9 @@ export default {
     'system/config': '系统配置',
     'system/file': '文件管理',
     'system/monitor': '服务器监控',
+    'system/cache': '缓存管理',
+    'system/notification': '通知中心',
+    'system/export': '数据导出',
     profile: '个人中心'
   },
   common: {
@@ -261,7 +264,8 @@ export default {
     updateSuccess: '资料更新成功',
     updateFail: '更新失败',
     passwordChangeSuccess: '密码修改成功',
-    passwordChangeFail: '密码修改失败'
+    passwordChangeFail: '密码修改失败',
+    loginLog: '登录日志'
   },
   monitor: {
     cpu: 'CPU 信息',
@@ -289,5 +293,76 @@ export default {
     mountPoint: '挂载点',
     diskType: '磁盘类型',
     loadDataFail: '加载服务器信息失败'
+  },
+  notification: {
+    title: '通知中心',
+    markAllRead: '全部已读',
+    markRead: '标记已读',
+    markReadSuccess: '标记已读成功',
+    markAllReadSuccess: '全部标记已读成功',
+    viewAll: '查看全部',
+    noNotifications: '暂无通知',
+    filterAll: '全部',
+    filterUnread: '未读',
+    filterRead: '已读',
+    columnTitle: '标题',
+    columnContent: '内容',
+    columnType: '类型',
+    columnStatus: '状态',
+    columnTime: '时间',
+    unread: '未读',
+    read: '已读',
+    typeSystem: '系统通知',
+    typeMessage: '消息',
+    typeTodo: '待办',
+    typeUnknown: '未知',
+    justNow: '刚刚',
+    minutesAgo: '{n}分钟前',
+    hoursAgo: '{n}小时前',
+    daysAgo: '{n}天前',
+    confirmDelete: '确定删除通知"{title}"吗？'
+  },
+  cache: {
+    title: '缓存管理',
+    cacheInfo: '缓存信息',
+    cacheList: '缓存列表',
+    keyName: '键名',
+    keyValue: '键值',
+    search: '查询',
+    reset: '重置',
+    clear: '清空缓存',
+    delete: '删除',
+    viewValue: '查看值',
+    pattern: '键名模式',
+    patternPlaceholder: '请输入键名模式，如 admin:*',
+    confirmDelete: '确认删除缓存键 "{key}" 吗？',
+    confirmClear: '确认清空匹配 "{pattern}" 的所有缓存吗？',
+    deleteSuccess: '删除成功',
+    clearSuccess: '清空成功',
+    loadDataFail: '加载数据失败',
+    usedMemory: '使用内存',
+    connectedClients: '连接客户端数',
+    uptime: '运行天数',
+    redisVersion: 'Redis版本',
+    dbSize: 'Key数量',
+    hitRate: '命中率',
+    noValue: '该键无值或已过期'
+  },
+  export: {
+    title: '数据导出',
+    description: '选择要导出的数据类型，点击导出按钮即可下载 Excel 文件',
+    types: {
+      user: '用户数据',
+      key: '角色数据',
+      officebuilding: '部门数据',
+      setting: '系统配置'
+    },
+    tips: '导出提示',
+    tip1Title: '导出格式',
+    tip1: '所有数据均以 Excel (.xlsx) 格式导出，可直接用 Excel 或 WPS 打开',
+    tip2Title: '数据范围',
+    tip2: '导出包含所有未删除的数据记录，不包含已删除的数据',
+    tip3Title: '文件命名',
+    tip3: '导出文件自动以数据类型和时间戳命名，避免文件覆盖'
   }
 }

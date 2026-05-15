@@ -116,6 +116,24 @@ const routes: RouteRecordRaw[] = [
         name: 'SystemMonitor',
         component: () => import('@/views/system/monitor/index.vue'),
         meta: { title: 'route.system/monitor', requiresAuth: true }
+      },
+      {
+        path: 'system/cache',
+        name: 'SystemCache',
+        component: () => import('@/views/system/cache/index.vue'),
+        meta: { title: 'route.system/cache', requiresAuth: true }
+      },
+      {
+        path: 'system/notification',
+        name: 'SystemNotification',
+        component: () => import('@/views/system/notification/index.vue'),
+        meta: { title: 'route.system/notification', requiresAuth: true }
+      },
+      {
+        path: 'system/export',
+        name: 'SystemExport',
+        component: () => import('@/views/system/export/index.vue'),
+        meta: { title: 'route.system/export', requiresAuth: true }
       }
     ]
   },

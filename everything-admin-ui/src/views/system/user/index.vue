@@ -40,9 +40,7 @@
             <el-button type="success" @click="handleImport">
               <el-icon><Upload /></el-icon> {{ $t('common.import') }}
             </el-button>
-            <el-button type="warning" @click="handleExport">
-              <el-icon><Download /></el-icon> {{ $t('common.export') }}
-            </el-button>
+            <ExportButton api-url="/export/users" filename="用户列表" :label="$t('common.export')" />
             <el-button type="danger" v-permission="'user:delete'" :disabled="!selectedIds.length" @click="handleBatchDelete">
               <el-icon><Delete /></el-icon> {{ $t('common.delete') }}
             </el-button>
@@ -154,7 +152,9 @@ import { userApi, roleApi } from '@/api/modules'
 import request from '@/api/request'
 import type { User, Role } from '@/api/types'
 import UserModal from './components/UserModal.vue'
-import { Search, Refresh, Plus, Edit, Key, Lock, Delete, Upload, Download } from '@element-plus/icons-vue'
+import { Search, Refresh, Plus, Edit, Key, Lock, Delete, Upload } from '@element-plus/icons-vue'
+import ExportButton from '@/components/ExportButton.vue'
+
 
 const loading = ref(false)
 const tableData = ref<User[]>([])
@@ -340,25 +340,6 @@ const formatDate = (date: string) => {
 const handlePageChange = (page: number) => {
   pagination.pageNum = page
   loadData()
-}
-
-const handleExport = async () => {
-  try {
-    const res = await userApi.exportUsers()
-    const blob = new Blob([res], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
-    const url = window.URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = `用户列表_${Date.now()}.xlsx`
-    link.click()
-    window.URL.revokeObjectURL(url)
-    ElMessage.success('导出成功')
-  } catch (error: any) {
-    if (error.message !== '请求失败') {
-      console.error('导出失败:', error)
-      ElMessage.error('导出失败')
-    }
-  }
 }
 
 const handleImport = () => {
