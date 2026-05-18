@@ -222,7 +222,7 @@ onMounted(() => {
   gap: 8px;
   font-size: 16px;
   font-weight: 600;
-  color: #1a1a1a;
+  color: var(--text-primary);
 }
 
 .card-icon {
@@ -236,6 +236,11 @@ onMounted(() => {
 .jvm-icon { background: #f0f9eb; color: #67c23a; }
 .sys-icon { background: #f4f4f5; color: #909399; }
 .disk-icon { background: #fef0f0; color: #f56c6c; }
+html.dark .cpu-icon { background: rgba(64, 158, 255, 0.15); }
+html.dark .mem-icon { background: rgba(230, 162, 60, 0.15); }
+html.dark .jvm-icon { background: rgba(103, 194, 58, 0.15); }
+html.dark .sys-icon { background: rgba(144, 147, 153, 0.15); }
+html.dark .disk-icon { background: rgba(245, 108, 108, 0.15); }
 
 .info-list {
   display: flex;
@@ -252,14 +257,14 @@ onMounted(() => {
 
 .info-item .label {
   font-size: 14px;
-  color: #606266;
+  color: var(--text-regular);
   white-space: nowrap;
   min-width: 80px;
 }
 
 .info-item .value {
   font-size: 14px;
-  color: #1a1a1a;
+  color: var(--text-primary);
   font-weight: 500;
   text-align: right;
   flex: 1;

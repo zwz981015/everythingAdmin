@@ -2,7 +2,7 @@ import { defineConfig, presetUno, presetIcons, presetAttributify } from 'unocss'
 
 export default defineConfig({
   presets: [
-    presetUno(),
+    presetUno({ dark: 'class' }),
     presetAttributify(),
     presetIcons({
       scale: 1.2,
@@ -29,9 +29,9 @@ export default defineConfig({
     'flex-col-center': 'flex flex-col justify-center items-center',
 
     // Card styles
-    'card-base': 'bg-white rounded-lg shadow-sm p-6',
-    'card-header': 'flex items-center justify-between mb-4 pb-3 border-b border-gray-100',
-    'card-title': 'text-lg font-semibold text-gray-800',
+    'card-base': 'bg-[var(--card-bg)] rounded-lg shadow-sm p-6',
+    'card-header': 'flex items-center justify-between mb-4 pb-3 border-b border-[var(--border-light)]',
+    'card-title': 'text-lg font-semibold text-[var(--text-primary)]',
 
     // Button styles
     'btn-primary': 'bg-primary text-white hover:bg-primary-light',
@@ -43,12 +43,12 @@ export default defineConfig({
 
     // Form styles
     'form-item': 'mb-4',
-    'form-label': 'text-sm font-medium text-gray-600 mb-1 block',
+    'form-label': 'text-sm font-medium text-[var(--text-regular)] mb-1 block',
 
     // Text styles
-    'text-primary': 'text-gray-800',
-    'text-secondary': 'text-gray-500',
-    'text-muted': 'text-gray-400',
+    'text-primary': 'text-[var(--text-primary)]',
+    'text-secondary': 'text-[var(--text-secondary)]',
+    'text-muted': 'text-[var(--text-placeholder)]',
 
     // Status
     'status-dot': 'w-2 h-2 rounded-full inline-block mr-2'
