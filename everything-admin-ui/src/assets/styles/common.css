@@ -241,3 +241,100 @@
 ::-webkit-scrollbar-thumb:hover {
   background: var(--text-secondary);
 }
+
+/* ============================================
+   Dark Mode Utility Overrides
+   ============================================ */
+html.dark .skeleton {
+  background: linear-gradient(90deg, #2c2c2c 25%, #3c3c3c 50%, #2c2c2c 75%);
+  background-size: 200% 100%;
+}
+
+/* ============================================
+   Responsive Utilities
+   ============================================ */
+@media (max-width: 767px) {
+  .page-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .card-base { padding: 16px; }
+  .content-container { padding: 12px; }
+  .hide-on-mobile { display: none !important; }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .hide-on-tablet { display: none !important; }
+}
+
+@media (min-width: 768px) {
+  .hide-on-desktop { display: none !important; }
+}
+
+/* ============================================
+   Responsive Component Overrides
+   ============================================ */
+
+/* Table horizontal scroll on mobile & tablet */
+@media (max-width: 1023px) {
+  .responsive-table {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .responsive-table .el-table {
+    min-width: 600px;
+  }
+}
+
+/* Dialog max-width on mobile */
+@media (max-width: 767px) {
+  .el-dialog {
+    width: 92% !important;
+    margin: 20px auto !important;
+  }
+
+  .el-message-box {
+    width: 90% !important;
+  }
+}
+
+/* Form: stack labels on mobile */
+@media (max-width: 767px) {
+  .el-form-item.responsive-form-item {
+    display: block;
+  }
+
+  .el-form-item.responsive-form-item .el-form-item__label {
+    width: 100% !important;
+    text-align: left;
+    margin-bottom: 4px;
+  }
+
+  .el-form-item.responsive-form-item .el-form-item__content {
+    margin-left: 0 !important;
+  }
+}
+
+/* Pagination compact on mobile */
+@media (max-width: 767px) {
+  .el-pagination {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .el-pagination .el-pagination__sizes,
+  .el-pagination .el-pagination__jump {
+    display: none;
+  }
+}
+
+/* Card grid: 2 columns on tablet, 1 on mobile */
+@media (max-width: 1023px) {
+  .stat-card-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 639px) {
+  .stat-card-grid {
+    grid-template-columns: 1fr;
+  }
+}

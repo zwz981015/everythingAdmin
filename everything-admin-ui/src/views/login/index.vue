@@ -320,7 +320,7 @@ refreshCaptcha()
 }
 
 /* 响应式 */
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   .login-wrapper {
     width: 100%;
     height: 100%;

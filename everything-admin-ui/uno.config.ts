@@ -10,6 +10,13 @@ export default defineConfig({
     })
   ],
   theme: {
+    breakpoints: {
+      xs: '320px',
+      sm: '640px',
+      md: '768px',
+      lg: '1024px',
+      xl: '1280px'
+    },
     colors: {
       primary: '#409eff',
       success: '#67c23a',
