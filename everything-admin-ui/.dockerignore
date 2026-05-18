@@ -1,0 +1,11 @@
+.git
+.gitignore
+.idea
+*.iml
+.vscode
+node_modules
+dist
+*.log
+.env
+.env.example
+*.md
