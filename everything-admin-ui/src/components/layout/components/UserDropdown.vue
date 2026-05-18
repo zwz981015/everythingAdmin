@@ -86,6 +86,16 @@ const handleCommand = async (command: string) => {
   font-size: 14px;
   color: var(--text-primary);
   font-weight: 500;
+  max-width: 80px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .username {
+    display: none;
+  }
 }
 
 .arrow-icon {
