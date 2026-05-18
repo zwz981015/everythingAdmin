@@ -1,15 +1,31 @@
 <template>
   <el-container class="layout-container">
+    <!-- Overlay for mobile/tablet sidebar -->
+    <Transition name="overlay-fade">
+      <div
+        v-if="showOverlay"
+        class="sidebar-overlay"
+        @click="closeMobileSidebar"
+      ></div>
+    </Transition>
+
     <!-- 侧边栏 -->
-    <el-aside :width="isCollapsed ? '64px' : '220px'" class="sidebar">
+    <el-aside
+      :width="sidebarWidth"
+      class="sidebar"
+      :class="{
+        'sidebar-fixed': isMobile || isTablet,
+        'sidebar-fixed-open': (isMobile || isTablet) && sidebarOpen
+      }"
+    >
       <div class="logo-container">
-        <div class="logo" :class="{ 'logo-collapsed': isCollapsed }">
-          <el-icon v-if="isCollapsed" :size="24"><Monitor /></el-icon>
+        <div class="logo" :class="{ 'logo-collapsed': sidebarCollapsed && !isMobile && !isTablet }">
+          <el-icon v-if="sidebarCollapsed && !isMobile && !isTablet" :size="24"><Monitor /></el-icon>
           <span v-else>Everything Admin</span>
         </div>
-        <div class="collapse-btn" @click="toggleCollapse">
+        <div class="collapse-btn" @click="toggleSidebar">
           <el-icon :size="20">
-            <Fold v-if="!isCollapsed" />
+            <Fold v-if="!sidebarCollapsed && !isMobile && !isTablet" />
             <Expand v-else />
           </el-icon>
         </div>
@@ -18,11 +34,8 @@
       <el-menu
         :default-active="activeMenu"
         :router="true"
-        :collapse="isCollapsed"
+        :collapse="sidebarCollapsed && !isMobile && !isTablet"
         :collapse-transition="false"
-        background-color="#263445"
-        text-color="#bfcbd9"
-        active-text-color="#409EFF"
         :unique-opened="true"
         class="sidebar-menu"
       >
@@ -39,6 +52,7 @@
               v-for="child in menu.children"
               :key="child.id"
               :index="child.path || `system-child-${child.id}`"
+              @click="onMenuItemClick"
             >
               <el-icon v-if="child.icon"><component :is="getMenuIcon(child.icon)" /></el-icon>
               <span>{{ getMenuName(child.path, child.name) }}</span>
@@ -47,6 +61,7 @@
           <el-menu-item
             v-else-if="menu.path"
             :index="menu.path"
+            @click="onMenuItemClick"
           >
             <el-icon><component :is="getMenuIcon(menu.icon)" /></el-icon>
             <template #title>{{ getMenuName(menu.path, menu.name) }}</template>
@@ -59,9 +74,27 @@
       <!-- 头部 -->
       <el-header class="header">
         <div class="header-left">
+          <el-button
+            v-if="isMobile || isTablet"
+            class="mobile-menu-btn"
+            link
+            @click="toggleMobileSidebar"
+            :aria-label="sidebarOpen ? '关闭侧边栏' : '打开侧边栏'"
+          >
+            <el-icon :size="20"><Operation /></el-icon>
+          </el-button>
           <Breadcrumb />
         </div>
         <div class="header-right">
+          <el-tooltip :content="isDark ? '切换亮色模式' : '切换暗色模式'" placement="bottom">
+            <el-button class="theme-toggle" link @click="toggleTheme">
+              <el-icon :size="18">
+                <Sunny v-if="isDark" />
+                <Moon v-else />
+              </el-icon>
+            </el-button>
+          </el-tooltip>
+          <NotificationBell />
           <UserDropdown />
         </div>
       </el-header>
@@ -79,69 +112,93 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { useI18n } from 'vue-i18n'
-import { Fold, Expand, Monitor } from '@element-plus/icons-vue'
+import { Fold, Expand, Monitor, Sunny, Moon, Operation } from '@element-plus/icons-vue'
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
 import Breadcrumb from './components/Breadcrumb.vue'
 import UserDropdown from './components/UserDropdown.vue'
+import NotificationBell from '@/components/NotificationBell.vue'
+import { useTheme } from '@/composables/useTheme'
+import { useResponsive } from '@/composables/useResponsive'
 
 const route = useRoute()
 const router = useRouter()
 const userStore = useUserStore()
 const { t } = useI18n()
+const { isDark, toggleTheme } = useTheme()
+const { isMobile, isTablet } = useResponsive()
 
-const isCollapsed = ref(false)
+const sidebarCollapsed = ref(false)
+const sidebarOpen = ref(false)
+
+const showOverlay = computed(() => (isMobile.value || isTablet.value) && sidebarOpen.value)
+
+const sidebarWidth = computed(() => {
+  if (isMobile.value || isTablet.value) return sidebarOpen.value ? '220px' : '0px'
+  return sidebarCollapsed.value ? '64px' : '220px'
+})
 
 const activeMenu = computed(() => route.path)
 const menus = computed(() => userStore.menus || [])
 
-// 根据路径获取翻译后的菜单名称
 const getMenuName = (path?: string, fallbackName?: string) => {
   if (!path) return fallbackName || ''
-  // 去掉开头的 /
   const key = path.startsWith('/') ? path.slice(1) : path
   const translated = t(`route.${key}`)
-  // 如果翻译结果和key相同，说明没有翻译，使用原始名称
   return translated === `route.${key}` ? (fallbackName || '') : translated
 }
 
 const getMenuIcon = (icon?: string) => {
   if (!icon) return ElementPlusIconsVue.Setting
-  // 尝试直接匹配
   if ((ElementPlusIconsVue as any)[icon]) return (ElementPlusIconsVue as any)[icon]
-  // 尝试小写匹配
   const key = icon.charAt(0).toUpperCase() + icon.slice(1).toLowerCase()
   if ((ElementPlusIconsVue as any)[key]) return (ElementPlusIconsVue as any)[key]
   return ElementPlusIconsVue.Setting
 }
 
-const toggleCollapse = () => {
-  isCollapsed.value = !isCollapsed.value
+const toggleSidebar = () => {
+  if (isMobile.value || isTablet.value) {
+    sidebarOpen.value = !sidebarOpen.value
+  } else {
+    sidebarCollapsed.value = !sidebarCollapsed.value
+  }
+}
+
+const toggleMobileSidebar = () => {
+  sidebarOpen.value = !sidebarOpen.value
+}
+
+const closeMobileSidebar = () => {
+  sidebarOpen.value = false
+}
+
+const onMenuItemClick = () => {
+  if (isMobile.value || isTablet.value) {
+    sidebarOpen.value = false
+  }
 }
 
 onMounted(async () => {
-  // 如果有 token 但没有用户信息，则获取用户信息
+  if (isTablet.value) {
+    sidebarCollapsed.value = true
+  }
   if (userStore.token && !userStore.userInfo) {
     try {
       await userStore.getUserInfo()
     } catch {
-      // 获取用户信息失败，token 可能无效
       userStore.token = ''
       localStorage.removeItem('token')
       router.push('/login')
       return
     }
   }
-  // 如果没有菜单，则获取菜单
   if (!menus.value.length) {
     try {
       await userStore.fetchMenus()
-    } catch {
-      // 获取菜单失败，但不离线登录
-    }
+    } catch { /* silent */ }
   }
 })
 </script>
@@ -152,11 +209,44 @@ onMounted(async () => {
   width: 100%;
 }
 
-/* 侧边栏 */
 .sidebar {
-  background-color: #263445;
+  background-color: var(--sidebar-bg);
   transition: width 0.3s ease;
   overflow: hidden;
+}
+
+.sidebar-fixed {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: var(--z-index-modal);
+  width: 0;
+  transition: width 0.3s ease;
+}
+
+.sidebar-fixed.sidebar-fixed-open {
+  width: 220px;
+}
+
+.sidebar-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: var(--z-index-modal-backdrop);
+}
+
+.overlay-fade-enter-active,
+.overlay-fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.overlay-fade-enter-from,
+.overlay-fade-leave-to {
+  opacity: 0;
 }
 
 .logo-container {
@@ -165,7 +255,7 @@ onMounted(async () => {
   justify-content: space-between;
   height: 60px;
   padding: 0 16px;
-  background-color: #1a2332;
+  background-color: rgba(0, 0, 0, 0.15);
 }
 
 .logo {
@@ -190,7 +280,7 @@ onMounted(async () => {
   justify-content: center;
   width: 28px;
   height: 28px;
-  color: #bfcbd9;
+  color: var(--sidebar-text);
   cursor: pointer;
   border-radius: 4px;
   transition: all 0.2s;
@@ -201,10 +291,11 @@ onMounted(async () => {
   color: #fff;
 }
 
-/* 菜单 */
 .sidebar-menu {
   border-right: none;
-  background-color: #263445;
+  background-color: var(--sidebar-bg);
+  height: calc(100% - 60px);
+  overflow-y: auto;
 }
 
 .sidebar-menu:not(.el-menu--collapse) {
@@ -217,16 +308,19 @@ onMounted(async () => {
   line-height: 50px;
   margin: 0;
   padding-left: 20px !important;
+  background-color: var(--sidebar-bg) !important;
+  color: var(--sidebar-text) !important;
 }
 
 :deep(.el-menu-item:hover),
 :deep(.el-sub-menu__title:hover) {
-  background-color: #304156 !important;
+  background-color: var(--sidebar-hover-bg) !important;
 }
 
 :deep(.el-menu-item.is-active) {
-  background-color: #1f2d3d !important;
-  border-right: 3px solid #409EFF;
+  background-color: var(--sidebar-active-bg) !important;
+  border-right: 3px solid var(--color-primary);
+  color: #409EFF !important;
 }
 
 :deep(.el-sub-menu .el-menu-item) {
@@ -235,39 +329,63 @@ onMounted(async () => {
   line-height: 46px;
 }
 
-/* 头部 */
+:deep(.el-sub-menu .el-menu) {
+  background-color: var(--sidebar-bg) !important;
+}
+
 .header {
-  background-color: #fff;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  background-color: var(--header-bg);
+  box-shadow: var(--header-shadow);
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 20px;
-  height: 60px;
+  height: var(--header-height);
+  transition: background-color 0.3s;
 }
 
 .header-left {
   flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mobile-menu-btn {
+  padding: 4px;
+  color: var(--text-regular);
+  min-width: 44px;
+  min-height: 44px;
 }
 
 .header-right {
   display: flex;
   align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
 }
 
-/* 主内容区 */
+.theme-toggle {
+  padding: 4px;
+  color: var(--text-regular);
+}
+
+.theme-toggle:hover {
+  color: var(--color-primary);
+}
+
 .main-container {
   flex-direction: column;
 }
 
 .main-content {
-  background-color: #f0f2f5;
+  background-color: var(--content-bg);
   padding: 20px;
-  min-height: calc(100vh - 60px);
+  min-height: calc(100vh - var(--header-height));
   overflow-y: auto;
+  transition: background-color 0.3s;
 }
 
-/* 页面切换动画 */
 .fade-slide-enter-active,
 .fade-slide-leave-active {
   transition: opacity 0.2s ease, transform 0.2s ease;
@@ -281,5 +399,29 @@ onMounted(async () => {
 .fade-slide-leave-to {
   opacity: 0;
   transform: translateY(-10px);
+}
+
+@media (max-width: 767px) {
+  .header {
+    padding: 0 12px;
+  }
+
+  .header-right {
+    gap: 4px;
+  }
+
+  .main-content {
+    padding: 12px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .header {
+    padding: 0 16px;
+  }
+
+  .main-content {
+    padding: 16px;
+  }
 }
 </style>
