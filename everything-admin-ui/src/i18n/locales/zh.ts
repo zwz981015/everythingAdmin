@@ -50,7 +50,41 @@ export default {
     updateFail: '更新失败',
     operationFail: '操作失败',
     loadDataFail: '加载数据失败',
-    pleaseSelect: '请选择'
+    pleaseSelect: '请选择',
+    logoutSuccess: '退出登录成功',
+    logoutFail: '退出登录失败',
+    settings: '系统设置',
+    langSwitchToZh: '已切换为中文',
+    langSwitchToEn: '已切换为英文',
+    comingSoon: '功能开发中'
+  },
+  login: {
+    brandSubtitle: '现代企业管理平台',
+    welcomeBack: '欢迎回来',
+    pleaseLogin: '请登录您的账户',
+    usernamePlaceholder: '请输入用户名',
+    passwordPlaceholder: '请输入密码',
+    captchaPlaceholder: '请输入验证码',
+    rememberMe: '记住我',
+    forgotPassword: '忘记密码？',
+    loginButton: '登 录',
+    noAccount: '还没有账户？',
+    registerNow: '立即注册',
+    loginSuccess: '登录成功',
+    loginFailed: '登录失败',
+    captchaFailed: '获取验证码失败',
+    usernameRequired: '请输入用户名',
+    usernameLength: '用户名长度在 3 到 20 个字符',
+    passwordRequired: '请输入密码',
+    passwordLength: '密码长度在 6 到 30 个字符',
+    feature1: '用户权限管理',
+    feature2: '系统配置',
+    feature3: '数据可视化',
+    captchaRefresh: '点击刷新'
+  },
+  error: {
+    notFound: '抱歉，您访问的页面不存在',
+    goHome: '返回首页'
   },
   dashboard: {
     title: '仪表盘',

@@ -50,7 +50,41 @@ export default {
     updateFail: 'Update failed',
     operationFail: 'Operation failed',
     loadDataFail: 'Failed to load data',
-    pleaseSelect: 'Please select'
+    pleaseSelect: 'Please select',
+    logoutSuccess: 'Logout successful',
+    logoutFail: 'Logout failed',
+    settings: 'Settings',
+    langSwitchToZh: 'Switched to Chinese',
+    langSwitchToEn: 'Switched to English',
+    comingSoon: 'Coming soon'
+  },
+  login: {
+    brandSubtitle: 'Enterprise Management Platform',
+    welcomeBack: 'Welcome Back',
+    pleaseLogin: 'Please login to your account',
+    usernamePlaceholder: 'Please enter username',
+    passwordPlaceholder: 'Please enter password',
+    captchaPlaceholder: 'Please enter captcha',
+    rememberMe: 'Remember me',
+    forgotPassword: 'Forgot password?',
+    loginButton: 'Login',
+    noAccount: "Don't have an account?",
+    registerNow: 'Register now',
+    loginSuccess: 'Login successful',
+    loginFailed: 'Login failed',
+    captchaFailed: 'Failed to get captcha',
+    usernameRequired: 'Please enter username',
+    usernameLength: 'Username must be 3-20 characters',
+    passwordRequired: 'Please enter password',
+    passwordLength: 'Password must be 6-30 characters',
+    feature1: 'User & Permission',
+    feature2: 'Configuration',
+    feature3: 'Data Visualization',
+    captchaRefresh: 'Click to refresh'
+  },
+  error: {
+    notFound: 'Sorry, the page you visited does not exist',
+    goHome: 'Back to Home'
   },
   dashboard: {
     title: 'Dashboard',
