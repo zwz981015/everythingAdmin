@@ -23,8 +23,19 @@ body,
   -moz-osx-font-smoothing: grayscale;
 }
 
+@font-face {
+  font-family: 'Element Icons';
+  src: url('@element-plus/icons-vue') format('truetype');
+  font-display: swap;
+}
+
 /* Selection styling */
 ::selection {
   background-color: var(--color-primary-lighter);
   color: var(--color-primary-dark);
+}
+
+html.dark ::selection {
+  background-color: rgba(64, 158, 255, 0.3);
+  color: #e5eaf3;
 }
