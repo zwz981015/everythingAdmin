@@ -6,6 +6,8 @@ import com.everything.common.security.SecurityUtils;
 import com.everything.system.aspect.OperLog;
 import com.everything.system.entity.Menu;
 import com.everything.system.service.MenuService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,6 +17,7 @@ import java.util.Map;
 /**
  * 菜单控制器
  */
+@Tag(name = "菜单管理")
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/system/menu")
@@ -25,6 +28,7 @@ public class MenuController {
     /**
      * 获取菜单树（所有菜单，用于管理）
      */
+    @Operation(summary = "获取菜单树")
     @GetMapping("/tree")
     public Result<List<Map<String, Object>>> tree() {
         List<Map<String, Object>> tree = menuService.treeList();
@@ -34,6 +38,7 @@ public class MenuController {
     /**
      * 获取当前用户的菜单树
      */
+    @Operation(summary = "获取当前用户的菜单树")
     @GetMapping("/user")
     public Result<List<Map<String, Object>>> userMenus() {
         LoginUser loginUser = SecurityUtils.getLoginUser();
@@ -47,6 +52,7 @@ public class MenuController {
     /**
      * 根据ID查询菜单
      */
+    @Operation(summary = "根据ID查询菜单")
     @GetMapping("/{id}")
     public Result<Menu> getById(@PathVariable Long id) {
         Menu menu = menuService.getById(id);
@@ -56,6 +62,7 @@ public class MenuController {
     /**
      * 创建菜单
      */
+    @Operation(summary = "创建菜单")
     @OperLog("创建菜单")
     @PostMapping
     public Result<Void> create(@RequestBody Menu menu) {
@@ -68,6 +75,7 @@ public class MenuController {
     /**
      * 更新菜单
      */
+    @Operation(summary = "更新菜单")
     @OperLog("更新菜单")
     @PutMapping
     public Result<Void> update(@RequestBody Menu menu) {
@@ -80,6 +88,7 @@ public class MenuController {
     /**
      * 删除菜单
      */
+    @Operation(summary = "删除菜单")
     @OperLog("删除菜单")
     @DeleteMapping("/{id}")
     public Result<Void> delete(@PathVariable Long id) {
@@ -92,6 +101,7 @@ public class MenuController {
     /**
      * 根据角色ID获取菜单ID列表
      */
+    @Operation(summary = "根据角色ID获取菜单ID列表")
     @GetMapping("/role/{roleId}")
     public Result<List<Long>> getMenuIdsByRoleId(@PathVariable Long roleId) {
         List<Long> menuIds = menuService.getMenuIdsByRoleId(roleId);

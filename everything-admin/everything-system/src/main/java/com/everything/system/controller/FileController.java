@@ -4,6 +4,8 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.everything.common.result.Result;
 import com.everything.system.entity.SysFile;
 import com.everything.system.service.FileService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -14,6 +16,7 @@ import java.util.Map;
 /**
  * 文件控制器
  */
+@Tag(name = "文件管理")
 @RestController
 @RequestMapping("/system/file")
 @RequiredArgsConstructor
@@ -24,6 +27,7 @@ public class FileController {
     /**
      * 上传文件
      */
+    @Operation(summary = "上传文件")
     @PostMapping("/upload")
     @PreAuthorize("hasAuthority('system:file:upload')")
     public Result<Map<String, String>> upload(@RequestParam("file") MultipartFile file) {
@@ -34,6 +38,7 @@ public class FileController {
     /**
      * 分页查询文件列表
      */
+    @Operation(summary = "分页查询文件列表")
     @GetMapping("/list")
     @PreAuthorize("hasAuthority('system:file:list')")
     public Result<Page<SysFile>> list(
@@ -48,6 +53,7 @@ public class FileController {
     /**
      * 获取文件详情
      */
+    @Operation(summary = "获取文件详情")
     @GetMapping("/{fileId}")
     @PreAuthorize("hasAuthority('system:file:list')")
     public Result<SysFile> getInfo(@PathVariable Long fileId) {
@@ -58,6 +64,7 @@ public class FileController {
     /**
      * 删除文件（按ID）
      */
+    @Operation(summary = "删除文件")
     @DeleteMapping("/{fileId}")
     @PreAuthorize("hasAuthority('system:file:delete')")
     public Result<Void> deleteById(@PathVariable Long fileId) {

@@ -7,6 +7,8 @@ import com.everything.system.entity.Job;
 import com.everything.system.entity.JobLog;
 import com.everything.system.service.JobLogService;
 import com.everything.system.service.JobService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,6 +18,7 @@ import java.util.Map;
 /**
  * 定时任务控制器
  */
+@Tag(name = "定时任务")
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/system/job")
@@ -27,6 +30,7 @@ public class JobController {
     /**
      * 分页查询任务列表
      */
+    @Operation(summary = "分页查询任务列表")
     @GetMapping("/page")
     public Result<Page<Job>> page(
             @RequestParam Map<String, Object> query,
@@ -39,6 +43,7 @@ public class JobController {
     /**
      * 根据ID查询任务
      */
+    @Operation(summary = "根据ID查询任务")
     @GetMapping("/{jobId}")
     public Result<Job> getById(@PathVariable Long jobId) {
         Job job = jobService.getById(jobId);
@@ -48,6 +53,7 @@ public class JobController {
     /**
      * 新增任务
      */
+    @Operation(summary = "新增定时任务")
     @OperLog("新增定时任务")
     @PostMapping
     public Result<Void> add(@RequestBody Job job) {
@@ -58,6 +64,7 @@ public class JobController {
     /**
      * 修改任务
      */
+    @Operation(summary = "修改定时任务")
     @OperLog("修改定时任务")
     @PutMapping
     public Result<Void> edit(@RequestBody Job job) {
@@ -68,6 +75,7 @@ public class JobController {
     /**
      * 删除任务
      */
+    @Operation(summary = "删除定时任务")
     @OperLog("删除定时任务")
     @DeleteMapping("/{jobIds}")
     public Result<Void> remove(@PathVariable List<Long> jobIds) {
@@ -78,6 +86,7 @@ public class JobController {
     /**
      * 暂停任务
      */
+    @Operation(summary = "暂停定时任务")
     @OperLog("暂停定时任务")
     @PutMapping("/pause/{jobId}")
     public Result<Void> pause(@PathVariable Long jobId) {
@@ -88,6 +97,7 @@ public class JobController {
     /**
      * 恢复任务
      */
+    @Operation(summary = "恢复定时任务")
     @OperLog("恢复定时任务")
     @PutMapping("/resume/{jobId}")
     public Result<Void> resume(@PathVariable Long jobId) {
@@ -98,6 +108,7 @@ public class JobController {
     /**
      * 立即执行一次
      */
+    @Operation(summary = "立即执行定时任务")
     @OperLog("执行定时任务")
     @PutMapping("/run/{jobId}")
     public Result<Void> run(@PathVariable Long jobId) {
@@ -110,6 +121,7 @@ public class JobController {
     /**
      * 分页查询任务日志
      */
+    @Operation(summary = "分页查询任务日志")
     @GetMapping("/log/page")
     public Result<Page<JobLog>> logPage(
             @RequestParam Map<String, Object> query,
@@ -122,6 +134,7 @@ public class JobController {
     /**
      * 查询日志详情
      */
+    @Operation(summary = "查询任务日志详情")
     @GetMapping("/log/{jobLogId}")
     public Result<JobLog> getLogById(@PathVariable Long jobLogId) {
         JobLog jobLog = jobLogService.getById(jobLogId);
@@ -131,6 +144,7 @@ public class JobController {
     /**
      * 删除任务日志
      */
+    @Operation(summary = "删除任务日志")
     @OperLog("删除任务日志")
     @DeleteMapping("/log/{jobLogIds}")
     public Result<Void> removeLog(@PathVariable List<Long> jobLogIds) {
@@ -141,6 +155,7 @@ public class JobController {
     /**
      * 清空任务日志
      */
+    @Operation(summary = "清空任务日志")
     @OperLog("清空任务日志")
     @DeleteMapping("/log/clean")
     public Result<Void> cleanLog() {

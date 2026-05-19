@@ -37,7 +37,6 @@ mybatis-plus:
   type-aliases-package: com.everything.**.entity
   configuration:
     map-underscore-to-camel-case: true
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
 
 jwt:
   secret: ${JWT_SECRET:everything-admin-jwt-secret-key-2024-at-least-32-chars}
@@ -52,17 +51,20 @@ management:
     health:
       show-details: when_authorized
 
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+    enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+    tags-sorter: alpha
+    operations-sorter: method
+
 logging:
   level:
     com.everything: debug
 
 file:
   upload:
-    path: /Users/zhangwenzhuo/AI/claudecode/everythingAdmin/everything-admin/uploads
-
-rustfs:
-  endpoint: http://140.143.209.189:9001
-  access-key: x5Om7fWQKFNVCBEOmaiQ
-  secret-key: Q5l8EIhTpkztglcSRam8lABjlE4eLiop8MxHJaLx
-  bucket: everything
-  region: us-east-1
+    path: ${FILE_UPLOAD_PATH:./uploads}

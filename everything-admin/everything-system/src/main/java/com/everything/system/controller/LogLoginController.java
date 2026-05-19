@@ -4,6 +4,8 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.everything.common.result.Result;
 import com.everything.system.entity.LogLogin;
 import com.everything.system.service.LogLoginService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,6 +14,7 @@ import java.util.Map;
 /**
  * 登录日志控制器
  */
+@Tag(name = "登录日志")
 @RestController
 @RequestMapping("/system/log-login")
 @RequiredArgsConstructor
@@ -22,6 +25,7 @@ public class LogLoginController {
     /**
      * 分页查询登录日志
      */
+    @Operation(summary = "分页查询登录日志")
     @GetMapping("/page")
     public Result<IPage<LogLogin>> page(
             @RequestParam(defaultValue = "1") int pageNum,

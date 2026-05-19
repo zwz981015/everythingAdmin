@@ -8,6 +8,8 @@ import com.everything.system.aspect.OperLog;
 import com.everything.system.entity.User;
 import com.everything.system.model.excel.UserExcelModel;
 import com.everything.system.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -22,6 +24,7 @@ import java.util.Map;
 /**
  * 用户控制器
  */
+@Tag(name = "用户管理")
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/system/user")
@@ -32,6 +35,7 @@ public class UserController {
     /**
      * 分页查询用户列表
      */
+    @Operation(summary = "分页查询用户列表")
     @GetMapping("/page")
     public Result<Page<User>> page(
             @RequestParam Map<String, Object> query,
@@ -44,6 +48,7 @@ public class UserController {
     /**
      * 根据ID查询用户
      */
+    @Operation(summary = "根据ID查询用户")
     @GetMapping("/{id}")
     public Result<User> getById(@PathVariable Long id) {
         User user = userService.getById(id);
@@ -55,6 +60,7 @@ public class UserController {
     /**
      * 创建用户
      */
+    @Operation(summary = "创建用户")
     @OperLog("创建用户")
     @PostMapping
     public Result<Void> create(@RequestBody User user) {
@@ -67,6 +73,7 @@ public class UserController {
     /**
      * 更新用户
      */
+    @Operation(summary = "更新用户")
     @OperLog("更新用户")
     @PutMapping
     public Result<Void> update(@RequestBody User user) {
@@ -79,6 +86,7 @@ public class UserController {
     /**
      * 删除用户
      */
+    @Operation(summary = "删除用户")
     @OperLog("删除用户")
     @DeleteMapping("/{id}")
     public Result<Void> delete(@PathVariable Long id) {
@@ -91,6 +99,7 @@ public class UserController {
     /**
      * 分配角色
      */
+    @Operation(summary = "分配角色")
     @OperLog("分配角色")
     @PutMapping("/{id}/roles")
     public Result<Void> assignRoles(@PathVariable Long id, @RequestBody List<Long> roleIds) {
@@ -103,6 +112,7 @@ public class UserController {
     /**
      * 获取用户角色ID列表
      */
+    @Operation(summary = "获取用户角色ID列表")
     @GetMapping("/{id}/roles")
     public Result<List<Long>> getRoleIds(@PathVariable Long id) {
         List<Long> roleIds = userService.getRoleIds(id);
@@ -112,6 +122,7 @@ public class UserController {
     /**
      * 重置密码
      */
+    @Operation(summary = "重置密码")
     @OperLog("重置密码")
     @PutMapping("/{id}/password")
     public Result<String> resetPassword(@PathVariable Long id) {
@@ -123,6 +134,7 @@ public class UserController {
     /**
      * 切换用户状态
      */
+    @Operation(summary = "切换用户状态")
     @OperLog("切换用户状态")
     @PutMapping("/{id}/status")
     public Result<Void> toggleStatus(@PathVariable Long id, @RequestBody Map<String, Integer> body) {
@@ -135,6 +147,7 @@ public class UserController {
     /**
      * 批量删除用户
      */
+    @Operation(summary = "批量删除用户")
     @OperLog("批量删除用户")
     @DeleteMapping("/batch")
     public Result<Void> batchDelete(@RequestBody List<Long> ids) {
@@ -147,6 +160,7 @@ public class UserController {
     /**
      * 导出用户列表
      */
+    @Operation(summary = "导出用户列表")
     @OperLog("导出用户")
     @GetMapping("/export")
     public ResponseEntity<byte[]> exportUsers() throws IOException {
@@ -169,6 +183,7 @@ public class UserController {
     /**
      * 导入用户列表
      */
+    @Operation(summary = "导入用户列表")
     @OperLog("导入用户")
     @PostMapping("/import")
     public Result<com.everything.common.result.ExcelResultVO> importUsers(@RequestParam("file") MultipartFile file) throws IOException {

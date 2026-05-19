@@ -7,6 +7,8 @@ import com.everything.system.aspect.OperLog;
 import com.everything.system.entity.LogLogin;
 import com.everything.system.service.AuthService;
 import com.everything.system.service.LogLoginService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -16,6 +18,7 @@ import java.util.Map;
 /**
  * 认证控制器
  */
+@Tag(name = "认证管理")
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/auth")
@@ -27,6 +30,7 @@ public class AuthController {
     /**
      * 用户登录
      */
+    @Operation(summary = "用户登录", description = "使用用户名密码登录系统")
     @PostMapping("/login")
     public Result<Map<String, Object>> login(@Validated @RequestBody Map<String, String> loginRequest) {
         String username = loginRequest.get("username");
@@ -40,6 +44,7 @@ public class AuthController {
     /**
      * 用户登出
      */
+    @Operation(summary = "用户登出")
     @PostMapping("/logout")
     public Result<Void> logout() {
         authService.logout();
@@ -51,6 +56,7 @@ public class AuthController {
     /**
      * 获取当前用户信息
      */
+    @Operation(summary = "获取当前用户信息")
     @GetMapping("/userinfo")
     public Result<Map<String, Object>> getUserInfo() {
         Map<String, Object> userInfo = authService.getUserInfo();
@@ -60,6 +66,7 @@ public class AuthController {
     /**
      * 修改密码
      */
+    @Operation(summary = "修改密码")
     @PutMapping("/password")
     public Result<Void> changePassword(@RequestBody Map<String, String> passwordRequest) {
         String oldPassword = passwordRequest.get("oldPassword");
@@ -74,6 +81,7 @@ public class AuthController {
      * 更新个人资料
      */
     @OperLog("更新个人资料")
+    @Operation(summary = "更新个人资料")
     @PutMapping("/profile")
     public Result<Void> updateProfile(@RequestBody Map<String, String> profileRequest) {
         String nickname = profileRequest.get("nickname");
@@ -90,6 +98,7 @@ public class AuthController {
     /**
      * 获取当前用户登录日志
      */
+    @Operation(summary = "获取当前用户登录日志")
     @GetMapping("/login-log")
     public Result<IPage<LogLogin>> getLoginLogs(
             @RequestParam(defaultValue = "1") int pageNum,

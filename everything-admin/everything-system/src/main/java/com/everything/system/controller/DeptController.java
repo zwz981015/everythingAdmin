@@ -7,6 +7,8 @@ import com.everything.system.aspect.OperLog;
 import com.everything.system.entity.Dept;
 import com.everything.system.model.excel.DeptExcelModel;
 import com.everything.system.service.DeptService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -21,6 +23,7 @@ import java.util.Map;
 /**
  * 部门控制器
  */
+@Tag(name = "部门管理")
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/system/dept")
@@ -31,6 +34,7 @@ public class DeptController {
     /**
      * 获取部门树形列表
      */
+    @Operation(summary = "获取部门树形列表")
     @GetMapping("/tree")
     public Result<List<Dept>> tree() {
         List<Dept> tree = deptService.treeList();
@@ -40,6 +44,7 @@ public class DeptController {
     /**
      * 分页查询部门列表
      */
+    @Operation(summary = "分页查询部门列表")
     @GetMapping("/page")
     public Result<Page<Dept>> page(
             @RequestParam Map<String, Object> query,
@@ -52,6 +57,7 @@ public class DeptController {
     /**
      * 根据ID查询部门
      */
+    @Operation(summary = "根据ID查询部门")
     @GetMapping("/{id}")
     public Result<Dept> getById(@PathVariable Long id) {
         Dept dept = deptService.getById(id);
@@ -62,6 +68,7 @@ public class DeptController {
      * 新增部门
      */
     @OperLog("新增部门")
+    @Operation(summary = "新增部门")
     @PostMapping
     public Result<Void> add(@RequestBody Dept dept) {
         deptService.add(dept);
@@ -72,6 +79,7 @@ public class DeptController {
      * 更新部门
      */
     @OperLog("更新部门")
+    @Operation(summary = "更新部门")
     @PutMapping("/{id}")
     public Result<Void> update(@PathVariable Long id, @RequestBody Dept dept) {
         dept.setId(id);
@@ -83,6 +91,7 @@ public class DeptController {
      * 删除部门
      */
     @OperLog("删除部门")
+    @Operation(summary = "删除部门")
     @DeleteMapping("/{id}")
     public Result<Void> delete(@PathVariable Long id) {
         deptService.delete(id);
@@ -93,6 +102,7 @@ public class DeptController {
      * 导出部门列表
      */
     @OperLog("导出部门")
+    @Operation(summary = "导出部门列表")
     @GetMapping("/export")
     public ResponseEntity<byte[]> exportDepts() throws IOException {
         List<DeptExcelModel> depts = deptService.exportDepts();
@@ -115,6 +125,7 @@ public class DeptController {
      * 导入部门列表
      */
     @OperLog("导入部门")
+    @Operation(summary = "导入部门列表")
     @PostMapping("/import")
     public Result<ExcelResultVO> importDepts(@RequestParam("file") MultipartFile file) throws IOException {
         ExcelResultVO result = deptService.importDepts(file.getInputStream());

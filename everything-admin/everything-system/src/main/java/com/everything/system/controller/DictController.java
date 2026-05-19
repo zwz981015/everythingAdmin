@@ -5,6 +5,8 @@ import com.everything.system.aspect.OperLog;
 import com.everything.system.entity.Dict;
 import com.everything.system.entity.DictItem;
 import com.everything.system.service.DictService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -14,6 +16,7 @@ import java.util.List;
 /**
  * 数据字典控制器
  */
+@Tag(name = "数据字典管理")
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/system/dict")
@@ -24,6 +27,7 @@ public class DictController {
     /**
      * 获取所有字典
      */
+    @Operation(summary = "获取所有字典")
     @GetMapping("/list")
     @PreAuthorize("hasAuthority('system:dict:list')")
     public Result<List<Dict>> list() {
@@ -33,6 +37,7 @@ public class DictController {
     /**
      * 根据ID获取字典
      */
+    @Operation(summary = "根据ID获取字典")
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('system:dict:list')")
     public Result<Dict> getById(@PathVariable Long id) {
@@ -42,6 +47,7 @@ public class DictController {
     /**
      * 根据类型获取字典
      */
+    @Operation(summary = "根据类型获取字典")
     @GetMapping("/type/{type}")
     @PreAuthorize("hasAuthority('system:dict:list')")
     public Result<List<Dict>> getByType(@PathVariable String type) {
@@ -51,6 +57,7 @@ public class DictController {
     /**
      * 根据编码获取字典项
      */
+    @Operation(summary = "根据编码获取字典项")
     @GetMapping("/items/{code}")
     @PreAuthorize("hasAuthority('system:dict:list')")
     public Result<List<DictItem>> getItemsByCode(@PathVariable String code) {
@@ -61,6 +68,7 @@ public class DictController {
      * 创建字典
      */
     @OperLog("创建字典")
+    @Operation(summary = "创建字典")
     @PostMapping
     @PreAuthorize("hasAuthority('system:dict:add')")
     public Result<Void> create(@RequestBody Dict dict) {
@@ -74,6 +82,7 @@ public class DictController {
      * 更新字典
      */
     @OperLog("更新字典")
+    @Operation(summary = "更新字典")
     @PutMapping
     @PreAuthorize("hasAuthority('system:dict:edit')")
     public Result<Void> update(@RequestBody Dict dict) {
@@ -87,6 +96,7 @@ public class DictController {
      * 删除字典
      */
     @OperLog("删除字典")
+    @Operation(summary = "删除字典")
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('system:dict:delete')")
     public Result<Void> delete(@PathVariable Long id) {
@@ -100,6 +110,7 @@ public class DictController {
      * 创建字典项
      */
     @OperLog("创建字典项")
+    @Operation(summary = "创建字典项")
     @PostMapping("/item")
     @PreAuthorize("hasAuthority('system:dict:add')")
     public Result<Void> createItem(@RequestBody DictItem item) {
@@ -113,6 +124,7 @@ public class DictController {
      * 更新字典项
      */
     @OperLog("更新字典项")
+    @Operation(summary = "更新字典项")
     @PutMapping("/item")
     @PreAuthorize("hasAuthority('system:dict:edit')")
     public Result<Void> updateItem(@RequestBody DictItem item) {
@@ -126,6 +138,7 @@ public class DictController {
      * 删除字典项
      */
     @OperLog("删除字典项")
+    @Operation(summary = "删除字典项")
     @DeleteMapping("/item/{id}")
     @PreAuthorize("hasAuthority('system:dict:delete')")
     public Result<Void> deleteItem(@PathVariable Long id) {

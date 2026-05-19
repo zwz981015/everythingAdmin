@@ -5,6 +5,8 @@ import com.everything.common.result.Result;
 import com.everything.system.entity.SysConfig;
 import com.everything.system.model.excel.SysConfigExcelModel;
 import com.everything.system.service.SysConfigService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +22,7 @@ import java.util.Map;
 /**
  * 系统配置控制器
  */
+@Tag(name = "系统配置")
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/system/config")
@@ -30,6 +33,7 @@ public class SysConfigController {
     /**
      * 获取配置列表
      */
+    @Operation(summary = "获取配置列表")
     @GetMapping("/list")
     @PreAuthorize("hasAuthority('system:config:list')")
     public Result<List<SysConfig>> list(@RequestParam(required = false) String name,
@@ -42,6 +46,7 @@ public class SysConfigController {
     /**
      * 获取配置详情
      */
+    @Operation(summary = "获取配置详情")
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('system:config:query')")
     public Result<SysConfig> getById(@PathVariable Long id) {
@@ -51,6 +56,7 @@ public class SysConfigController {
     /**
      * 根据key获取配置值
      */
+    @Operation(summary = "根据key获取配置值")
     @GetMapping("/key/{configKey}")
     @PreAuthorize("hasAuthority('system:config:query')")
     public Result<String> getByKey(@PathVariable String configKey) {
@@ -63,6 +69,7 @@ public class SysConfigController {
     /**
      * 获取所有配置Map
      */
+    @Operation(summary = "获取所有配置Map")
     @GetMapping("/all")
     @PreAuthorize("hasAuthority('system:config:query')")
     public Result<Map<String, String>> getAllConfigs() {
@@ -72,6 +79,7 @@ public class SysConfigController {
     /**
      * 创建配置
      */
+    @Operation(summary = "创建配置")
     @PostMapping
     @PreAuthorize("hasAuthority('system:config:add')")
     public Result<Void> create(@RequestBody SysConfig config) {
@@ -82,6 +90,7 @@ public class SysConfigController {
     /**
      * 更新配置
      */
+    @Operation(summary = "更新配置")
     @PutMapping
     @PreAuthorize("hasAuthority('system:config:edit')")
     public Result<Void> update(@RequestBody SysConfig config) {
@@ -92,6 +101,7 @@ public class SysConfigController {
     /**
      * 更新配置值
      */
+    @Operation(summary = "更新配置值")
     @PutMapping("/value/{configKey}")
     @PreAuthorize("hasAuthority('system:config:edit')")
     public Result<Void> updateValue(@PathVariable String configKey, @RequestBody Map<String, String> body) {
@@ -102,6 +112,7 @@ public class SysConfigController {
     /**
      * 删除配置
      */
+    @Operation(summary = "删除配置")
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('system:config:delete')")
     public Result<Void> delete(@PathVariable Long id) {
@@ -112,6 +123,7 @@ public class SysConfigController {
     /**
      * 导出配置列表
      */
+    @Operation(summary = "导出配置列表")
     @GetMapping("/export")
     public ResponseEntity<byte[]> exportConfigs() throws IOException {
         List<SysConfigExcelModel> configs = sysConfigService.exportConfigs();
@@ -133,6 +145,7 @@ public class SysConfigController {
     /**
      * 导入配置列表
      */
+    @Operation(summary = "导入配置列表")
     @PostMapping("/import")
     public Result<ExcelResultVO> importConfigs(@RequestParam("file") MultipartFile file) throws IOException {
         ExcelResultVO result = sysConfigService.importConfigs(file.getInputStream());

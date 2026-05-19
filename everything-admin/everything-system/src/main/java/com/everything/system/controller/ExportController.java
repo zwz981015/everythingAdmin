@@ -9,6 +9,8 @@ import com.everything.system.service.ExportService;
 import com.everything.system.service.RoleService;
 import com.everything.system.service.SysConfigService;
 import com.everything.system.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -22,6 +24,7 @@ import java.util.List;
 /**
  * 通用导出控制器
  */
+@Tag(name = "通用导出")
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/export")
@@ -36,6 +39,7 @@ public class ExportController {
     /**
      * 导出用户列表
      */
+    @Operation(summary = "导出用户列表")
     @PostMapping("/users")
     public ResponseEntity<byte[]> exportUsers() {
         List<UserExcelModel> data = userService.exportUsers();
@@ -46,6 +50,7 @@ public class ExportController {
     /**
      * 导出角色列表
      */
+    @Operation(summary = "导出角色列表")
     @PostMapping("/roles")
     public ResponseEntity<byte[]> exportRoles() {
         List<RoleExcelModel> data = roleService.exportRoles();
@@ -56,6 +61,7 @@ public class ExportController {
     /**
      * 导出部门列表
      */
+    @Operation(summary = "导出部门列表")
     @PostMapping("/depts")
     public ResponseEntity<byte[]> exportDepts() {
         List<DeptExcelModel> data = deptService.exportDepts();
@@ -66,6 +72,7 @@ public class ExportController {
     /**
      * 导出系统配置
      */
+    @Operation(summary = "导出系统配置")
     @PostMapping("/configs")
     public ResponseEntity<byte[]> exportConfigs() {
         List<SysConfigExcelModel> data = sysConfigService.exportConfigs();
