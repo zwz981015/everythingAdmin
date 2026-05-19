@@ -8,19 +8,19 @@
       <div class="login-left">
         <div class="brand-content">
           <h1 class="brand-title">Everything Admin</h1>
-          <p class="brand-subtitle">现代企业管理平台</p>
+          <p class="brand-subtitle">{{ $t('login.brandSubtitle') }}</p>
           <div class="brand-features">
             <div class="feature-item">
               <el-icon><User /></el-icon>
-              <span>用户权限管理</span>
+              <span>{{ $t('login.feature1') }}</span>
             </div>
             <div class="feature-item">
               <el-icon><Setting /></el-icon>
-              <span>系统配置</span>
+              <span>{{ $t('login.feature2') }}</span>
             </div>
             <div class="feature-item">
               <el-icon><Document /></el-icon>
-              <span>数据可视化</span>
+              <span>{{ $t('login.feature3') }}</span>
             </div>
           </div>
         </div>
@@ -29,8 +29,8 @@
       <div class="login-right">
         <div class="login-card">
           <div class="login-header">
-            <h2>欢迎回来</h2>
-            <p>请登录您的账户</p>
+            <h2>{{ $t('login.welcomeBack') }}</h2>
+            <p>{{ $t('login.pleaseLogin') }}</p>
           </div>
 
           <el-form
@@ -42,7 +42,8 @@
             <el-form-item prop="username">
               <el-input
                 v-model="loginForm.username"
-                placeholder="请输入用户名"
+                :placeholder="$t('login.usernamePlaceholder')"
+                :aria-label="$t('login.usernamePlaceholder')"
                 size="large"
                 :prefix-icon="User"
               />
@@ -51,7 +52,7 @@
               <el-input
                 v-model="loginForm.password"
                 type="password"
-                placeholder="请输入密码"
+                :placeholder="$t('login.passwordPlaceholder')"
                 size="large"
                 :prefix-icon="Lock"
                 show-password
@@ -64,18 +65,18 @@
               <div class="captcha-wrapper">
                 <el-input
                   v-model="loginForm.captchaCode"
-                  placeholder="请输入验证码"
+                  :placeholder="$t('login.captchaPlaceholder')"
                   size="large"
                   style="flex: 1"
                   @keyup.enter="handleLogin"
                 />
-                <img :src="captchaImage" class="captcha-image" @click="refreshCaptcha" title="点击刷新" />
+                <img :src="captchaImage" class="captcha-image" @click="refreshCaptcha" :alt="$t('login.captchaRefresh')" :title="$t('login.captchaRefresh')" />
               </div>
             </el-form-item>
 
             <div class="form-options">
-              <el-checkbox v-model="rememberMe">记住我</el-checkbox>
-              <a href="#" class="forgot-link">忘记密码？</a>
+              <el-checkbox v-model="rememberMe">{{ $t('login.rememberMe') }}</el-checkbox>
+              <a href="#" class="forgot-link">{{ $t('login.forgotPassword') }}</a>
             </div>
 
             <el-form-item>
@@ -86,14 +87,14 @@
                 size="large"
                 @click="handleLogin"
               >
-                登 录
+                {{ $t('login.loginButton') }}
               </el-button>
             </el-form-item>
           </el-form>
 
           <div class="login-footer">
-            <span>还没有账户？</span>
-            <a href="#">立即注册</a>
+            <span>{{ $t('login.noAccount') }}</span>
+            <a href="#">{{ $t('login.registerNow') }}</a>
           </div>
         </div>
       </div>
@@ -102,9 +103,10 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { reactive, ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
+import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
 import type { FormInstance } from 'element-plus'
 import { User, Lock, Setting, Document } from '@element-plus/icons-vue'
@@ -112,6 +114,7 @@ import BackgroundEffect from './components/BackgroundEffect.vue'
 
 const router = useRouter()
 const userStore = useUserStore()
+const { t } = useI18n()
 const formRef = ref<FormInstance>()
 const loading = ref(false)
 const rememberMe = ref(false)
@@ -126,16 +129,16 @@ const loginForm = reactive({
 const captchaEnabled = ref(false)
 const captchaImage = ref('')
 
-const rules = {
+const rules = computed(() => ({
   username: [
-    { required: true, message: '请输入用户名', trigger: 'blur' },
-    { min: 3, max: 20, message: '用户名长度在 3 到 20 个字符', trigger: 'blur' }
+    { required: true, message: t('login.usernameRequired'), trigger: 'blur' },
+    { min: 3, max: 20, message: t('login.usernameLength'), trigger: 'blur' }
   ],
   password: [
-    { required: true, message: '请输入密码', trigger: 'blur' },
-    { min: 6, max: 30, message: '密码长度在 6 到 30 个字符', trigger: 'blur' }
+    { required: true, message: t('login.passwordRequired'), trigger: 'blur' },
+    { min: 6, max: 30, message: t('login.passwordLength'), trigger: 'blur' }
   ]
-}
+}))
 
 const handleLogin = async () => {
   if (!formRef.value) return
@@ -145,10 +148,10 @@ const handleLogin = async () => {
       loading.value = true
       try {
         await userStore.login(loginForm.username, loginForm.password, loginForm.captchaKey, loginForm.captchaCode)
-        ElMessage.success('登录成功')
+        ElMessage.success(t('login.loginSuccess'))
         router.push('/')
       } catch (error) {
-        console.error('登录失败:', error)
+        console.error(t('login.loginFailed'), error)
         if (captchaEnabled.value) {
           refreshCaptcha()
         }
@@ -169,7 +172,7 @@ const refreshCaptcha = async () => {
       loginForm.captchaKey = data.data.captchaKey
     }
   } catch (error) {
-    console.error('获取验证码失败:', error)
+    console.error(t('login.captchaFailed'), error)
   }
 }
 

@@ -33,54 +33,54 @@
             <span class="card-title">{{ $t('dashboard.quickAction') }}</span>
           </div>
           <div class="quick-actions">
-            <div class="action-item" @click="router.push('/system/user')">
+            <button class="action-item" @click="router.push('/system/user')">
               <div class="action-icon" style="background: rgba(64, 158, 255, 0.1);">
                 <el-icon :size="24" color="#409eff"><User /></el-icon>
               </div>
               <span>{{ $t('dashboard.addUser').replace('新增', '') }}</span>
-            </div>
-            <div class="action-item" @click="router.push('/system/role')">
+            </button>
+            <button class="action-item" @click="router.push('/system/role')">
               <div class="action-icon" style="background: rgba(103, 194, 58, 0.1);">
                 <el-icon :size="24" color="#67c23a"><Key /></el-icon>
               </div>
               <span>{{ $t('role.title') }}</span>
-            </div>
-            <div class="action-item" @click="router.push('/system/menu')">
+            </button>
+            <button class="action-item" @click="router.push('/system/menu')">
               <div class="action-icon" style="background: rgba(230, 162, 60, 0.1);">
                 <el-icon :size="24" color="#e6a23c"><Menu /></el-icon>
               </div>
               <span>{{ $t('menu.title') }}</span>
-            </div>
-            <div class="action-item" @click="router.push('/system/dept')">
+            </button>
+            <button class="action-item" @click="router.push('/system/dept')">
               <div class="action-icon" style="background: rgba(144, 147, 153, 0.1);">
                 <el-icon :size="24" color="#909399"><OfficeBuilding /></el-icon>
               </div>
               <span>{{ $t('dept.title') }}</span>
-            </div>
-            <div class="action-item" @click="router.push('/system/user')">
+            </button>
+            <button class="action-item" @click="router.push('/system/user')">
               <div class="action-icon" style="background: rgba(245, 108, 108, 0.1);">
                 <el-icon :size="24" color="#f56c6c"><Plus /></el-icon>
               </div>
               <span>{{ $t('dashboard.addUser') }}</span>
-            </div>
-            <div class="action-item" @click="router.push('/system/role')">
+            </button>
+            <button class="action-item" @click="router.push('/system/role')">
               <div class="action-icon" style="background: rgba(64, 158, 255, 0.1);">
                 <el-icon :size="24" color="#409eff"><Plus /></el-icon>
               </div>
               <span>{{ $t('dashboard.addRole') }}</span>
-            </div>
-            <div class="action-item" @click="router.push('/system/menu')">
+            </button>
+            <button class="action-item" @click="router.push('/system/menu')">
               <div class="action-icon" style="background: rgba(230, 162, 60, 0.1);">
                 <el-icon :size="24" color="#e6a23c"><Plus /></el-icon>
               </div>
               <span>{{ $t('dashboard.addMenu') }}</span>
-            </div>
-            <div class="action-item" @click="router.push('/system/dept')">
+            </button>
+            <button class="action-item" @click="router.push('/system/dept')">
               <div class="action-icon" style="background: rgba(103, 194, 58, 0.1);">
                 <el-icon :size="24" color="#67c23a"><Plus /></el-icon>
               </div>
               <span>{{ $t('dashboard.addDept') }}</span>
-            </div>
+            </button>
           </div>
         </div>
       </el-col>
@@ -126,7 +126,7 @@
               <el-radio-button label="month">{{ $t('dashboard.last30Days') }}</el-radio-button>
             </el-radio-group>
           </div>
-          <div class="chart-container" ref="trendChartRef"></div>
+          <div class="chart-container" ref="trendChartRef" role="img" :aria-label="$t('dashboard.userGrowth')"></div>
         </div>
       </el-col>
 
@@ -135,7 +135,7 @@
           <div class="card-header">
             <span class="card-title">{{ $t('dashboard.deptDistribution') }}</span>
           </div>
-          <div class="chart-container" ref="deptChartRef"></div>
+          <div class="chart-container" ref="deptChartRef" role="img" :aria-label="$t('dashboard.deptDistribution')"></div>
         </div>
       </el-col>
     </el-row>
@@ -306,7 +306,7 @@ onUnmounted(() => {
 .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border-light); }
 .card-title { font-size: 16px; font-weight: 600; color: var(--text-primary); }
 .quick-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-.action-item { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 8px; border-radius: 8px; background: var(--border-light); cursor: pointer; transition: all 0.2s; }
+.action-item { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 8px; border-radius: 8px; background: var(--border-light); cursor: pointer; transition: all 0.2s; border: none; font: inherit; color: inherit; width: 100%; }
 .action-item:hover { background: var(--border-color); transform: translateY(-2px); }
 .action-icon { display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 8px; }
 .action-item span { font-size: 12px; color: var(--text-regular); }

@@ -9,7 +9,7 @@
   >
     <template #reference>
       <el-badge :value="notificationStore.unreadCount" :hidden="notificationStore.unreadCount === 0" :max="99">
-        <el-icon class="bell-icon" :size="20"><Bell /></el-icon>
+        <el-icon class="bell-icon" :size="20" tabindex="0" role="button" :aria-label="$t('notification.title')" @keydown.enter="loadNotifications" @keydown.space.prevent="loadNotifications"><Bell /></el-icon>
       </el-badge>
     </template>
 

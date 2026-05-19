@@ -1,6 +1,6 @@
 <template>
   <el-dropdown @command="handleCommand" trigger="click" placement="bottom-end">
-    <div class="user-trigger">
+    <div class="user-trigger" aria-haspopup="true" aria-expanded="false">
       <el-avatar :size="36" :src="userStore.userInfo?.avatar">
               <el-icon v-if="!userStore.userInfo?.avatar"><UserFilled /></el-icon>
             </el-avatar>
@@ -11,7 +11,7 @@
       <el-dropdown-menu>
         <el-dropdown-item command="profile">
           <el-icon><User /></el-icon>
-          个人中心
+          {{ $t('route.profile') }}
         </el-dropdown-item>
         <el-dropdown-item command="lang">
           <el-icon><component :is="locale === 'zh' ? 'CircleCheck' : 'SuccessFilled'" /></el-icon>
@@ -19,11 +19,11 @@
         </el-dropdown-item>
         <el-dropdown-item command="settings">
           <el-icon><Setting /></el-icon>
-          系统设置
+          {{ $t('common.settings') }}
         </el-dropdown-item>
         <el-dropdown-item divided command="logout">
           <el-icon><SwitchButton /></el-icon>
-          退出登录
+          {{ $t('common.logout') }}
         </el-dropdown-item>
       </el-dropdown-menu>
     </template>
@@ -36,32 +36,33 @@ import { useUserStore } from '@/stores/user'
 import { UserFilled, ArrowDown, User, Setting, SwitchButton } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { useI18n } from 'vue-i18n'
+import { useLocale } from '@/composables/useLocale'
 
 const router = useRouter()
 const userStore = useUserStore()
-const { locale } = useI18n()
+const { t } = useI18n()
+const { locale, toggleLocale } = useLocale()
 
 const handleCommand = async (command: string) => {
   switch (command) {
     case 'logout':
       try {
         await userStore.logout()
-        ElMessage.success('退出登录成功')
+        ElMessage.success(t('common.logoutSuccess'))
         router.push('/login')
       } catch {
-        ElMessage.error('退出登录失败')
+        ElMessage.error(t('common.logoutFail'))
       }
       break
     case 'profile':
       router.push('/profile')
       break
     case 'lang':
-      locale.value = locale.value === 'zh' ? 'en' : 'zh'
-      localStorage.setItem('locale', locale.value)
-      ElMessage.success(locale.value === 'zh' ? '已切换为中文' : 'Switched to English')
+      toggleLocale()
+      ElMessage.success(locale.value === 'zh' ? t('common.langSwitchToZh') : t('common.langSwitchToEn'))
       break
     case 'settings':
-      ElMessage.info('系统设置功能开发中')
+      ElMessage.info(t('common.comingSoon'))
       break
   }
 }

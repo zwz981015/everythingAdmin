@@ -1,10 +1,12 @@
 <template>
-  <el-breadcrumb separator="/">
+  <nav aria-label="面包屑导航">
+    <el-breadcrumb separator="/">
     <el-breadcrumb-item :to="{ path: '/' }">{{ $t('route.dashboard') }}</el-breadcrumb-item>
     <el-breadcrumb-item v-for="item in breadcrumbs" :key="item.path">
       {{ getTitle(item) }}
     </el-breadcrumb-item>
   </el-breadcrumb>
+  </nav>
 </template>
 
 <script setup lang="ts">

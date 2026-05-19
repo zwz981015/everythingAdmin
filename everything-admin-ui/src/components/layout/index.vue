@@ -19,19 +19,20 @@
       }"
     >
       <div class="logo-container">
-        <div class="logo" :class="{ 'logo-collapsed': sidebarCollapsed && !isMobile && !isTablet }">
+        <h1 class="logo" :class="{ 'logo-collapsed': sidebarCollapsed && !isMobile && !isTablet }">
           <el-icon v-if="sidebarCollapsed && !isMobile && !isTablet" :size="24"><Monitor /></el-icon>
           <span v-else>Everything Admin</span>
-        </div>
-        <div class="collapse-btn" @click="toggleSidebar">
+        </h1>
+        <button class="collapse-btn" aria-label="折叠展开侧边栏" @click="toggleSidebar">
           <el-icon :size="20">
             <Fold v-if="!sidebarCollapsed && !isMobile && !isTablet" />
             <Expand v-else />
           </el-icon>
-        </div>
+        </button>
       </div>
 
       <el-menu
+        aria-label="主导航"
         :default-active="activeMenu"
         :router="true"
         :collapse="sidebarCollapsed && !isMobile && !isTablet"
@@ -87,7 +88,7 @@
         </div>
         <div class="header-right">
           <el-tooltip :content="isDark ? '切换亮色模式' : '切换暗色模式'" placement="bottom">
-            <el-button class="theme-toggle" link @click="toggleTheme">
+            <el-button class="theme-toggle" link :aria-label="isDark ? '切换亮色模式' : '切换暗色模式'" @click="toggleTheme">
               <el-icon :size="18">
                 <Sunny v-if="isDark" />
                 <Moon v-else />
@@ -100,7 +101,7 @@
       </el-header>
 
       <!-- 主内容区 -->
-      <el-main class="main-content">
+      <el-main id="main-content" class="main-content" tabindex="-1">
         <router-view v-slot="{ Component }">
           <transition name="fade-slide" mode="out-in">
             <component :is="Component" />
@@ -267,6 +268,7 @@ onMounted(async () => {
   font-weight: bold;
   white-space: nowrap;
   overflow: hidden;
+  margin: 0;
 }
 
 .logo-collapsed {
