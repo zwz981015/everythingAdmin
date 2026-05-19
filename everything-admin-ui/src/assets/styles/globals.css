@@ -24,8 +24,8 @@ body,
 }
 
 @font-face {
-  font-family: 'Element Icons';
-  src: url('@element-plus/icons-vue') format('truetype');
+  font-family: 'System UI';
+  src: local(-apple-system), local(BlinkMacSystemFont), local('Segoe UI'), local(Roboto);
   font-display: swap;
 }
 
