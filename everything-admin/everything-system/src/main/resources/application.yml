@@ -39,7 +39,7 @@ mybatis-plus:
     map-underscore-to-camel-case: true
 
 jwt:
-  secret: ${JWT_SECRET:everything-admin-jwt-secret-key-2024-at-least-32-chars}
+  secret: ${JWT_SECRET}
   expiration: 86400000
 
 management:
