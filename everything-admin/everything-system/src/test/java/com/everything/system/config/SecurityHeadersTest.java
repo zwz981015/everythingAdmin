@@ -76,6 +76,31 @@ class SecurityHeadersTest {
     }
 
     @Nested
+    @DisplayName("响应应包含 HSTS 和 CSP 安全头")
+    class AdvancedSecurityHeaders {
+
+        @Test
+        @DisplayName("响应应包含 Strict-Transport-Security")
+        void shouldIncludeHsts() throws Exception {
+            mockMvc.perform(post("/auth/login")
+                            .contentType("application/json")
+                            .content("{\"username\":\"test\",\"password\":\"test\"}"))
+                    .andExpect(header().string("Strict-Transport-Security",
+                            containsString("max-age=31536000")));
+        }
+
+        @Test
+        @DisplayName("响应应包含 Content-Security-Policy")
+        void shouldIncludeCsp() throws Exception {
+            mockMvc.perform(post("/auth/login")
+                            .contentType("application/json")
+                            .content("{\"username\":\"test\",\"password\":\"test\"}"))
+                    .andExpect(header().string("Content-Security-Policy",
+                            containsString("default-src 'self'")));
+        }
+    }
+
+    @Nested
     @DisplayName("敏感端点应设置防缓存头")
     class CacheControlHeaders {
 

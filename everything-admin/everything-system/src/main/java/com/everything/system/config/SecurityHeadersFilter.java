@@ -25,6 +25,10 @@ public class SecurityHeadersFilter extends OncePerRequestFilter {
         response.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
         response.setHeader("Pragma", "no-cache");
         response.setDateHeader("Expires", 0);
+        response.setHeader("Strict-Transport-Security",
+                "max-age=31536000; includeSubDomains");
+        response.setHeader("Content-Security-Policy",
+                "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; frame-ancestors 'self'");
 
         filterChain.doFilter(request, response);
     }

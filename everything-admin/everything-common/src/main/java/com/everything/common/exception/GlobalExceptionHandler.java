@@ -47,9 +47,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public Result<Void> handleTypeMismatchException(MethodArgumentTypeMismatchException e) {
-        String message = "参数类型不匹配: " + e.getName();
-        log.error("参数类型不匹配: {}", message);
-        return Result.error(400, message);
+        log.error("参数类型不匹配: param={}, value={}", e.getName(), e.getValue());
+        return Result.error(400, "参数类型不匹配");
     }
 
     @ExceptionHandler(Exception.class)

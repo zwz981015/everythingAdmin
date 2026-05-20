@@ -120,8 +120,8 @@ const loading = ref(false)
 const rememberMe = ref(false)
 
 const loginForm = reactive({
-  username: 'admin',
-  password: 'admin123',
+  username: import.meta.env.DEV ? 'admin' : '',
+  password: import.meta.env.DEV ? 'admin123' : '',
   captchaKey: '',
   captchaCode: ''
 })
