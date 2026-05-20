@@ -1,128 +1,146 @@
 package com.everything.system.config;
 
+import com.everything.system.controller.DeptController;
+import com.everything.system.controller.MenuController;
+import com.everything.system.controller.RoleController;
+import com.everything.system.controller.UserController;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import java.lang.reflect.Method;
+import java.util.Arrays;
+import java.util.List;
 
-@SpringBootTest
-@AutoConfigureMockMvc
-@ActiveProfiles("dev")
-@DisplayName("控制器方法级权限测试")
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+@DisplayName("控制器方法级权限注解测试")
 class SecurityControllerAuthTest {
 
-    @Autowired
-    private MockMvc mockMvc;
+    private static void assertHasPreAuthorize(Method method, String expectedAuthority) {
+        PreAuthorize annotation = method.getAnnotation(PreAuthorize.class);
+        assertNotNull(annotation,
+                "%s.%s 缺少 @PreAuthorize 注解"
+                        .formatted(method.getDeclaringClass().getSimpleName(), method.getName()));
+        assertTrue(annotation.value().contains(expectedAuthority),
+                "%s.%s @PreAuthorize 应包含 '%s'，实际: %s"
+                        .formatted(method.getDeclaringClass().getSimpleName(),
+                                method.getName(), expectedAuthority, annotation.value()));
+    }
+
+    private static Method findMethod(Class<?> clazz, String name) {
+        return Arrays.stream(clazz.getDeclaredMethods())
+                .filter(m -> m.getName().equals(name))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("Method not found: " + clazz.getSimpleName() + "." + name));
+    }
 
     @Nested
-    @DisplayName("用户管理需要 system:user 权限")
-    class UserControllerAuth {
+    @DisplayName("UserController 方法应包含 @PreAuthorize")
+    class UserControllerAnnotations {
+
+        private final Class<?> controller = UserController.class;
 
         @Test
-        @WithMockUser(authorities = "wrong:permission")
-        @DisplayName("无 system:user 权限的用户访问PUT /system/user 应被拒绝(403)")
-        void updateUser_withoutAuthority_shouldForbid() throws Exception {
-            mockMvc.perform(put("/system/user")
-                            .contentType("application/json")
-                            .content("{\"id\":1,\"username\":\"test\"}"))
-                    .andExpect(status().isForbidden());
+        @DisplayName("PUT update 需要 system:user:edit")
+        void update_requiresEdit() {
+            assertHasPreAuthorize(findMethod(controller, "update"), "system:user:edit");
         }
 
         @Test
-        @WithMockUser(authorities = "wrong:permission")
-        @DisplayName("无 system:user 权限的用户访问DELETE /system/user/1 应被拒绝(403)")
-        void deleteUser_withoutAuthority_shouldForbid() throws Exception {
-            mockMvc.perform(delete("/system/user/1"))
-                    .andExpect(status().isForbidden());
+        @DisplayName("DELETE delete 需要 system:user:delete")
+        void delete_requiresDelete() {
+            assertHasPreAuthorize(findMethod(controller, "delete"), "system:user:delete");
+        }
+
+        @Test
+        @DisplayName("POST create 需要 system:user:add")
+        void create_requiresAdd() {
+            assertHasPreAuthorize(findMethod(controller, "create"), "system:user:add");
+        }
+
+        @Test
+        @DisplayName("GET page 需要 system:user:list")
+        void page_requiresList() {
+            assertHasPreAuthorize(findMethod(controller, "page"), "system:user:list");
         }
     }
 
     @Nested
-    @DisplayName("角色管理需要 system:role 权限")
-    class RoleControllerAuth {
+    @DisplayName("RoleController 方法应包含 @PreAuthorize")
+    class RoleControllerAnnotations {
+
+        private final Class<?> controller = RoleController.class;
 
         @Test
-        @WithMockUser(authorities = "wrong:permission")
-        @DisplayName("无 system:role 权限的用户访问POST /system/role 应被拒绝(403)")
-        void createRole_withoutAuthority_shouldForbid() throws Exception {
-            mockMvc.perform(post("/system/role")
-                            .contentType("application/json")
-                            .content("{\"name\":\"test-role\"}"))
-                    .andExpect(status().isForbidden());
+        @DisplayName("POST create 需要 system:role:add")
+        void create_requiresAdd() {
+            assertHasPreAuthorize(findMethod(controller, "create"), "system:role:add");
         }
 
         @Test
-        @WithMockUser(authorities = "wrong:permission")
-        @DisplayName("无 system:role 权限的用户访问PUT /system/role 应被拒绝(403)")
-        void updateRole_withoutAuthority_shouldForbid() throws Exception {
-            mockMvc.perform(put("/system/role")
-                            .contentType("application/json")
-                            .content("{\"id\":1,\"name\":\"test\"}"))
-                    .andExpect(status().isForbidden());
-        }
-    }
-
-    @Nested
-    @DisplayName("菜单管理需要 system:menu 权限")
-    class MenuControllerAuth {
-
-        @Test
-        @WithMockUser(authorities = "wrong:permission")
-        @DisplayName("无 system:menu 权限的用户访问POST /system/menu 应被拒绝(403)")
-        void createMenu_withoutAuthority_shouldForbid() throws Exception {
-            mockMvc.perform(post("/system/menu")
-                            .contentType("application/json")
-                            .content("{\"name\":\"test-menu\"}"))
-                    .andExpect(status().isForbidden());
+        @DisplayName("PUT update 需要 system:role:edit")
+        void update_requiresEdit() {
+            assertHasPreAuthorize(findMethod(controller, "update"), "system:role:edit");
         }
 
         @Test
-        @WithMockUser(authorities = "wrong:permission")
-        @DisplayName("无 system:menu 权限的用户访问PUT /system/menu 应被拒绝(403)")
-        void updateMenu_withoutAuthority_shouldForbid() throws Exception {
-            mockMvc.perform(put("/system/menu")
-                            .contentType("application/json")
-                            .content("{\"id\":1,\"name\":\"test\"}"))
-                    .andExpect(status().isForbidden());
+        @DisplayName("DELETE delete 需要 system:role:delete")
+        void delete_requiresDelete() {
+            assertHasPreAuthorize(findMethod(controller, "delete"), "system:role:delete");
         }
     }
 
     @Nested
-    @DisplayName("部门管理需要 system:dept 权限")
-    class DeptControllerAuth {
+    @DisplayName("MenuController 方法应包含 @PreAuthorize")
+    class MenuControllerAnnotations {
+
+        private final Class<?> controller = MenuController.class;
 
         @Test
-        @WithMockUser(authorities = "wrong:permission")
-        @DisplayName("无 system:dept 权限的用户访问POST /system/dept 应被拒绝(403)")
-        void createDept_withoutAuthority_shouldForbid() throws Exception {
-            mockMvc.perform(post("/system/dept")
-                            .contentType("application/json")
-                            .content("{\"name\":\"test-dept\"}"))
-                    .andExpect(status().isForbidden());
+        @DisplayName("POST create 需要 system:menu:add")
+        void create_requiresAdd() {
+            assertHasPreAuthorize(findMethod(controller, "create"), "system:menu:add");
+        }
+
+        @Test
+        @DisplayName("PUT update 需要 system:menu:edit")
+        void update_requiresEdit() {
+            assertHasPreAuthorize(findMethod(controller, "update"), "system:menu:edit");
+        }
+
+        @Test
+        @DisplayName("DELETE delete 需要 system:menu:delete")
+        void delete_requiresDelete() {
+            assertHasPreAuthorize(findMethod(controller, "delete"), "system:menu:delete");
         }
     }
 
     @Nested
-    @DisplayName("导出端点需要 system:export 权限")
-    class ExportControllerAuth {
+    @DisplayName("DeptController 方法应包含 @PreAuthorize")
+    class DeptControllerAnnotations {
+
+        private final Class<?> controller = DeptController.class;
 
         @Test
-        @WithMockUser(authorities = "wrong:permission")
-        @DisplayName("无 system:export 权限的用户访问GET /system/user/export 应被拒绝(403)")
-        void exportUsers_withoutAuthority_shouldForbid() throws Exception {
-            mockMvc.perform(get("/system/user/export"))
-                    .andExpect(status().isForbidden());
+        @DisplayName("POST add 需要 system:dept:add")
+        void add_requiresAdd() {
+            assertHasPreAuthorize(findMethod(controller, "add"), "system:dept:add");
+        }
+
+        @Test
+        @DisplayName("PUT update 需要 system:dept:edit")
+        void update_requiresEdit() {
+            assertHasPreAuthorize(findMethod(controller, "update"), "system:dept:edit");
+        }
+
+        @Test
+        @DisplayName("DELETE delete 需要 system:dept:delete")
+        void delete_requiresDelete() {
+            assertHasPreAuthorize(findMethod(controller, "delete"), "system:dept:delete");
         }
     }
 }

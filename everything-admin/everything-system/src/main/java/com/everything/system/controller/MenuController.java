@@ -9,6 +9,7 @@ import com.everything.system.service.MenuService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -64,6 +65,7 @@ public class MenuController {
      */
     @Operation(summary = "创建菜单")
     @OperLog("创建菜单")
+    @PreAuthorize("hasAuthority('system:menu:add')")
     @PostMapping
     public Result<Void> create(@RequestBody Menu menu) {
         menuService.create(menu);
@@ -77,6 +79,7 @@ public class MenuController {
      */
     @Operation(summary = "更新菜单")
     @OperLog("更新菜单")
+    @PreAuthorize("hasAuthority('system:menu:edit')")
     @PutMapping
     public Result<Void> update(@RequestBody Menu menu) {
         menuService.update(menu);
@@ -90,6 +93,7 @@ public class MenuController {
      */
     @Operation(summary = "删除菜单")
     @OperLog("删除菜单")
+    @PreAuthorize("hasAuthority('system:menu:delete')")
     @DeleteMapping("/{id}")
     public Result<Void> delete(@PathVariable Long id) {
         menuService.delete(id);

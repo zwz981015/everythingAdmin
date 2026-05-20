@@ -8,6 +8,7 @@ import com.everything.system.service.RoleService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -28,6 +29,7 @@ public class RoleController {
      * 分页查询角色列表
      */
     @Operation(summary = "分页查询角色列表")
+    @PreAuthorize("hasAuthority('system:role:list')")
     @GetMapping("/page")
     public Result<Page<Role>> page(
             @RequestParam Map<String, Object> query,
@@ -52,6 +54,7 @@ public class RoleController {
      */
     @Operation(summary = "创建角色")
     @OperLog("创建角色")
+    @PreAuthorize("hasAuthority('system:role:add')")
     @PostMapping
     public Result<Void> create(@RequestBody Role role) {
         roleService.create(role);
@@ -65,6 +68,7 @@ public class RoleController {
      */
     @Operation(summary = "更新角色")
     @OperLog("更新角色")
+    @PreAuthorize("hasAuthority('system:role:edit')")
     @PutMapping
     public Result<Void> update(@RequestBody Role role) {
         roleService.update(role);
@@ -78,6 +82,7 @@ public class RoleController {
      */
     @Operation(summary = "删除角色")
     @OperLog("删除角色")
+    @PreAuthorize("hasAuthority('system:role:delete')")
     @DeleteMapping("/{id}")
     public Result<Void> delete(@PathVariable Long id) {
         roleService.delete(id);

@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -69,6 +70,7 @@ public class DeptController {
      */
     @OperLog("新增部门")
     @Operation(summary = "新增部门")
+    @PreAuthorize("hasAuthority('system:dept:add')")
     @PostMapping
     public Result<Void> add(@RequestBody Dept dept) {
         deptService.add(dept);
@@ -80,6 +82,7 @@ public class DeptController {
      */
     @OperLog("更新部门")
     @Operation(summary = "更新部门")
+    @PreAuthorize("hasAuthority('system:dept:edit')")
     @PutMapping("/{id}")
     public Result<Void> update(@PathVariable Long id, @RequestBody Dept dept) {
         dept.setId(id);
@@ -92,6 +95,7 @@ public class DeptController {
      */
     @OperLog("删除部门")
     @Operation(summary = "删除部门")
+    @PreAuthorize("hasAuthority('system:dept:delete')")
     @DeleteMapping("/{id}")
     public Result<Void> delete(@PathVariable Long id) {
         deptService.delete(id);
