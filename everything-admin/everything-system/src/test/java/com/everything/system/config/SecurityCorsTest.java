@@ -28,14 +28,13 @@ class SecurityCorsTest {
     class CorsOriginRestriction {
 
         @Test
-        @DisplayName("未授权来源不应获得Access-Control-Allow-Origin响应头")
-        void unknownOrigin_shouldNotGetCorsAllowOrigin() throws Exception {
+        @DisplayName("未授权来源的CORS预检请求应被拒绝(403)")
+        void unknownOrigin_shouldBeRejected() throws Exception {
             mockMvc.perform(options("/auth/login")
                             .header("Origin", "http://evil.com")
                             .header("Access-Control-Request-Method", "POST")
                             .header("Access-Control-Request-Headers", "Content-Type"))
-                    .andExpect(status().isOk())
-                    .andExpect(header().doesNotExist("Access-Control-Allow-Origin"));
+                    .andExpect(status().isForbidden());
         }
 
         @Test
@@ -50,17 +49,30 @@ class SecurityCorsTest {
     }
 
     @Nested
-    @DisplayName("预检请求(OPTIONS)应正常响应")
-    class PreflightHandling {
+    @DisplayName("已配置来源的CORS请求应正常通过")
+    class AllowedOriginRequests {
 
         @Test
-        @DisplayName("OPTIONS预检请求应返回200")
-        void preflight_shouldReturn200() throws Exception {
+        @DisplayName("localhost:5173的预检请求应返回200并包含CORS头")
+        void allowedOrigin_preflight_shouldSucceed() throws Exception {
             mockMvc.perform(options("/auth/login")
                             .header("Origin", "http://localhost:5173")
                             .header("Access-Control-Request-Method", "POST")
                             .header("Access-Control-Request-Headers", "Content-Type"))
-                    .andExpect(status().isOk());
+                    .andExpect(status().isOk())
+                    .andExpect(header().string("Access-Control-Allow-Origin",
+                            "http://localhost:5173"));
+        }
+
+        @Test
+        @DisplayName("localhost:5173的POST请求应返回CORS头")
+        void allowedOrigin_post_shouldHaveCorsHeaders() throws Exception {
+            mockMvc.perform(post("/auth/login")
+                            .header("Origin", "http://localhost:5173")
+                            .contentType("application/json")
+                            .content("{\"username\":\"test\",\"password\":\"test\"}"))
+                    .andExpect(header().string("Access-Control-Allow-Origin",
+                            "http://localhost:5173"));
         }
     }
 }

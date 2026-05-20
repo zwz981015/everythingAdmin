@@ -14,6 +14,11 @@ mybatis-plus:
   configuration:
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
 
+cors:
+  allowed-origins:
+    - http://localhost:5173
+    - http://localhost:4173
+
 logging:
   level:
     com.everything: debug
