@@ -9,6 +9,7 @@ import com.everything.system.mapper.MenuMapper;
 import com.everything.system.mapper.UserMapper;
 import com.everything.system.mapper.UserRoleMapper;
 import com.everything.system.service.impl.AuthServiceImpl;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -17,6 +18,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -87,6 +89,11 @@ class AuthServiceTest {
         lenient().when(configService.getLoginMaxFailCount()).thenReturn(5);
         lenient().when(captchaService.isCaptchaEnabled()).thenReturn(false);
         lenient().when(configService.getPasswordMinLength()).thenReturn(8);
+    }
+
+    @AfterEach
+    void tearDown() {
+        SecurityContextHolder.clearContext();
     }
 
     @Test
@@ -266,6 +273,32 @@ class AuthServiceTest {
         assertThatThrownBy(() -> authService.changePassword("SamePass1!", "SamePass1!"))
                 .isInstanceOf(ServiceException.class)
                 .hasMessageContaining("新密码不能与旧密码相同");
+    }
+
+    @Test
+    @DisplayName("修改密码 - 新旧密码相同时优先于密码强度校验")
+    void changePassword_sameAsOldPassword_checkedBeforeStrength() {
+        // Given - 新密码与旧密码相同，且密码强度不足（纯小写）
+        LoginUser loginUser = createLoginUser();
+        setCurrentLoginUser(loginUser);
+
+        // When/Then - 应抛出"新旧密码相同"而非密码强度错误
+        assertThatThrownBy(() -> authService.changePassword("weak", "weak"))
+                .isInstanceOf(ServiceException.class)
+                .hasMessageContaining("新密码不能与旧密码相同");
+    }
+
+    @Test
+    @DisplayName("修改密码 - 密码强度不足时抛异常")
+    void changePassword_weakPassword_throwsException() {
+        // Given - 密码强度检查在查询用户之前，无需 stub mapper
+        LoginUser loginUser = createLoginUser();
+        setCurrentLoginUser(loginUser);
+
+        // When/Then - 新密码与旧密码不同，但强度不足
+        assertThatThrownBy(() -> authService.changePassword("OldPass1!", "weak"))
+                .isInstanceOf(ServiceException.class)
+                .hasMessageContaining("密码必须包含");
     }
 
     @Test
