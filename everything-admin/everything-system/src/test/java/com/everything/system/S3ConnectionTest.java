@@ -28,9 +28,9 @@ public class S3ConnectionTest {
     @DisplayName("Test S3 connection and list buckets")
     void testS3Connection() {
         // Given
-        when(configService.getRustFsEndpoint()).thenReturn("http://140.143.209.189:9001");
-        when(configService.getRustFsAccessKey()).thenReturn("x5Om7fWQKFNVCBEOmaiQ");
-        when(configService.getRustFsSecretKey()).thenReturn("Q5l8EIhTpkztglcSRam8lABjlE4eLiop8MxHJaLx");
+        when(configService.getRustFsEndpoint()).thenReturn("http://localhost:9000");
+        when(configService.getRustFsAccessKey()).thenReturn("test-access-key");
+        when(configService.getRustFsSecretKey()).thenReturn("test-secret-key");
         when(configService.getRustFsBucket()).thenReturn("everything");
         when(configService.getRustFsRegion()).thenReturn("us-east-1");
 

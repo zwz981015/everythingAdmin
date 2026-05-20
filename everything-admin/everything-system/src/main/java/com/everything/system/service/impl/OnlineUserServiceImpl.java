@@ -1,6 +1,7 @@
 package com.everything.system.service.impl;
 
 import com.everything.common.security.LoginUser;
+import com.everything.common.security.SecurityUtils;
 import com.everything.system.service.OnlineUserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -49,7 +50,7 @@ public class OnlineUserServiceImpl implements OnlineUserService {
     @Override
     public void forceLogout(String token) {
         redisTemplate.delete(TOKEN_PREFIX + token);
-        log.info("强制下线用户: {}", token);
+        log.info("强制下线用户: {}", SecurityUtils.maskToken(token));
     }
 
     @Override

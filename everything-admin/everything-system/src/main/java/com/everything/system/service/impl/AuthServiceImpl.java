@@ -5,6 +5,7 @@ import com.everything.common.exception.AuthException;
 import com.everything.common.exception.ServiceException;
 import com.everything.common.security.JwtUtils;
 import com.everything.common.security.LoginUser;
+import com.everything.common.security.SecurityUtils;
 import com.everything.system.entity.Dept;
 import com.everything.system.entity.Menu;
 import com.everything.system.entity.User;
@@ -376,7 +377,7 @@ public class AuthServiceImpl implements AuthService {
                     // 如果是同一个用户名但不是当前token，则删除（旧会话）
                     if (username.equals(oldUser.getUsername()) && !key.equals(TOKEN_PREFIX + currentToken)) {
                         redisTemplate.delete(key);
-                        log.info("踢出旧会话: {}, token: {}", username, oldUser.getToken());
+                        log.info("踢出旧会话: {}, token: {}", username, SecurityUtils.maskToken(oldUser.getToken()));
                     }
                 }
             } catch (Exception e) {

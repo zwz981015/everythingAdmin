@@ -83,4 +83,14 @@ public class SecurityUtils {
         }
         return loginUser.getRoleIds().contains(roleCode);
     }
+
+    /**
+     * 脱敏 token，仅保留前 8 位，其余用 *** 代替
+     */
+    public static String maskToken(String token) {
+        if (token == null || token.length() < 8) {
+            return "***";
+        }
+        return token.substring(0, 8) + "***";
+    }
 }
