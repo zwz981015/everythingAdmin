@@ -5,6 +5,9 @@ server:
     context-path: /api
 
 spring:
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.actuate.autoconfigure.metrics.export.prometheus.PrometheusMetricsExportAutoConfiguration
   lifecycle:
     timeout-per-shutdown-phase: 30s
   application:

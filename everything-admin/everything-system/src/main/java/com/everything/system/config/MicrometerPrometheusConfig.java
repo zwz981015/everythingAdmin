@@ -1,7 +1,9 @@
 package com.everything.system.config;
 
+import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.prometheusmetrics.PrometheusConfig;
 import io.micrometer.prometheusmetrics.PrometheusMeterRegistry;
+import org.springframework.boot.actuate.autoconfigure.metrics.MeterRegistryCustomizer;
 import org.springframework.boot.actuate.endpoint.annotation.Endpoint;
 import org.springframework.boot.actuate.endpoint.annotation.ReadOperation;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
@@ -20,7 +22,12 @@ public class MicrometerPrometheusConfig {
     }
 
     @Bean
-    @ConditionalOnMissingBean
+    public MeterRegistryCustomizer<MeterRegistry> metricsCommonTags() {
+        return registry -> registry.config().commonTags("application", "everything-admin");
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(name = "prometheusScrapeEndpoint")
     public PrometheusScrapeEndpoint prometheusScrapeEndpoint(PrometheusMeterRegistry registry) {
         return new PrometheusScrapeEndpoint(registry);
     }
