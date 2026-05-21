@@ -114,6 +114,13 @@
             <artifactId>spring-boot-starter-websocket</artifactId>
         </dependency>
 
+        <!-- Structured Logging (JSON + traceId) -->
+        <dependency>
+            <groupId>net.logstash.logback</groupId>
+            <artifactId>logstash-logback-encoder</artifactId>
+            <version>8.0</version>
+        </dependency>
+
         <!-- OSHI System Monitoring -->
         <dependency>
             <groupId>com.github.oshi</groupId>
