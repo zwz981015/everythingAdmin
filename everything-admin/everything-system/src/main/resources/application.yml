@@ -1,9 +1,12 @@
 server:
   port: 8088
+  shutdown: graceful
   servlet:
     context-path: /api
 
 spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
   application:
     name: everything-admin
   servlet:
@@ -46,10 +49,16 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics
+        include: health,info,metrics,prometheus
+  metrics:
+    export:
+      prometheus:
+        enabled: true
   endpoint:
     health:
       show-details: when_authorized
+    prometheus:
+      enabled: true
 
 springdoc:
   api-docs:

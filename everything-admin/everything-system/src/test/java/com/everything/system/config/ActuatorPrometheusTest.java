@@ -29,7 +29,7 @@ class ActuatorPrometheusTest {
         @Test
         @DisplayName("GET /actuator/prometheus 返回 200 和 text/plain")
         void prometheus_returnsOkAndTextPlain() throws Exception {
-            mockMvc.perform(get("/api/actuator/prometheus"))
+            mockMvc.perform(get("/actuator/prometheus"))
                     .andExpect(status().isOk())
                     .andExpect(content().contentTypeCompatibleWith("text/plain"));
         }
@@ -37,7 +37,7 @@ class ActuatorPrometheusTest {
         @Test
         @DisplayName("响应包含 JVM 指标（jvm_memory）")
         void prometheus_containsJvmMetrics() throws Exception {
-            mockMvc.perform(get("/api/actuator/prometheus"))
+            mockMvc.perform(get("/actuator/prometheus"))
                     .andExpect(status().isOk())
                     .andExpect(content().string(containsString("jvm_memory")));
         }
@@ -45,7 +45,7 @@ class ActuatorPrometheusTest {
         @Test
         @DisplayName("响应包含 HTTP 指标（http_server_requests）")
         void prometheus_containsHttpMetrics() throws Exception {
-            mockMvc.perform(get("/api/actuator/prometheus"))
+            mockMvc.perform(get("/actuator/prometheus"))
                     .andExpect(status().isOk())
                     .andExpect(content().string(containsString("http_server_requests")));
         }
@@ -53,7 +53,7 @@ class ActuatorPrometheusTest {
         @Test
         @DisplayName("响应包含进程运行时长指标（process_uptime）")
         void prometheus_containsProcessUptime() throws Exception {
-            mockMvc.perform(get("/api/actuator/prometheus"))
+            mockMvc.perform(get("/actuator/prometheus"))
                     .andExpect(status().isOk())
                     .andExpect(content().string(containsString("process_uptime")));
         }
@@ -66,7 +66,7 @@ class ActuatorPrometheusTest {
         @Test
         @DisplayName("GET /actuator/health 返回 200")
         void health_returnsOk() throws Exception {
-            mockMvc.perform(get("/api/actuator/health"))
+            mockMvc.perform(get("/actuator/health"))
                     .andExpect(status().isOk());
         }
     }
@@ -78,7 +78,7 @@ class ActuatorPrometheusTest {
         @Test
         @DisplayName("GET /actuator/metrics 返回 200")
         void metrics_returnsOk() throws Exception {
-            mockMvc.perform(get("/api/actuator/metrics"))
+            mockMvc.perform(get("/actuator/metrics"))
                     .andExpect(status().isOk());
         }
     }

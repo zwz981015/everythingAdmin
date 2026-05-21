@@ -8,13 +8,21 @@ springdoc:
     enabled: false
 
 management:
+  server:
+    port: 8089
   endpoints:
     web:
       exposure:
-        include: health
+        include: health,metrics,prometheus
+  metrics:
+    export:
+      prometheus:
+        enabled: true
   endpoint:
     health:
       show-details: never
+    prometheus:
+      enabled: true
 
 logging:
   level:
