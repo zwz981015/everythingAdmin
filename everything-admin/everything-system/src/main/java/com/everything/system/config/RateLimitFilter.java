@@ -9,14 +9,15 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.Deque;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedDeque;
 
 @Component
 public class RateLimitFilter extends OncePerRequestFilter {
 
-    private static final java.util.Set<String> STATE_CHANGING_METHODS =
-            java.util.Set.of("POST", "PUT", "DELETE", "PATCH");
+    private static final Set<String> STATE_CHANGING_METHODS =
+            Set.of("POST", "PUT", "DELETE", "PATCH");
 
     private final ConcurrentHashMap<String, Deque<Long>> requestCounts = new ConcurrentHashMap<>();
     private final int maxRequests;
