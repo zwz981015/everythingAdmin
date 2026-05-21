@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.3.xsd">
+    <!--
+    已知的误报或已评估的低风险 CVE 在此处抑制。
+    示例（需要 suppress 时取消注释并修改）：
+    <suppress>
+        <notes><![CDATA[
+            已评估：此 CVE 不影响本项目使用场景
+        ]]></notes>
+        <cve>CVE-2024-XXXXX</cve>
+    </suppress>
+    -->
+</suppressions>
