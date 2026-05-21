@@ -15,9 +15,16 @@ import java.util.concurrent.ConcurrentLinkedDeque;
 @Component
 public class RateLimitFilter extends OncePerRequestFilter {
 
+    private static final java.util.Set<String> STATE_CHANGING_METHODS =
+            java.util.Set.of("POST", "PUT", "DELETE", "PATCH");
+
     private final ConcurrentHashMap<String, Deque<Long>> requestCounts = new ConcurrentHashMap<>();
     private final int maxRequests;
     private final int windowSeconds;
+
+    private static boolean isStateChangingMethod(String method) {
+        return STATE_CHANGING_METHODS.contains(method.toUpperCase());
+    }
 
     public RateLimitFilter() {
         this(10, 60);
@@ -33,7 +40,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
                                      HttpServletResponse response,
                                      FilterChain filterChain)
             throws ServletException, IOException {
-        if (!"/auth/login".equals(request.getServletPath())) {
+        if (!isStateChangingMethod(request.getMethod())) {
             filterChain.doFilter(request, response);
             return;
         }
