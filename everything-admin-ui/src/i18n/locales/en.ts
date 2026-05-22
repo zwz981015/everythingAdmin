@@ -299,7 +299,12 @@ export default {
     invalidType: 'Unsupported file type: {type}',
     fileTooLarge: 'File too large ({size}MB), max {max}MB',
     gridView: 'Grid',
-    tableView: 'Table'
+    tableView: 'Table',
+    sortByName: 'Name',
+    sortBySize: 'Size',
+    sortByTime: 'Time',
+    sortAsc: 'Asc',
+    sortDesc: 'Desc'
   },
   gen: {
     title: 'Code Generator',

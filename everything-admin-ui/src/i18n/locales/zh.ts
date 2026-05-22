@@ -299,7 +299,12 @@ export default {
     invalidType: '不支持的文件类型: {type}',
     fileTooLarge: '文件过大 ({size}MB)，最大允许 {max}MB',
     gridView: '网格',
-    tableView: '表格'
+    tableView: '表格',
+    sortByName: '名称',
+    sortBySize: '大小',
+    sortByTime: '时间',
+    sortAsc: '升序',
+    sortDesc: '降序'
   },
   gen: {
     title: '代码生成',

@@ -44,6 +44,15 @@
               <el-radio-button value="table">{{ t('file.tableView') }}</el-radio-button>
               <el-radio-button value="grid">{{ t('file.gridView') }}</el-radio-button>
             </el-radio-group>
+            <el-select v-model="sortBy" :placeholder="t('file.sortByName')" size="small" style="width: 100px">
+              <el-option :label="t('file.sortByName')" value="name" />
+              <el-option :label="t('file.sortBySize')" value="size" />
+              <el-option :label="t('file.sortByTime')" value="time" />
+            </el-select>
+            <el-button size="small" @click="sortOrder = sortOrder === 'asc' ? 'desc' : 'asc'">
+              <el-icon><SortUp v-if="sortOrder === 'asc'" /><SortDown v-else /></el-icon>
+              {{ sortOrder === 'asc' ? t('file.sortAsc') : t('file.sortDesc') }}
+            </el-button>
             <el-button type="danger" :disabled="selectedRows.length === 0" @click="handleBatchDelete">
               <el-icon><Delete /></el-icon> {{ t('file.batchDelete') }}{{ selectedRows.length > 0 ? ` (${selectedRows.length})` : '' }}
             </el-button>
@@ -78,14 +87,14 @@
 
       <div v-if="viewMode === 'grid'" class="file-grid">
         <FileGridCard
-          v-for="file in tableData"
+          v-for="file in sortedTableData"
           :key="file.fileId"
           :file="file"
           @preview="handlePreview"
         />
       </div>
 
-      <el-table v-else :data="tableData" v-loading="loading" stripe @selection-change="handleSelectionChange">
+      <el-table v-else :data="sortedTableData" v-loading="loading" stripe @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="50" align="center" />
         <el-table-column prop="fileId" :label="t('file.id')" width="80" align="center" />
         <el-table-column prop="originalName" :label="t('file.fileName')" min-width="200" show-overflow-tooltip />
@@ -131,13 +140,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Refresh, Upload, Delete, UploadFilled, Document, Close } from '@element-plus/icons-vue'
+import { Search, Refresh, Upload, Delete, UploadFilled, Document, Close, SortUp, SortDown } from '@element-plus/icons-vue'
 import { fileApi } from '@/api/modules/file'
 import type { SysFile, FileQuery } from '@/api/modules/file'
-import { formatSize } from '@/utils/file'
+import { formatSize, sortFiles } from '@/utils/file'
+import type { SortBy, SortOrder } from '@/utils/file'
 import FileGridCard from './FileGridCard.vue'
 
 const { t } = useI18n()
@@ -163,6 +173,8 @@ const selectedRows = ref<SysFile[]>([])
 const dragOver = ref(false)
 const uploadRef = ref()
 const viewMode = ref<'table' | 'grid'>('table')
+const sortBy = ref<SortBy>('name')
+const sortOrder = ref<SortOrder>('asc')
 
 interface UploadQueueItem {
   name: string
@@ -171,6 +183,8 @@ interface UploadQueueItem {
 }
 
 const uploadQueue = ref<UploadQueueItem[]>([])
+
+const sortedTableData = computed(() => sortFiles(tableData.value, sortBy.value, sortOrder.value))
 
 const formatTime = (_row: SysFile, _col: unknown, cellValue: string | null) => {
   if (!cellValue) return '-'
