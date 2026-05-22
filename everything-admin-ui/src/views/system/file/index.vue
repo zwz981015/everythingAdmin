@@ -132,10 +132,12 @@
       </div>
     </el-card>
 
-    <el-dialog v-model="previewVisible" :title="t('file.filePreview')" width="800px">
-      <img v-if="previewType === 'image' && previewUrl" :src="previewUrl" style="max-width: 100%; max-height: 600px" />
-      <iframe v-else-if="previewType === 'pdf' && previewUrl" :src="previewUrl" style="width: 100%; height: 600px; border: none" />
-    </el-dialog>
+    <FilePreviewDialog
+      v-if="previewFile"
+      v-model="previewVisible"
+      :file="previewFile"
+      :file-url="previewUrl"
+    />
   </div>
 </template>
 
@@ -168,7 +170,7 @@ const tableData = ref<SysFile[]>([])
 const total = ref(0)
 const previewVisible = ref(false)
 const previewUrl = ref('')
-const previewType = ref<'image' | 'pdf' | 'other'>('other')
+const previewFile = ref<SysFile | null>(null)
 const selectedRows = ref<SysFile[]>([])
 const dragOver = ref(false)
 const uploadRef = ref()
@@ -304,20 +306,9 @@ const getFileUrl = (row: SysFile) => {
 }
 
 const handlePreview = (row: SysFile) => {
-  const imageTypes = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp']
-  const fileType = row.fileType?.toLowerCase()
-  const url = getFileUrl(row)
-  if (imageTypes.includes(fileType)) {
-    previewType.value = 'image'
-    previewUrl.value = url
-    previewVisible.value = true
-  } else if (fileType === 'pdf') {
-    previewType.value = 'pdf'
-    previewUrl.value = url
-    previewVisible.value = true
-  } else {
-    window.open(url, '_blank')
-  }
+  previewFile.value = row
+  previewUrl.value = getFileUrl(row)
+  previewVisible.value = true
 }
 
 const handleDownload = (row: SysFile) => {
