@@ -304,7 +304,9 @@ export default {
     sortBySize: '大小',
     sortByTime: '时间',
     sortAsc: '升序',
-    sortDesc: '降序'
+    sortDesc: '降序',
+    previewFail: '预览失败',
+    previewUnsupported: '暂不支持预览此类型文件'
   },
   gen: {
     title: '代码生成',

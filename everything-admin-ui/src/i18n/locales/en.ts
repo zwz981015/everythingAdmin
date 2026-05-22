@@ -304,7 +304,9 @@ export default {
     sortBySize: 'Size',
     sortByTime: 'Time',
     sortAsc: 'Asc',
-    sortDesc: 'Desc'
+    sortDesc: 'Desc',
+    previewFail: 'Preview failed',
+    previewUnsupported: 'Preview is not supported for this file type'
   },
   gen: {
     title: 'Code Generator',
