@@ -108,22 +108,18 @@ describe('File API Module', () => {
 
     it('opens POST to upload endpoint', () => {
       const file = new File(['test'], 'test.txt')
-      const promise = fileApi.uploadWithProgress(file)
+      fileApi.uploadWithProgress(file)
 
       expect(mockXhr.open).toHaveBeenCalledWith('POST', '/api/system/file/upload')
       expect(mockXhr.setRequestHeader).not.toHaveBeenCalledWith('Authorization', expect.any(String))
-      mockXhr.onload?.()
-      return promise.then(() => {})
     })
 
     it('sends FormData with file', () => {
       const file = new File(['test'], 'test.txt')
-      const promise = fileApi.uploadWithProgress(file)
+      fileApi.uploadWithProgress(file)
 
       const sentData = mockXhr.send.mock.calls[0][0] as FormData
       expect(sentData.get('file')).toBe(file)
-      mockXhr.onload?.()
-      return promise.then(() => {})
     })
 
     it('calls onProgress during upload', () => {
@@ -134,13 +130,11 @@ describe('File API Module', () => {
       const upload = mockXhr.upload
       expect(upload.onprogress).toBeDefined()
 
-      upload.onprogress?.({ loaded: 50, total: 100 } as ProgressEvent)
+      upload.onprogress?.({ loaded: 50, total: 100, lengthComputable: true } as ProgressEvent)
       expect(onProgress).toHaveBeenCalledWith(50)
 
-      upload.onprogress?.({ loaded: 100, total: 100 } as ProgressEvent)
+      upload.onprogress?.({ loaded: 100, total: 100, lengthComputable: true } as ProgressEvent)
       expect(onProgress).toHaveBeenCalledWith(100)
-
-      mockXhr.onload?.()
     })
 
     it('resolves with parsed response on success', async () => {
