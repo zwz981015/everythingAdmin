@@ -40,6 +40,10 @@
         <div class="table-header">
           <span class="table-title">{{ t('file.title') }}</span>
           <div class="table-actions">
+            <el-radio-group v-model="viewMode" size="small">
+              <el-radio-button value="table">{{ t('file.tableView') }}</el-radio-button>
+              <el-radio-button value="grid">{{ t('file.gridView') }}</el-radio-button>
+            </el-radio-group>
             <el-button type="danger" :disabled="selectedRows.length === 0" @click="handleBatchDelete">
               <el-icon><Delete /></el-icon> {{ t('file.batchDelete') }}{{ selectedRows.length > 0 ? ` (${selectedRows.length})` : '' }}
             </el-button>
@@ -72,7 +76,16 @@
         </div>
       </div>
 
-      <el-table :data="tableData" v-loading="loading" stripe @selection-change="handleSelectionChange">
+      <div v-if="viewMode === 'grid'" class="file-grid">
+        <FileGridCard
+          v-for="file in tableData"
+          :key="file.fileId"
+          :file="file"
+          @preview="handlePreview"
+        />
+      </div>
+
+      <el-table v-else :data="tableData" v-loading="loading" stripe @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="50" align="center" />
         <el-table-column prop="fileId" :label="t('file.id')" width="80" align="center" />
         <el-table-column prop="originalName" :label="t('file.fileName')" min-width="200" show-overflow-tooltip />
@@ -125,6 +138,7 @@ import { Search, Refresh, Upload, Delete, UploadFilled, Document, Close } from '
 import { fileApi } from '@/api/modules/file'
 import type { SysFile, FileQuery } from '@/api/modules/file'
 import { formatSize } from '@/utils/file'
+import FileGridCard from './FileGridCard.vue'
 
 const { t } = useI18n()
 
@@ -148,6 +162,7 @@ const previewType = ref<'image' | 'pdf' | 'other'>('other')
 const selectedRows = ref<SysFile[]>([])
 const dragOver = ref(false)
 const uploadRef = ref()
+const viewMode = ref<'table' | 'grid'>('table')
 
 interface UploadQueueItem {
   name: string
@@ -381,6 +396,11 @@ onMounted(() => { loadData() })
   text-align: right;
 }
 
+.file-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+}
 .pagination-wrapper { display: flex; justify-content: flex-end; margin-top: 16px; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 </style>

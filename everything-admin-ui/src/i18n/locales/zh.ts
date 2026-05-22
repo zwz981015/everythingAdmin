@@ -297,7 +297,9 @@ export default {
     dragDropHint: '支持批量上传，单文件最大 100MB',
     uploadDone: '上传完成',
     invalidType: '不支持的文件类型: {type}',
-    fileTooLarge: '文件过大 ({size}MB)，最大允许 {max}MB'
+    fileTooLarge: '文件过大 ({size}MB)，最大允许 {max}MB',
+    gridView: '网格',
+    tableView: '表格'
   },
   gen: {
     title: '代码生成',

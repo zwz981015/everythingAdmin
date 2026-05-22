@@ -297,7 +297,9 @@ export default {
     dragDropHint: 'Supports batch upload, max 100MB per file',
     uploadDone: 'Done',
     invalidType: 'Unsupported file type: {type}',
-    fileTooLarge: 'File too large ({size}MB), max {max}MB'
+    fileTooLarge: 'File too large ({size}MB), max {max}MB',
+    gridView: 'Grid',
+    tableView: 'Table'
   },
   gen: {
     title: 'Code Generator',
