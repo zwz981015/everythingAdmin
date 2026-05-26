@@ -80,6 +80,20 @@ function isEmpty(val: unknown): boolean {
   return false
 }
 
+export function filterFormDataRows(
+  rows: readonly FlattenedFormDataRecord[],
+  keyword: string
+): FlattenedFormDataRecord[] {
+  if (!keyword.trim()) return [...rows]
+  const lowerKeyword = keyword.toLowerCase()
+  return rows.filter(row =>
+    Object.values(row).some(val => {
+      if (val === null || val === undefined) return false
+      return String(val).toLowerCase().includes(lowerKeyword)
+    })
+  )
+}
+
 export function escapeCSVField(val: unknown): string {
   if (val === null || val === undefined) return ''
   const str = String(val)
