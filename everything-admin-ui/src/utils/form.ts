@@ -80,6 +80,29 @@ function isEmpty(val: unknown): boolean {
   return false
 }
 
+export function sortFormDataRows(
+  rows: readonly FlattenedFormDataRecord[],
+  sortKey: string,
+  order: 'asc' | 'desc' = 'asc'
+): FlattenedFormDataRecord[] {
+  const sorted = [...rows].sort((a, b) => {
+    const aVal = a[sortKey]
+    const bVal = b[sortKey]
+    if (aVal === null || aVal === undefined) return 1
+    if (bVal === null || bVal === undefined) return -1
+    const aNum = Number(aVal)
+    const bNum = Number(bVal)
+    if (typeof aVal === 'number' && typeof bVal === 'number') {
+      return aVal - bVal
+    }
+    if (!isNaN(aNum) && !isNaN(bNum) && (typeof aVal === 'number' || typeof bVal === 'number')) {
+      return aNum - bNum
+    }
+    return String(aVal).localeCompare(String(bVal), 'zh-CN')
+  })
+  return order === 'desc' ? sorted.reverse() : sorted
+}
+
 export function filterFormDataRows(
   rows: readonly FlattenedFormDataRecord[],
   keyword: string
