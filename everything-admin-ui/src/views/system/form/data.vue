@@ -23,6 +23,7 @@
         <div class="table-header">
           <span class="table-title">{{ $t('form.dataListTitle') }}</span>
           <div class="header-actions">
+            <el-input v-model="searchKeyword" :placeholder="$t('form.searchPlaceholder')" clearable size="small" style="width: 240px" :prefix-icon="Search" />
             <el-button type="primary" size="small" :disabled="!selectedFormId" @click="handleAdd">
               <el-icon><Plus /></el-icon> {{ $t('form.addData') }}
             </el-button>
@@ -32,7 +33,7 @@
           </div>
         </div>
       </template>
-      <el-table :data="tableData" v-loading="loading" stripe>
+      <el-table :data="filteredTableData" v-loading="loading" stripe>
         <el-table-column type="index" :label="$t('common.index')" width="60" align="center" />
         <el-table-column v-for="field in displayFields" :key="field.id" :prop="field.fieldName" :label="field.fieldLabel" min-width="140" show-overflow-tooltip>
           <template #default="{ row }">
@@ -104,13 +105,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, type ComponentPublicInstance } from 'vue'
+import { ref, computed, onMounted, type ComponentPublicInstance } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Refresh, View, Delete, Plus, Edit, Download } from '@element-plus/icons-vue'
 import type { FormDefinitionRecord, FormFieldDefinition, FlattenedFormDataRecord } from '@/types/form'
 import { formDefinitionApi, formDataApi } from '@/api/modules'
-import { flattenFormDataRows, initFormData, parseDataJson, escapeCSVField } from '@/utils/form'
+import { flattenFormDataRows, initFormData, parseDataJson, escapeCSVField, filterFormDataRows } from '@/utils/form'
 import DynamicForm from '@/components/DynamicForm/index.vue'
 
 const { t } = useI18n()
@@ -130,7 +131,10 @@ const formMode = ref<'add' | 'edit'>('add')
 const formData = ref<Record<string, unknown>>({})
 const editingId = ref<number | null>(null)
 const submitting = ref(false)
+const searchKeyword = ref('')
 const dynamicFormRef = ref<ComponentPublicInstance<{ validate: () => { valid: boolean; errors: Record<string, string> } }> | null>(null)
+
+const filteredTableData = computed(() => filterFormDataRows(tableData.value, searchKeyword.value))
 
 const loadFormOptions = async () => {
   try {
@@ -269,13 +273,13 @@ const handleSubmit = async () => {
 }
 
 const handleExport = () => {
-  if (tableData.value.length === 0) {
+  if (filteredTableData.value.length === 0) {
     ElMessage.warning(t('form.noDataExport'))
     return
   }
   const headers = displayFields.value.map(f => f.fieldLabel)
   const keys = displayFields.value.map(f => f.fieldName)
-  const rows = tableData.value.map(row =>
+  const rows = filteredTableData.value.map(row =>
     keys.map(k => {
       const val = row[k]
       return escapeCSVField(val)
