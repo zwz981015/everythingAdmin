@@ -107,6 +107,8 @@ export function validateFormData(
 
     if (isEmpty(value)) continue
 
+    if (field.fieldType === 'file') continue
+
     const strVal = String(value)
     const numVal = Number(value)
 
