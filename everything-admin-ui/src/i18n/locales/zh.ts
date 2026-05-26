@@ -626,6 +626,8 @@ export default {
     fieldNameRequired: '字段名称不能为空',
     fieldLabelRequired: '显示标签不能为空',
     searchPlaceholder: '搜索数据...',
+    batchDelete: '批量删除',
+    confirmBatchDelete: '确认删除选中的 {count} 条记录吗？',
     noDataExport: '无数据可导出',
     exportSuccess: '导出成功',
     loadDetailFail: '加载表单详情失败',

@@ -27,15 +27,19 @@
             <el-button type="primary" size="small" :disabled="!selectedFormId" @click="handleAdd">
               <el-icon><Plus /></el-icon> {{ $t('form.addData') }}
             </el-button>
+            <el-button size="small" type="danger" :disabled="selectedIds.length === 0" @click="handleBatchDelete">
+              <el-icon><Delete /></el-icon> {{ $t('form.batchDelete') }}
+            </el-button>
             <el-button size="small" :disabled="!selectedFormId" @click="handleExport">
               <el-icon><Download /></el-icon> {{ $t('form.exportData') }}
             </el-button>
           </div>
         </div>
       </template>
-      <el-table :data="filteredTableData" v-loading="loading" stripe>
+      <el-table :data="filteredTableData" v-loading="loading" stripe @sort-change="handleSortChange" @selection-change="handleSelectionChange">
+        <el-table-column type="selection" width="50" align="center" />
         <el-table-column type="index" :label="$t('common.index')" width="60" align="center" />
-        <el-table-column v-for="field in displayFields" :key="field.id" :prop="field.fieldName" :label="field.fieldLabel" min-width="140" show-overflow-tooltip>
+        <el-table-column v-for="field in displayFields" :key="field.id" :prop="field.fieldName" :label="field.fieldLabel" min-width="140" show-overflow-tooltip sortable="custom">
           <template #default="{ row }">
             <template v-if="field.fieldType === 'file' && row[field.fieldName]">
               <el-link :href="String(row[field.fieldName])" target="_blank" type="primary" :underline="false">
@@ -111,7 +115,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Refresh, View, Delete, Plus, Edit, Download } from '@element-plus/icons-vue'
 import type { FormDefinitionRecord, FormFieldDefinition, FlattenedFormDataRecord } from '@/types/form'
 import { formDefinitionApi, formDataApi } from '@/api/modules'
-import { flattenFormDataRows, initFormData, parseDataJson, escapeCSVField, filterFormDataRows } from '@/utils/form'
+import { flattenFormDataRows, initFormData, parseDataJson, escapeCSVField, filterFormDataRows, sortFormDataRows } from '@/utils/form'
 import DynamicForm from '@/components/DynamicForm/index.vue'
 
 const { t } = useI18n()
@@ -132,9 +136,15 @@ const formData = ref<Record<string, unknown>>({})
 const editingId = ref<number | null>(null)
 const submitting = ref(false)
 const searchKeyword = ref('')
+const selectedIds = ref<number[]>([])
+const sortKey = ref('')
+const sortOrder = ref<'asc' | 'desc'>('asc')
 const dynamicFormRef = ref<ComponentPublicInstance<{ validate: () => { valid: boolean; errors: Record<string, string> } }> | null>(null)
 
-const filteredTableData = computed(() => filterFormDataRows(tableData.value, searchKeyword.value))
+const filteredTableData = computed(() => {
+  const filtered = filterFormDataRows(tableData.value, searchKeyword.value)
+  return sortKey.value ? sortFormDataRows(filtered, sortKey.value, sortOrder.value) : filtered
+})
 
 const loadFormOptions = async () => {
   try {
@@ -189,6 +199,35 @@ const handleReset = () => {
   tableData.value = []
   total.value = 0
   pageNum.value = 1
+  searchKeyword.value = ''
+  selectedIds.value = []
+}
+
+const handleSortChange = ({ prop, order }: { prop: string; order: string | null }) => {
+  sortKey.value = order ? prop : ''
+  sortOrder.value = order === 'descending' ? 'desc' : 'asc'
+}
+
+const handleSelectionChange = (rows: FlattenedFormDataRecord[]) => {
+  selectedIds.value = rows.map(r => r.id)
+}
+
+const handleBatchDelete = async () => {
+  if (selectedIds.value.length === 0) return
+  try {
+    await ElMessageBox.confirm(
+      t('form.confirmBatchDelete', { count: selectedIds.value.length }),
+      t('common.confirm')
+    )
+    await formDataApi.batchDelete(selectedIds.value)
+    ElMessage.success(t('common.deleteSuccess'))
+    selectedIds.value = []
+    loadData()
+  } catch (error: any) {
+    if (error !== 'cancel') {
+      ElMessage.error(t('common.deleteFail'))
+    }
+  }
 }
 
 const handleSizeChange = (val: number) => {

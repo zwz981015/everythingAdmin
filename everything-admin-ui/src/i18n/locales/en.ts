@@ -626,6 +626,8 @@ export default {
     fieldNameRequired: 'Field name is required',
     fieldLabelRequired: 'Field label is required',
     searchPlaceholder: 'Search data...',
+    batchDelete: 'Batch Delete',
+    confirmBatchDelete: 'Confirm deleting {count} selected records?',
     noDataExport: 'No data to export',
     exportSuccess: 'Export successful',
     loadDetailFail: 'Failed to load form detail',
