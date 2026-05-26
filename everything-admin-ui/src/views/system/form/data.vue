@@ -22,6 +22,9 @@
       <template #header>
         <div class="table-header">
           <span class="table-title">表单数据列表</span>
+          <el-button type="primary" size="small" :disabled="!selectedFormId" @click="handleAdd">
+            <el-icon><Plus /></el-icon> 新增数据
+          </el-button>
         </div>
       </template>
       <el-table :data="tableData" v-loading="loading" stripe>
@@ -30,11 +33,14 @@
         <el-table-column prop="createTime" label="提交时间" width="170">
           <template #default="{ row }">{{ formatDate(row.createTime) }}</template>
         </el-table-column>
-        <el-table-column label="操作" width="120" fixed="right">
+        <el-table-column label="操作" width="150" fixed="right">
           <template #default="{ row }">
             <div class="action-buttons">
               <el-button link type="primary" size="small" @click="handleDetail(row)" title="查看详情">
                 <el-icon><View /></el-icon>
+              </el-button>
+              <el-button link type="warning" size="small" @click="handleEdit(row)" title="编辑">
+                <el-icon><Edit /></el-icon>
               </el-button>
               <el-button link type="danger" size="small" @click="handleDelete(row)" title="删除">
                 <el-icon><Delete /></el-icon>
@@ -63,15 +69,24 @@
         <el-descriptions-item label="提交时间">{{ formatDate(currentRow?.createTime) }}</el-descriptions-item>
       </el-descriptions>
     </el-dialog>
+
+    <el-dialog v-model="formVisible" :title="formMode === 'edit' ? '编辑数据' : '新增数据'" width="560px" destroy-on-close @closed="handleFormClosed">
+      <DynamicForm v-if="formVisible" :fields="displayFields" :model-value="formData" :disabled="submitting" @update:model-value="(val) => formData = val" />
+      <template #footer>
+        <el-button @click="formVisible = false" :disabled="submitting">取消</el-button>
+        <el-button type="primary" :loading="submitting" @click="handleSubmit">提交</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Refresh, View, Delete } from '@element-plus/icons-vue'
+import { Search, Refresh, View, Delete, Plus, Edit } from '@element-plus/icons-vue'
 import { formDefinitionApi, formDataApi } from '@/api/modules'
-import { flattenFormDataRows } from '@/utils/form'
+import { flattenFormDataRows, initFormData, parseDataJson } from '@/utils/form'
+import DynamicForm from '@/components/DynamicForm/index.vue'
 
 const loading = ref(false)
 const tableData = ref<any[]>([])
@@ -83,6 +98,11 @@ const formOptions = ref<any[]>([])
 const displayFields = ref<any[]>([])
 const detailVisible = ref(false)
 const currentRow = ref<any>(null)
+const formVisible = ref(false)
+const formMode = ref<'add' | 'edit'>('add')
+const formData = ref<Record<string, unknown>>({})
+const editingId = ref<number | null>(null)
+const submitting = ref(false)
 
 const loadFormOptions = async () => {
   try {
@@ -164,6 +184,51 @@ const handleDelete = async (row: any) => {
     if (error !== 'cancel') {
       ElMessage.error('删除失败')
     }
+  }
+}
+
+const handleAdd = () => {
+  formMode.value = 'add'
+  editingId.value = null
+  formData.value = initFormData(displayFields.value)
+  formVisible.value = true
+}
+
+const handleEdit = async (row: any) => {
+  formMode.value = 'edit'
+  editingId.value = row.id
+  try {
+    const res = await formDataApi.getById(row.id)
+    const parsedData = parseDataJson(res.data?.dataJson)
+    formData.value = initFormData(displayFields.value, parsedData)
+    formVisible.value = true
+  } catch {
+    ElMessage.error('加载数据失败')
+  }
+}
+
+const handleFormClosed = () => {
+  formData.value = {}
+  editingId.value = null
+}
+
+const handleSubmit = async () => {
+  submitting.value = true
+  try {
+    const dataJson = JSON.stringify(formData.value)
+    if (formMode.value === 'edit') {
+      await formDataApi.update({ id: editingId.value, formId: selectedFormId.value, dataJson })
+      ElMessage.success('更新成功')
+    } else {
+      await formDataApi.create({ formId: selectedFormId.value, dataJson })
+      ElMessage.success('添加成功')
+    }
+    formVisible.value = false
+    loadData()
+  } catch {
+    ElMessage.error(formMode.value === 'edit' ? '更新失败' : '添加失败')
+  } finally {
+    submitting.value = false
   }
 }
 
