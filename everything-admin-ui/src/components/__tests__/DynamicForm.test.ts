@@ -145,19 +145,13 @@ describe('DynamicForm', () => {
 
     it('上传成功后更新modelValue为文件URL', async () => {
       const fields = [makeField({ fieldName: 'attachment', fieldLabel: '附件', fieldType: 'file' })]
-      let updatedValue: Record<string, unknown> | null = null
+      // 验证组件可以接受文件URL作为值，渲染为链接
       const wrapper = mount(DynamicForm, {
-        props: { fields, modelValue: { attachment: '' } },
-        global: { stubs: elStubs }
-      })
-      wrapper.vm.$emit('update:modelValue', { attachment: '/uploads/test.pdf' })
-      // 验证组件可以接受文件URL作为值
-      const wrapper2 = mount(DynamicForm, {
         props: { fields, modelValue: { attachment: '/uploads/test.pdf' } },
         global: { stubs: elStubs }
       })
-      expect(wrapper2.find('a').exists()).toBe(true)
-      expect(wrapper2.find('a').attributes('href')).toBe('/uploads/test.pdf')
+      expect(wrapper.find('a').exists()).toBe(true)
+      expect(wrapper.find('a').attributes('href')).toBe('/uploads/test.pdf')
     })
 
     it('file字段在disabled状态下不显示移除按钮', () => {

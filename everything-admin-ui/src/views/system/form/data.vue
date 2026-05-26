@@ -34,7 +34,18 @@
       </template>
       <el-table :data="tableData" v-loading="loading" stripe>
         <el-table-column type="index" :label="$t('common.index')" width="60" align="center" />
-        <el-table-column v-for="field in displayFields" :key="field.id" :prop="field.fieldName" :label="field.fieldLabel" min-width="140" show-overflow-tooltip />
+        <el-table-column v-for="field in displayFields" :key="field.id" :prop="field.fieldName" :label="field.fieldLabel" min-width="140" show-overflow-tooltip>
+          <template #default="{ row }">
+            <template v-if="field.fieldType === 'file' && row[field.fieldName]">
+              <el-link :href="String(row[field.fieldName])" target="_blank" type="primary" :underline="false">
+                {{ extractFileName(String(row[field.fieldName])) }}
+              </el-link>
+            </template>
+            <template v-else>
+              {{ row[field.fieldName] ?? '-' }}
+            </template>
+          </template>
+        </el-table-column>
         <el-table-column prop="createTime" :label="$t('form.submitTime')" width="170">
           <template #default="{ row }">{{ formatDate(row.createTime) }}</template>
         </el-table-column>
@@ -69,7 +80,14 @@
     <el-dialog v-model="detailVisible" :title="$t('form.dataDetail')" width="560px" destroy-on-close>
       <el-descriptions :column="1" border>
         <el-descriptions-item v-for="field in displayFields" :key="field.id" :label="field.fieldLabel">
-          {{ currentRow?.[field.fieldName] ?? '-' }}
+          <template v-if="field.fieldType === 'file' && currentRow?.[field.fieldName]">
+            <el-link :href="String(currentRow[field.fieldName])" target="_blank" type="primary">
+              {{ extractFileName(String(currentRow[field.fieldName])) }}
+            </el-link>
+          </template>
+          <template v-else>
+            {{ currentRow?.[field.fieldName] ?? '-' }}
+          </template>
         </el-descriptions-item>
         <el-descriptions-item :label="$t('form.submitTime')">{{ formatDate(currentRow?.createTime ?? '') }}</el-descriptions-item>
       </el-descriptions>
@@ -280,6 +298,12 @@ const handleExport = () => {
   document.body.removeChild(link)
   URL.revokeObjectURL(url)
   ElMessage.success(t('form.exportSuccess'))
+}
+
+const extractFileName = (urlOrPath: string): string => {
+  const parts = urlOrPath.split('/')
+  const raw = parts[parts.length - 1] || urlOrPath
+  return decodeURIComponent(raw)
 }
 
 const formatDate = (date: string) => {
