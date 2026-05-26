@@ -31,6 +31,13 @@ export function initFormData(
       initial[field.fieldName] = field.defaultValue
         ? field.defaultValue.split(',').filter(Boolean)
         : []
+    } else if (field.fieldType === 'number') {
+      if (field.defaultValue && field.defaultValue !== '') {
+        const num = Number(field.defaultValue)
+        initial[field.fieldName] = isNaN(num) ? field.defaultValue : num
+      } else {
+        initial[field.fieldName] = field.defaultValue || ''
+      }
     } else {
       initial[field.fieldName] = field.defaultValue || ''
     }
