@@ -188,4 +188,20 @@ describe('parseOptions', () => {
   it('handles newline-separated options (from textarea)', () => {
     expect(parseOptions('Option1\nOption2\nOption3')).toEqual(['Option1', 'Option2', 'Option3'])
   })
+
+  it('parses JSON array format', () => {
+    expect(parseOptions('["Option1","Option2","Option3"]')).toEqual(['Option1', 'Option2', 'Option3'])
+  })
+
+  it('parses JSON array with single element', () => {
+    expect(parseOptions('["OnlyOne"]')).toEqual(['OnlyOne'])
+  })
+
+  it('parses JSON empty array', () => {
+    expect(parseOptions('[]')).toEqual([])
+  })
+
+  it('falls back to comma split for non-JSON strings', () => {
+    expect(parseOptions('A,B,C')).toEqual(['A', 'B', 'C'])
+  })
 })
