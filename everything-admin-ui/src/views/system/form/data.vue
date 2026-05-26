@@ -2,17 +2,17 @@
   <div class="form-data-container">
     <el-card class="search-card" shadow="never">
       <el-form :inline="true">
-        <el-form-item label="选择表单">
-          <el-select v-model="selectedFormId" placeholder="请选择表单" clearable style="width: 240px" @change="handleFormChange">
+        <el-form-item :label="$t('form.selectForm')">
+          <el-select v-model="selectedFormId" :placeholder="$t('form.selectForm')" clearable style="width: 240px" @change="handleFormChange">
             <el-option v-for="form in formOptions" :key="form.id" :label="form.formName" :value="form.id" />
           </el-select>
         </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="handleSearch" :disabled="!selectedFormId">
-            <el-icon><Search /></el-icon> 搜索
+            <el-icon><Search /></el-icon> {{ $t('common.search') }}
           </el-button>
           <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon> 重置
+            <el-icon><Refresh /></el-icon> {{ $t('common.reset') }}
           </el-button>
         </el-form-item>
       </el-form>
@@ -21,31 +21,33 @@
     <el-card class="table-card" shadow="never">
       <template #header>
         <div class="table-header">
-          <span class="table-title">表单数据列表</span>
-          <el-button type="primary" size="small" :disabled="!selectedFormId" @click="handleAdd">
-            <el-icon><Plus /></el-icon> 新增数据
-          </el-button>
-          <el-button size="small" :disabled="!selectedFormId" @click="handleExport">
-            <el-icon><Download /></el-icon> 导出
-          </el-button>
+          <span class="table-title">{{ $t('form.dataListTitle') }}</span>
+          <div class="header-actions">
+            <el-button type="primary" size="small" :disabled="!selectedFormId" @click="handleAdd">
+              <el-icon><Plus /></el-icon> {{ $t('form.addData') }}
+            </el-button>
+            <el-button size="small" :disabled="!selectedFormId" @click="handleExport">
+              <el-icon><Download /></el-icon> {{ $t('form.exportData') }}
+            </el-button>
+          </div>
         </div>
       </template>
       <el-table :data="tableData" v-loading="loading" stripe>
-        <el-table-column type="index" label="序号" width="60" align="center" />
+        <el-table-column type="index" :label="$t('common.index')" width="60" align="center" />
         <el-table-column v-for="field in displayFields" :key="field.id" :prop="field.fieldName" :label="field.fieldLabel" min-width="140" show-overflow-tooltip />
-        <el-table-column prop="createTime" label="提交时间" width="170">
+        <el-table-column prop="createTime" :label="$t('form.submitTime')" width="170">
           <template #default="{ row }">{{ formatDate(row.createTime) }}</template>
         </el-table-column>
-        <el-table-column label="操作" width="150" fixed="right">
+        <el-table-column :label="$t('common.action')" width="150" fixed="right">
           <template #default="{ row }">
             <div class="action-buttons">
-              <el-button link type="primary" size="small" @click="handleDetail(row)" title="查看详情">
+              <el-button link type="primary" size="small" @click="handleDetail(row)" :title="$t('common.detail')">
                 <el-icon><View /></el-icon>
               </el-button>
-              <el-button link type="warning" size="small" @click="handleEdit(row)" title="编辑">
+              <el-button link type="warning" size="small" @click="handleEdit(row)" :title="$t('common.edit')">
                 <el-icon><Edit /></el-icon>
               </el-button>
-              <el-button link type="danger" size="small" @click="handleDelete(row)" title="删除">
+              <el-button link type="danger" size="small" @click="handleDelete(row)" :title="$t('common.delete')">
                 <el-icon><Delete /></el-icon>
               </el-button>
             </div>
@@ -64,55 +66,60 @@
       />
     </el-card>
 
-    <el-dialog v-model="detailVisible" title="数据详情" width="560px" destroy-on-close>
+    <el-dialog v-model="detailVisible" :title="$t('form.dataDetail')" width="560px" destroy-on-close>
       <el-descriptions :column="1" border>
         <el-descriptions-item v-for="field in displayFields" :key="field.id" :label="field.fieldLabel">
           {{ currentRow?.[field.fieldName] ?? '-' }}
         </el-descriptions-item>
-        <el-descriptions-item label="提交时间">{{ formatDate(currentRow?.createTime) }}</el-descriptions-item>
+        <el-descriptions-item :label="$t('form.submitTime')">{{ formatDate(currentRow?.createTime ?? '') }}</el-descriptions-item>
       </el-descriptions>
     </el-dialog>
 
-    <el-dialog v-model="formVisible" :title="formMode === 'edit' ? '编辑数据' : '新增数据'" width="560px" destroy-on-close @closed="handleFormClosed">
-      <DynamicForm v-if="formVisible" :fields="displayFields" :model-value="formData" :disabled="submitting" @update:model-value="(val) => formData = val" />
+    <el-dialog v-model="formVisible" :title="formMode === 'edit' ? $t('form.editData') : $t('form.addData')" width="560px" destroy-on-close @closed="handleFormClosed">
+      <DynamicForm ref="dynamicFormRef" v-if="formVisible" :fields="displayFields" :model-value="formData" :disabled="submitting" @update:model-value="(val) => formData = val" />
       <template #footer>
-        <el-button @click="formVisible = false" :disabled="submitting">取消</el-button>
-        <el-button type="primary" :loading="submitting" @click="handleSubmit">提交</el-button>
+        <el-button @click="formVisible = false" :disabled="submitting">{{ $t('common.cancel') }}</el-button>
+        <el-button type="primary" :loading="submitting" @click="handleSubmit">{{ $t('common.submit') }}</el-button>
       </template>
     </el-dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, type ComponentPublicInstance } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Refresh, View, Delete, Plus, Edit, Download } from '@element-plus/icons-vue'
+import type { FormDefinitionRecord, FormFieldDefinition, FlattenedFormDataRecord } from '@/types/form'
 import { formDefinitionApi, formDataApi } from '@/api/modules'
 import { flattenFormDataRows, initFormData, parseDataJson } from '@/utils/form'
 import DynamicForm from '@/components/DynamicForm/index.vue'
 
+const { t } = useI18n()
+
 const loading = ref(false)
-const tableData = ref<any[]>([])
+const tableData = ref<FlattenedFormDataRecord[]>([])
 const total = ref(0)
 const pageNum = ref(1)
 const pageSize = ref(10)
 const selectedFormId = ref<number | undefined>(undefined)
-const formOptions = ref<any[]>([])
-const displayFields = ref<any[]>([])
+const formOptions = ref<FormDefinitionRecord[]>([])
+const displayFields = ref<FormFieldDefinition[]>([])
 const detailVisible = ref(false)
-const currentRow = ref<any>(null)
+const currentRow = ref<FlattenedFormDataRecord | null>(null)
 const formVisible = ref(false)
 const formMode = ref<'add' | 'edit'>('add')
 const formData = ref<Record<string, unknown>>({})
 const editingId = ref<number | null>(null)
 const submitting = ref(false)
+const dynamicFormRef = ref<ComponentPublicInstance<{ validate: () => { valid: boolean; errors: Record<string, string> } }> | null>(null)
 
 const loadFormOptions = async () => {
   try {
     const res = await formDefinitionApi.page({ status: 1, pageSize: 999 })
     formOptions.value = res.data?.records || []
   } catch {
-    ElMessage.error('加载表单列表失败')
+    ElMessage.error(t('form.loadFail'))
   }
 }
 
@@ -125,7 +132,7 @@ const handleFormChange = async (formId: number) => {
     const res = await formDefinitionApi.getDetail(formId)
     displayFields.value = res.data?.fields || []
   } catch {
-    ElMessage.error('加载表单字段失败')
+    ElMessage.error(t('form.loadFail'))
   }
 }
 
@@ -143,7 +150,7 @@ const loadData = async () => {
       total.value = res.data.total || 0
     }
   } catch {
-    ElMessage.error('加载数据失败')
+    ElMessage.error(t('form.loadFail'))
   } finally {
     loading.value = false
   }
@@ -172,20 +179,20 @@ const handleCurrentChange = (val: number) => {
   loadData()
 }
 
-const handleDetail = (row: any) => {
+const handleDetail = (row: FlattenedFormDataRecord) => {
   currentRow.value = row
   detailVisible.value = true
 }
 
-const handleDelete = async (row: any) => {
+const handleDelete = async (row: FlattenedFormDataRecord) => {
   try {
-    await ElMessageBox.confirm('确认删除该条数据吗？', '确认删除')
+    await ElMessageBox.confirm(t('form.confirmDelete'), t('common.confirm'))
     await formDataApi.delete(row.id)
-    ElMessage.success('删除成功')
+    ElMessage.success(t('common.deleteSuccess'))
     loadData()
   } catch (error: any) {
     if (error !== 'cancel') {
-      ElMessage.error('删除失败')
+      ElMessage.error(t('common.deleteFail'))
     }
   }
 }
@@ -197,7 +204,7 @@ const handleAdd = () => {
   formVisible.value = true
 }
 
-const handleEdit = async (row: any) => {
+const handleEdit = async (row: FlattenedFormDataRecord) => {
   formMode.value = 'edit'
   editingId.value = row.id
   try {
@@ -206,7 +213,7 @@ const handleEdit = async (row: any) => {
     formData.value = initFormData(displayFields.value, parsedData)
     formVisible.value = true
   } catch {
-    ElMessage.error('加载数据失败')
+    ElMessage.error(t('form.loadFail'))
   }
 }
 
@@ -216,20 +223,28 @@ const handleFormClosed = () => {
 }
 
 const handleSubmit = async () => {
+  const validation = dynamicFormRef.value?.validate()
+  if (validation && !validation.valid) {
+    const firstError = Object.values(validation.errors)[0]
+    ElMessage.warning(firstError)
+    return
+  }
+
   submitting.value = true
   try {
     const dataJson = JSON.stringify(formData.value)
+    const formId = selectedFormId.value!
     if (formMode.value === 'edit') {
-      await formDataApi.update({ id: editingId.value, formId: selectedFormId.value, dataJson })
-      ElMessage.success('更新成功')
+      await formDataApi.update({ id: editingId.value!, formId, dataJson })
+      ElMessage.success(t('form.updateSuccess'))
     } else {
-      await formDataApi.create({ formId: selectedFormId.value, dataJson })
-      ElMessage.success('添加成功')
+      await formDataApi.create({ formId, dataJson })
+      ElMessage.success(t('form.addSuccess'))
     }
     formVisible.value = false
     loadData()
   } catch {
-    ElMessage.error(formMode.value === 'edit' ? '更新失败' : '添加失败')
+    ElMessage.error(formMode.value === 'edit' ? t('form.updateFail') : t('form.addFail'))
   } finally {
     submitting.value = false
   }
@@ -237,7 +252,7 @@ const handleSubmit = async () => {
 
 const handleExport = () => {
   if (tableData.value.length === 0) {
-    ElMessage.warning('无数据可导出')
+    ElMessage.warning(t('form.noDataExport'))
     return
   }
   const headers = displayFields.value.map(f => f.fieldLabel)
@@ -264,7 +279,7 @@ const handleExport = () => {
   link.click()
   document.body.removeChild(link)
   URL.revokeObjectURL(url)
-  ElMessage.success('导出成功')
+  ElMessage.success(t('form.exportSuccess'))
 }
 
 const formatDate = (date: string) => {
@@ -302,6 +317,11 @@ onMounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
 }
 
 .table-title {
