@@ -112,7 +112,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { FormFieldDefinition } from '@/types/form'
-import { parseOptions } from '@/utils/form'
+import { parseOptions, validateFormData } from '@/utils/form'
+import type { ValidationResult } from '@/utils/form'
 
 const props = withDefaults(defineProps<{
   fields: readonly FormFieldDefinition[]
@@ -137,4 +138,10 @@ const getOptions = (field: FormFieldDefinition): string[] => parseOptions(field.
 const onChange = (fieldName: string, value: unknown) => {
   emit('update:modelValue', { ...props.modelValue, [fieldName]: value })
 }
+
+const validate = (): ValidationResult => {
+  return validateFormData(props.fields, props.modelValue)
+}
+
+defineExpose({ validate })
 </script>
