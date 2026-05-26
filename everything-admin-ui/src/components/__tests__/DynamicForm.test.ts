@@ -40,7 +40,7 @@ const elStubs = {
   'el-date-picker': { template: '<input />', props: ['type', 'modelValue', 'placeholder', 'valueFormat', 'style'] },
   'el-upload': { template: '<div class="el-upload"><slot /><input type="file" class="el-upload__input" /></div>', props: ['autoUpload', 'limit', 'showFileList'] },
   'el-button': { template: '<button :disabled="loading || disabled"><slot /></button>', props: ['type', 'loading', 'disabled', 'link'] },
-  'el-link': { template: '<a :href="href" :target="target"><slot /></slot></a>', props: ['href', 'target'] },
+  'el-link': { template: '<a :href="href" :target="target"><slot /></a>', props: ['href', 'target'] },
   'el-progress': { template: '<div class="el-progress"></div>', props: ['percentage'] },
   'el-icon': { template: '<i><slot /></i>' }
 }

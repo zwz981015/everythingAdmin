@@ -94,26 +94,54 @@
           @update:model-value="(val: string) => onChange(field.fieldName, val)"
         />
         <!-- file upload -->
-        <el-upload
+        <div
           v-else-if="field.fieldType === 'file'"
-          :auto-upload="false"
-          :limit="1"
+          class="file-field"
         >
-          <el-button type="primary">选择文件</el-button>
-          <template #tip>
-            <div class="el-upload__tip">{{ field.placeholder }}</div>
+          <template v-if="localModel[field.fieldName]">
+            <el-link :href="String(localModel[field.fieldName])" target="_blank" class="file-name">
+              {{ extractFileName(String(localModel[field.fieldName])) }}
+            </el-link>
+            <el-button v-if="!disabled" link type="danger" size="small" @click="removeFile(field.fieldName)">
+              移除
+            </el-button>
           </template>
-        </el-upload>
+          <template v-else>
+            <el-upload
+              :auto-upload="false"
+              :limit="1"
+              :show-file-list="false"
+              :disabled="disabled"
+              @change="(uploadFile: any) => handleFileSelect(field.fieldName, uploadFile)"
+            >
+              <el-button type="primary" :disabled="disabled" :loading="uploadState[field.fieldName] === 'uploading'">
+                选择文件
+              </el-button>
+              <template #tip>
+                <div class="el-upload__tip">{{ field.placeholder }}</div>
+              </template>
+            </el-upload>
+            <el-progress
+              v-if="uploadState[field.fieldName] === 'uploading'"
+              :percentage="uploadPercent[field.fieldName] || 0"
+              class="upload-progress"
+            />
+            <p v-if="uploadState[field.fieldName] === 'error'" class="upload-error">
+              {{ uploadError[field.fieldName] || '上传失败' }}
+            </p>
+          </template>
+        </div>
       </el-form-item>
     </template>
   </el-form>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, reactive } from 'vue'
 import type { FormFieldDefinition } from '@/types/form'
 import { parseOptions, validateFormData } from '@/utils/form'
 import type { ValidationResult } from '@/utils/form'
+import { fileApi } from '@/api/modules'
 
 const props = withDefaults(defineProps<{
   fields: readonly FormFieldDefinition[]
@@ -144,4 +172,62 @@ const validate = (): ValidationResult => {
 }
 
 defineExpose({ validate })
+
+/* 文件上传状态 */
+type UploadStatus = 'idle' | 'uploading' | 'done' | 'error'
+const uploadState = reactive<Record<string, UploadStatus>>({})
+const uploadPercent = reactive<Record<string, number>>({})
+const uploadError = reactive<Record<string, string>>({})
+
+const extractFileName = (urlOrPath: string): string => {
+  const parts = urlOrPath.split('/')
+  const raw = parts[parts.length - 1] || urlOrPath
+  return decodeURIComponent(raw)
+}
+
+const handleFileSelect = async (fieldName: string, uploadFile: { raw?: File }) => {
+  const file = uploadFile.raw
+  if (!file) return
+
+  uploadState[fieldName] = 'uploading'
+  uploadPercent[fieldName] = 0
+
+  try {
+    const res = await fileApi.upload(file)
+    const url = (res as any).data?.url || (res as any).url || ''
+    onChange(fieldName, url)
+    uploadState[fieldName] = 'done'
+  } catch (err: unknown) {
+    uploadState[fieldName] = 'error'
+    uploadError[fieldName] = err instanceof Error ? err.message : '上传失败'
+  }
+}
+
+const removeFile = (fieldName: string) => {
+  onChange(fieldName, '')
+  uploadState[fieldName] = 'idle'
+  uploadPercent[fieldName] = 0
+  uploadError[fieldName] = ''
+}
 </script>
+
+<style scoped>
+.file-field {
+  width: 100%;
+}
+
+.file-name {
+  margin-right: 8px;
+}
+
+.upload-progress {
+  margin-top: 8px;
+  width: 100%;
+}
+
+.upload-error {
+  margin-top: 4px;
+  color: #f56c6c;
+  font-size: 12px;
+}
+</style>
