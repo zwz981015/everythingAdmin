@@ -4,7 +4,8 @@ import {
   flattenFormDataRow,
   flattenFormDataRows,
   initFormData,
-  parseOptions
+  parseOptions,
+  validateFormData
 } from '../form'
 import type { FormFieldDefinition, SysFormDataRecord } from '@/types/form'
 
@@ -203,5 +204,158 @@ describe('parseOptions', () => {
 
   it('falls back to comma split for non-JSON strings', () => {
     expect(parseOptions('A,B,C')).toEqual(['A', 'B', 'C'])
+  })
+})
+
+describe('validateFormData', () => {
+  it('returns valid true for valid data', () => {
+    const fields = [
+      makeField({ fieldName: 'name', required: true }),
+      makeField({ fieldName: 'age', fieldType: 'number' })
+    ]
+    const data = { name: 'John', age: 25 }
+    expect(validateFormData(fields, data)).toEqual({ valid: true, errors: {} })
+  })
+
+  it('returns error for empty required field', () => {
+    const fields = [makeField({ fieldName: 'name', fieldLabel: 'Name', required: true })]
+    const data = { name: '' }
+    const result = validateFormData(fields, data)
+    expect(result.valid).toBe(false)
+    expect(result.errors.name).toBeDefined()
+  })
+
+  it('returns error for whitespace-only required field', () => {
+    const fields = [makeField({ fieldName: 'name', fieldLabel: 'Name', required: true })]
+    const data = { name: '   ' }
+    expect(validateFormData(fields, data).valid).toBe(false)
+  })
+
+  it('passes for falsy non-required field', () => {
+    const fields = [makeField({ fieldName: 'bio', required: false })]
+    const data: Record<string, unknown> = {}
+    expect(validateFormData(fields, data).valid).toBe(true)
+  })
+
+  it('validates minLength for input fields', () => {
+    const fields = [makeField({
+      fieldName: 'name',
+      fieldLabel: 'Name',
+      required: true,
+      validationRules: '{"minLength":3}'
+    })]
+    const data = { name: 'ab' }
+    const result = validateFormData(fields, data)
+    expect(result.valid).toBe(false)
+    expect(result.errors.name).toBeDefined()
+  })
+
+  it('passes minLength when met', () => {
+    const fields = [makeField({
+      fieldName: 'name',
+      fieldLabel: 'Name',
+      required: true,
+      validationRules: '{"minLength":3}'
+    })]
+    const data = { name: 'abc' }
+    expect(validateFormData(fields, data).valid).toBe(true)
+  })
+
+  it('validates maxLength', () => {
+    const fields = [makeField({
+      fieldName: 'name',
+      fieldLabel: 'Name',
+      required: true,
+      validationRules: '{"maxLength":5}'
+    })]
+    const data = { name: 'too long name' }
+    const result = validateFormData(fields, data)
+    expect(result.valid).toBe(false)
+    expect(result.errors.name).toBeDefined()
+  })
+
+  it('validates min for number fields', () => {
+    const fields = [makeField({
+      fieldName: 'age',
+      fieldLabel: 'Age',
+      fieldType: 'number',
+      required: true,
+      validationRules: '{"min":18}'
+    })]
+    const data = { age: 15 }
+    const result = validateFormData(fields, data)
+    expect(result.valid).toBe(false)
+    expect(result.errors.age).toBeDefined()
+  })
+
+  it('validates max for number fields', () => {
+    const fields = [makeField({
+      fieldName: 'age',
+      fieldLabel: 'Age',
+      fieldType: 'number',
+      required: true,
+      validationRules: '{"max":120}'
+    })]
+    const data = { age: 150 }
+    const result = validateFormData(fields, data)
+    expect(result.valid).toBe(false)
+    expect(result.errors.age).toBeDefined()
+  })
+
+  it('validates regex pattern', () => {
+    const fields = [makeField({
+      fieldName: 'email',
+      fieldLabel: 'Email',
+      required: true,
+      validationRules: '{"pattern":"^\\\\S+@\\\\S+\\\\.\\\\S+$"}'
+    })]
+    const data = { email: 'not-an-email' }
+    const result = validateFormData(fields, data)
+    expect(result.valid).toBe(false)
+    expect(result.errors.email).toBeDefined()
+  })
+
+  it('passes pattern when matched', () => {
+    const fields = [makeField({
+      fieldName: 'email',
+      fieldLabel: 'Email',
+      required: true,
+      validationRules: '{"pattern":"^\\\\S+@\\\\S+\\\\.\\\\S+$"}'
+    })]
+    const data = { email: 'test@example.com' }
+    expect(validateFormData(fields, data).valid).toBe(true)
+  })
+
+  it('skips validationRules for empty optional field', () => {
+    const fields = [makeField({
+      fieldName: 'name',
+      fieldLabel: 'Name',
+      required: false,
+      validationRules: '{"minLength":3}'
+    })]
+    const data: Record<string, unknown> = { name: '' }
+    expect(validateFormData(fields, data).valid).toBe(true)
+  })
+
+  it('handles checkbox empty array as invalid for required', () => {
+    const fields = [makeField({
+      fieldName: 'hobbies',
+      fieldLabel: 'Hobbies',
+      fieldType: 'checkbox',
+      required: true
+    })]
+    const data = { hobbies: [] }
+    expect(validateFormData(fields, data).valid).toBe(false)
+  })
+
+  it('handles invalid validationRules JSON gracefully', () => {
+    const fields = [makeField({
+      fieldName: 'name',
+      fieldLabel: 'Name',
+      required: true,
+      validationRules: '{broken'
+    })]
+    const data = { name: 'John' }
+    expect(validateFormData(fields, data).valid).toBe(true)
   })
 })
