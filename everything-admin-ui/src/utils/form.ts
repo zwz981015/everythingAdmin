@@ -73,6 +73,16 @@ function isEmpty(val: unknown): boolean {
   return false
 }
 
+export function escapeCSVField(val: unknown): string {
+  if (val === null || val === undefined) return ''
+  const str = String(val)
+  if (str === '') return ''
+  if (str.includes(',') || str.includes('"') || str.includes('\n') || str.includes('\r') || str.includes('\t')) {
+    return `"${str.replace(/"/g, '""')}"`
+  }
+  return str
+}
+
 export function validateFormData(
   fields: readonly FormFieldDefinition[],
   data: Record<string, unknown>

@@ -110,7 +110,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Refresh, View, Delete, Plus, Edit, Download } from '@element-plus/icons-vue'
 import type { FormDefinitionRecord, FormFieldDefinition, FlattenedFormDataRecord } from '@/types/form'
 import { formDefinitionApi, formDataApi } from '@/api/modules'
-import { flattenFormDataRows, initFormData, parseDataJson } from '@/utils/form'
+import { flattenFormDataRows, initFormData, parseDataJson, escapeCSVField } from '@/utils/form'
 import DynamicForm from '@/components/DynamicForm/index.vue'
 
 const { t } = useI18n()
@@ -278,11 +278,7 @@ const handleExport = () => {
   const rows = tableData.value.map(row =>
     keys.map(k => {
       const val = row[k]
-      if (val === null || val === undefined) return ''
-      const str = String(val)
-      return str.includes(',') || str.includes('"') || str.includes('\n')
-        ? `"${str.replace(/"/g, '""')}"`
-        : str
+      return escapeCSVField(val)
     }).join(',')
   )
   const bom = '﻿'
