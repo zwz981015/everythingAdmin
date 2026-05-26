@@ -164,6 +164,41 @@ describe('initFormData', () => {
     const result = initFormData(checkboxFields)
     expect(result.hobbies).toEqual([])
   })
+
+  it('converts number field defaultValue string to number', () => {
+    const numberFields: FormFieldDefinition[] = [
+      makeField({ fieldName: 'age', fieldType: 'number', defaultValue: '25' })
+    ]
+    const result = initFormData(numberFields)
+    expect(result.age).toBe(25)
+    expect(typeof result.age).toBe('number')
+  })
+
+  it('converts number field defaultValue "0" to number 0', () => {
+    const numberFields: FormFieldDefinition[] = [
+      makeField({ fieldName: 'count', fieldType: 'number', defaultValue: '0' })
+    ]
+    const result = initFormData(numberFields)
+    expect(result.count).toBe(0)
+    expect(typeof result.count).toBe('number')
+  })
+
+  it('keeps empty defaultValue as empty string for number field', () => {
+    const numberFields: FormFieldDefinition[] = [
+      makeField({ fieldName: 'age', fieldType: 'number', defaultValue: '' })
+    ]
+    const result = initFormData(numberFields)
+    expect(result.age).toBe('')
+  })
+
+  it('does not convert non-number field defaultValue', () => {
+    const textFields: FormFieldDefinition[] = [
+      makeField({ fieldName: 'name', fieldType: 'input', defaultValue: '42' })
+    ]
+    const result = initFormData(textFields)
+    expect(result.name).toBe('42')
+    expect(typeof result.name).toBe('string')
+  })
 })
 
 describe('parseOptions', () => {
