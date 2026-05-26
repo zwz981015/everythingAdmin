@@ -1,0 +1,191 @@
+import { describe, it, expect } from 'vitest'
+import {
+  parseDataJson,
+  flattenFormDataRow,
+  flattenFormDataRows,
+  initFormData,
+  parseOptions
+} from '../form'
+import type { FormFieldDefinition, SysFormDataRecord } from '@/types/form'
+
+const makeField = (overrides: Partial<FormFieldDefinition> = {}): FormFieldDefinition => ({
+  fieldName: 'name',
+  fieldLabel: 'Name',
+  fieldType: 'input',
+  required: false,
+  placeholder: '',
+  defaultValue: '',
+  options: '',
+  sortOrder: 0,
+  ...overrides
+})
+
+const makeRecord = (overrides: Partial<SysFormDataRecord> = {}): SysFormDataRecord => ({
+  id: 1,
+  formId: 1,
+  dataJson: '{}',
+  submitterId: null,
+  submitTime: '2024-01-01T00:00:00',
+  createTime: '2024-01-01T00:00:00',
+  ...overrides
+})
+
+describe('parseDataJson', () => {
+  it('parses valid JSON string', () => {
+    expect(parseDataJson('{"name":"John","age":30}')).toEqual({ name: 'John', age: 30 })
+  })
+
+  it('returns empty object for empty string', () => {
+    expect(parseDataJson('')).toEqual({})
+  })
+
+  it('returns empty object for null/undefined', () => {
+    expect(parseDataJson(null as unknown as string)).toEqual({})
+    expect(parseDataJson(undefined as unknown as string)).toEqual({})
+  })
+
+  it('returns empty object for invalid JSON', () => {
+    expect(parseDataJson('not valid json')).toEqual({})
+  })
+
+  it('handles nested JSON objects', () => {
+    expect(parseDataJson('{"address":{"city":"NYC","zip":"10001"}}')).toEqual({
+      address: { city: 'NYC', zip: '10001' }
+    })
+  })
+
+  it('handles arrays in JSON', () => {
+    expect(parseDataJson('{"tags":["a","b","c"]}')).toEqual({ tags: ['a', 'b', 'c'] })
+  })
+})
+
+describe('flattenFormDataRow', () => {
+  it('parses dataJson and spreads into flat record', () => {
+    const row = makeRecord({ id: 1, dataJson: '{"name":"John","age":30}' })
+    const result = flattenFormDataRow(row)
+    expect(result.id).toBe(1)
+    expect(result.formId).toBe(1)
+    expect(result.name).toBe('John')
+    expect(result.age).toBe(30)
+  })
+
+  it('handles empty dataJson', () => {
+    const row = makeRecord({ id: 1, dataJson: '' })
+    const result = flattenFormDataRow(row)
+    expect(result.id).toBe(1)
+    expect(result.name).toBeUndefined()
+  })
+
+  it('does not include dataJson key in result', () => {
+    const row = makeRecord({ dataJson: '{"x":1}' })
+    const result = flattenFormDataRow(row)
+    expect('dataJson' in result).toBe(false)
+  })
+
+  it('preserves original non-dataJson fields', () => {
+    const row = makeRecord({
+      id: 5,
+      formId: 3,
+      submitTime: '2024-06-15T10:30:00',
+      createTime: '2024-06-15T10:00:00',
+      dataJson: '{"field1":"val1"}'
+    })
+    const result = flattenFormDataRow(row)
+    expect(result.id).toBe(5)
+    expect(result.formId).toBe(3)
+    expect(result.submitTime).toBe('2024-06-15T10:30:00')
+    expect(result.createTime).toBe('2024-06-15T10:00:00')
+    expect(result.field1).toBe('val1')
+  })
+
+  it('handles invalid JSON gracefully', () => {
+    const row = makeRecord({ dataJson: '{broken' })
+    const result = flattenFormDataRow(row)
+    expect(result.id).toBe(1)
+  })
+})
+
+describe('flattenFormDataRows', () => {
+  it('flattens multiple rows', () => {
+    const rows = [
+      makeRecord({ id: 1, dataJson: '{"x":"a"}' }),
+      makeRecord({ id: 2, dataJson: '{"x":"b"}' })
+    ]
+    const result = flattenFormDataRows(rows)
+    expect(result).toHaveLength(2)
+    expect(result[0].x).toBe('a')
+    expect(result[1].x).toBe('b')
+  })
+
+  it('handles empty array', () => {
+    expect(flattenFormDataRows([])).toEqual([])
+  })
+})
+
+describe('initFormData', () => {
+  const fields: FormFieldDefinition[] = [
+    makeField({ fieldName: 'name', defaultValue: 'default_name' }),
+    makeField({ fieldName: 'age', fieldType: 'number', defaultValue: '' }),
+    makeField({ fieldName: 'bio', fieldType: 'textarea', defaultValue: '' })
+  ]
+
+  it('creates form data with default values', () => {
+    const result = initFormData(fields)
+    expect(result.name).toBe('default_name')
+    expect(result.age).toBe('')
+    expect(result.bio).toBe('')
+  })
+
+  it('merges existing data over defaults', () => {
+    const result = initFormData(fields, { name: 'actual_name', age: 25 })
+    expect(result.name).toBe('actual_name')
+    expect(result.age).toBe(25)
+    expect(result.bio).toBe('')
+  })
+
+  it('returns empty object for empty fields', () => {
+    expect(initFormData([])).toEqual({})
+  })
+
+  it('handles checkbox fields with comma-separated defaults', () => {
+    const checkboxFields: FormFieldDefinition[] = [
+      makeField({ fieldName: 'hobbies', fieldType: 'checkbox', defaultValue: 'Reading,Sports' })
+    ]
+    const result = initFormData(checkboxFields)
+    expect(result.hobbies).toEqual(['Reading', 'Sports'])
+  })
+
+  it('handles checkbox fields without default', () => {
+    const checkboxFields: FormFieldDefinition[] = [
+      makeField({ fieldName: 'hobbies', fieldType: 'checkbox', defaultValue: '' })
+    ]
+    const result = initFormData(checkboxFields)
+    expect(result.hobbies).toEqual([])
+  })
+})
+
+describe('parseOptions', () => {
+  it('splits comma-separated string', () => {
+    expect(parseOptions('Option1,Option2,Option3')).toEqual(['Option1', 'Option2', 'Option3'])
+  })
+
+  it('trims whitespace from options', () => {
+    expect(parseOptions(' A , B , C ')).toEqual(['A', 'B', 'C'])
+  })
+
+  it('filters empty entries', () => {
+    expect(parseOptions('A,,B,,,C')).toEqual(['A', 'B', 'C'])
+  })
+
+  it('returns empty array for empty string', () => {
+    expect(parseOptions('')).toEqual([])
+  })
+
+  it('returns single option', () => {
+    expect(parseOptions('OnlyOne')).toEqual(['OnlyOne'])
+  })
+
+  it('handles newline-separated options (from textarea)', () => {
+    expect(parseOptions('Option1\nOption2\nOption3')).toEqual(['Option1', 'Option2', 'Option3'])
+  })
+})
