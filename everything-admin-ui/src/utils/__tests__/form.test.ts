@@ -394,6 +394,66 @@ describe('validateFormData', () => {
     const data = { name: 'John' }
     expect(validateFormData(fields, data).valid).toBe(true)
   })
+
+  it('validates required for file field', () => {
+    const fields = [makeField({
+      fieldName: 'attachment',
+      fieldLabel: 'Attachment',
+      fieldType: 'file',
+      required: true
+    })]
+    const data = { attachment: '' }
+    const result = validateFormData(fields, data)
+    expect(result.valid).toBe(false)
+    expect(result.errors.attachment).toBeDefined()
+  })
+
+  it('skips minLength validation for file field', () => {
+    const fields = [makeField({
+      fieldName: 'attachment',
+      fieldLabel: 'Attachment',
+      fieldType: 'file',
+      required: true,
+      validationRules: '{"minLength":10}'
+    })]
+    const data = { attachment: 'file.pdf' }
+    expect(validateFormData(fields, data).valid).toBe(true)
+  })
+
+  it('skips maxLength validation for file field', () => {
+    const fields = [makeField({
+      fieldName: 'attachment',
+      fieldLabel: 'Attachment',
+      fieldType: 'file',
+      required: true,
+      validationRules: '{"maxLength":3}'
+    })]
+    const data = { attachment: 'verylongfilename.pdf' }
+    expect(validateFormData(fields, data).valid).toBe(true)
+  })
+
+  it('skips pattern validation for file field', () => {
+    const fields = [makeField({
+      fieldName: 'attachment',
+      fieldLabel: 'Attachment',
+      fieldType: 'file',
+      required: true,
+      validationRules: '{"pattern":"^\\\\d+$"}'
+    })]
+    const data = { attachment: 'file.pdf' }
+    expect(validateFormData(fields, data).valid).toBe(true)
+  })
+
+  it('passes non-required file field with empty value', () => {
+    const fields = [makeField({
+      fieldName: 'attachment',
+      fieldLabel: 'Attachment',
+      fieldType: 'file',
+      required: false
+    })]
+    const data: Record<string, unknown> = { attachment: '' }
+    expect(validateFormData(fields, data).valid).toBe(true)
+  })
 })
 
 describe('escapeCSVField', () => {
