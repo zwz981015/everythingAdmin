@@ -42,6 +42,14 @@ export function parseOptions(optionsString: string): string[] {
   if (!optionsString) return []
   const trimmed = optionsString.trim()
   if (!trimmed) return []
+  if (trimmed.startsWith('[')) {
+    try {
+      const parsed = JSON.parse(trimmed)
+      if (Array.isArray(parsed) && parsed.every((item): item is string => typeof item === 'string')) {
+        return parsed
+      }
+    } catch { /* fall through to comma/newline split */ }
+  }
   return trimmed
     .split(/[,\n]/)
     .map(s => s.trim())
