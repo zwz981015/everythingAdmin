@@ -1,6 +1,7 @@
 package com.everything.system.controller;
 
-import com.everything.system.entity.SysFormData;
+import com.everything.common.exception.GlobalExceptionHandler;
+import com.everything.common.exception.ServiceException;
 import com.everything.system.service.SysFormDataService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -23,7 +24,10 @@ class SysFormDataControllerTest {
     @BeforeEach
     void setUp() {
         sysFormDataService = mock(SysFormDataService.class);
-        mockMvc = MockMvcBuilders.standaloneSetup(new SysFormDataController(sysFormDataService)).build();
+        mockMvc = MockMvcBuilders
+                .standaloneSetup(new SysFormDataController(sysFormDataService))
+                .setControllerAdvice(new GlobalExceptionHandler())
+                .build();
     }
 
     @Test
@@ -40,15 +44,16 @@ class SysFormDataControllerTest {
     }
 
     @Test
-    @DisplayName("DELETE /system/form/data/batch 空列表返回错误")
+    @DisplayName("DELETE /system/form/data/batch 空列表返回业务错误")
     void batchDelete_emptyList() throws Exception {
-        doThrow(new RuntimeException("请选择要删除的数据"))
+        doThrow(new ServiceException("请选择要删除的数据"))
                 .when(sysFormDataService).batchDelete(anyList());
 
         mockMvc.perform(delete("/system/form/data/batch")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("[]"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.code").value(500));
+                .andExpect(jsonPath("$.code").value(500))
+                .andExpect(jsonPath("$.message").value("请选择要删除的数据"));
     }
 }
