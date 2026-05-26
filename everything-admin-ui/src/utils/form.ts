@@ -1,4 +1,4 @@
-import type { FormFieldDefinition, SysFormDataRecord, FlattenedFormDataRecord } from '@/types/form'
+import type { FormFieldDefinition, SysFormDataRecord, FlattenedFormDataRecord, ValidationRules } from '@/types/form'
 
 export function parseDataJson(dataJson: string | null | undefined): Record<string, unknown> {
   if (!dataJson) return {}
@@ -54,4 +54,66 @@ export function parseOptions(optionsString: string): string[] {
     .split(/[,\n]/)
     .map(s => s.trim())
     .filter(Boolean)
+}
+
+export interface ValidationResult {
+  valid: boolean
+  errors: Record<string, string>
+}
+
+function parseRules(rulesStr?: string): ValidationRules {
+  if (!rulesStr) return {}
+  try { return JSON.parse(rulesStr) } catch { return {} }
+}
+
+function isEmpty(val: unknown): boolean {
+  if (val === null || val === undefined) return true
+  if (typeof val === 'string') return val.trim() === ''
+  if (Array.isArray(val)) return val.length === 0
+  return false
+}
+
+export function validateFormData(
+  fields: readonly FormFieldDefinition[],
+  data: Record<string, unknown>
+): ValidationResult {
+  const errors: Record<string, string> = {}
+
+  for (const field of fields) {
+    const value = data[field.fieldName]
+    const rules = parseRules(field.validationRules)
+
+    if (field.required && isEmpty(value)) {
+      errors[field.fieldName] = `${field.fieldLabel} 不能为空`
+      continue
+    }
+
+    if (isEmpty(value)) continue
+
+    const strVal = String(value)
+    const numVal = Number(value)
+
+    if (rules.minLength !== undefined && strVal.length < rules.minLength) {
+      errors[field.fieldName] = `${field.fieldLabel} 长度不能少于 ${rules.minLength} 个字符`
+    }
+    if (rules.maxLength !== undefined && strVal.length > rules.maxLength) {
+      errors[field.fieldName] = `${field.fieldLabel} 长度不能超过 ${rules.maxLength} 个字符`
+    }
+    if (rules.min !== undefined && !isNaN(numVal) && numVal < rules.min) {
+      errors[field.fieldName] = `${field.fieldLabel} 不能小于 ${rules.min}`
+    }
+    if (rules.max !== undefined && !isNaN(numVal) && numVal > rules.max) {
+      errors[field.fieldName] = `${field.fieldLabel} 不能大于 ${rules.max}`
+    }
+    if (rules.pattern) {
+      try {
+        const re = new RegExp(rules.pattern)
+        if (!re.test(strVal)) {
+          errors[field.fieldName] = `${field.fieldLabel} 格式不正确`
+        }
+      } catch { /* invalid regex, skip */ }
+    }
+  }
+
+  return { valid: Object.keys(errors).length === 0, errors }
 }
