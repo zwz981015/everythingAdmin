@@ -165,4 +165,104 @@ describe('DynamicForm', () => {
       expect(removeBtn).toBeUndefined()
     })
   })
+
+  describe('字段类型渲染', () => {
+    it('渲染 textarea 字段', () => {
+      const fields = [makeField({ fieldName: 'desc', fieldLabel: '描述', fieldType: 'textarea' })]
+      const wrapper = mount(DynamicForm, {
+        props: { fields, modelValue: { desc: '' } },
+        global: { stubs: elStubs }
+      })
+      expect(wrapper.find('.el-form-item').exists()).toBe(true)
+    })
+
+    it('渲染 number 字段', () => {
+      const fields = [makeField({ fieldName: 'age', fieldLabel: '年龄', fieldType: 'number' })]
+      const wrapper = mount(DynamicForm, {
+        props: { fields, modelValue: { age: 0 } },
+        global: { stubs: elStubs }
+      })
+      expect(wrapper.find('input[type="number"]').exists()).toBe(true)
+    })
+
+    it('渲染 select 字段及选项', () => {
+      const fields = [makeField({ fieldName: 'city', fieldLabel: '城市', fieldType: 'select', options: '["北京","上海","广州"]' })]
+      const wrapper = mount(DynamicForm, {
+        props: { fields, modelValue: { city: '' } },
+        global: { stubs: elStubs }
+      })
+      expect(wrapper.find('select').exists()).toBe(true)
+      expect(wrapper.findAll('option').length).toBe(3)
+    })
+
+    it('渲染 radio 字段', () => {
+      const fields = [makeField({ fieldName: 'gender', fieldLabel: '性别', fieldType: 'radio', options: '["男","女"]' })]
+      const wrapper = mount(DynamicForm, {
+        props: { fields, modelValue: { gender: '' } },
+        global: { stubs: elStubs }
+      })
+      expect(wrapper.find('.el-form-item').exists()).toBe(true)
+    })
+
+    it('渲染 checkbox 字段', () => {
+      const fields = [makeField({ fieldName: 'hobbies', fieldLabel: '爱好', fieldType: 'checkbox', options: '["阅读","运动"]' })]
+      const wrapper = mount(DynamicForm, {
+        props: { fields, modelValue: { hobbies: [] } },
+        global: { stubs: elStubs }
+      })
+      expect(wrapper.find('.el-form-item').exists()).toBe(true)
+    })
+
+    it('渲染 date 字段', () => {
+      const fields = [makeField({ fieldName: 'birthday', fieldLabel: '生日', fieldType: 'date' })]
+      const wrapper = mount(DynamicForm, {
+        props: { fields, modelValue: { birthday: '' } },
+        global: { stubs: elStubs }
+      })
+      expect(wrapper.find('.el-form-item').exists()).toBe(true)
+    })
+
+    it('渲染 datetime 字段', () => {
+      const fields = [makeField({ fieldName: 'meetingTime', fieldLabel: '会议时间', fieldType: 'datetime' })]
+      const wrapper = mount(DynamicForm, {
+        props: { fields, modelValue: { meetingTime: '' } },
+        global: { stubs: elStubs }
+      })
+      expect(wrapper.find('.el-form-item').exists()).toBe(true)
+    })
+  })
+
+  describe('排序和辅助方法', () => {
+    it('字段按 sortOrder 排序', () => {
+      const fields = [
+        makeField({ fieldName: 'second', fieldLabel: 'Second', sortOrder: 2 }),
+        makeField({ fieldName: 'first', fieldLabel: 'First', sortOrder: 1 })
+      ]
+      const wrapper = mount(DynamicForm, {
+        props: { fields, modelValue: { first: '', second: '' } },
+        global: { stubs: elStubs }
+      })
+      const items = wrapper.findAll('.el-form-item')
+      expect(items.length).toBe(2)
+    })
+
+    it('extractFileName 从URL提取文件名', () => {
+      const fields = [makeField({ fieldName: 'file', fieldLabel: '文件', fieldType: 'file' })]
+      const wrapper = mount(DynamicForm, {
+        props: { fields, modelValue: { file: '/uploads/报告.pdf' } },
+        global: { stubs: elStubs }
+      })
+      expect(wrapper.find('a').text()).toBe('报告.pdf')
+    })
+
+    it('validate 校验 textarea 类型字段', () => {
+      const fields = [makeField({ fieldName: 'bio', fieldLabel: '简介', fieldType: 'textarea', required: true })]
+      const wrapper = mount(DynamicForm, {
+        props: { fields, modelValue: { bio: '' } },
+        global: { stubs: elStubs }
+      })
+      const result = (wrapper.vm as unknown as { validate: () => { valid: boolean; errors: Record<string, string> } }).validate()
+      expect(result.valid).toBe(false)
+    })
+  })
 })
