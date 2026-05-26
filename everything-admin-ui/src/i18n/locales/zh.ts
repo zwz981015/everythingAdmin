@@ -20,6 +20,8 @@ export default {
     'system/gen': '代码生成',
     'system/job': '任务管理',
     'system/job-log': '任务日志',
+    'system/form': '表单管理',
+    'system/form-data': '表单数据',
     profile: '个人中心'
   },
   common: {
@@ -306,7 +308,11 @@ export default {
     sortAsc: '升序',
     sortDesc: '降序',
     previewFail: '预览失败',
-    previewUnsupported: '暂不支持预览此类型文件'
+    previewUnsupported: '暂不支持预览此类型文件',
+    copyUrl: '复制链接',
+    copyUrlSuccess: '复制成功',
+    copyUrlFail: '复制失败',
+    emptyHint: '暂无文件，上传第一个文件吧'
   },
   gen: {
     title: '代码生成',
@@ -554,5 +560,55 @@ export default {
     tip2: '导出包含所有未删除的数据记录，不包含已删除的数据',
     tip3Title: '文件命名',
     tip3: '导出文件自动以数据类型和时间戳命名，避免文件覆盖'
+  },
+  form: {
+    title: '表单管理',
+    formName: '表单名称',
+    formKey: '表单标识',
+    description: '描述',
+    status: '状态',
+    design: '设计表单',
+    dataTitle: '表单数据',
+    selectForm: '请选择表单',
+    fieldName: '字段名称',
+    fieldLabel: '显示标签',
+    fieldType: '字段类型',
+    required: '必填',
+    placeholder: '占位提示',
+    defaultValue: '默认值',
+    options: '选项',
+    sortOrder: '排序',
+    submitTime: '提交时间',
+    dataDetail: '数据详情',
+    confirmDelete: '确认删除该条数据吗？',
+    pleaseSelectForm: '请先选择一个表单',
+    noFields: '该表单暂无字段配置',
+    fieldTypes: {
+      input: '单行文本',
+      textarea: '多行文本',
+      select: '下拉选择',
+      radio: '单选框',
+      checkbox: '多选框',
+      date: '日期',
+      datetime: '日期时间',
+      number: '数字',
+      file: '文件上传'
+    },
+    addData: '新增数据',
+    editData: '编辑数据',
+    exportData: '导出数据',
+    preview: '预览',
+    design: '设计',
+    validationRules: '校验规则',
+    minLength: '最小长度',
+    maxLength: '最大长度',
+    minValue: '最小值',
+    maxValue: '最大值',
+    pattern: '正则校验',
+    addSuccess: '添加成功',
+    updateSuccess: '更新成功',
+    addFail: '添加失败',
+    updateFail: '更新失败',
+    loadFail: '加载数据失败'
   }
 }

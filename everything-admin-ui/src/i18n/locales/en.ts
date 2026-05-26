@@ -20,6 +20,8 @@ export default {
     'system/gen': 'Code Generator',
     'system/job': 'Task Management',
     'system/job-log': 'Task Log',
+    'system/form': 'Form Management',
+    'system/form-data': 'Form Data',
     profile: 'Profile'
   },
   common: {
@@ -306,7 +308,11 @@ export default {
     sortAsc: 'Asc',
     sortDesc: 'Desc',
     previewFail: 'Preview failed',
-    previewUnsupported: 'Preview is not supported for this file type'
+    previewUnsupported: 'Preview is not supported for this file type',
+    copyUrl: 'Copy Link',
+    copyUrlSuccess: 'Copied',
+    copyUrlFail: 'Copy failed',
+    emptyHint: 'No files yet, upload your first file'
   },
   gen: {
     title: 'Code Generator',
@@ -554,5 +560,55 @@ export default {
     tip2: 'Exports include all non-deleted records, excluding deleted data',
     tip3Title: 'File Naming',
     tip3: 'Exported files are automatically named with data type and timestamp to avoid overwriting'
+  },
+  form: {
+    title: 'Form Management',
+    formName: 'Form Name',
+    formKey: 'Form Key',
+    description: 'Description',
+    status: 'Status',
+    design: 'Design Form',
+    dataTitle: 'Form Data',
+    selectForm: 'Please select a form',
+    fieldName: 'Field Name',
+    fieldLabel: 'Field Label',
+    fieldType: 'Field Type',
+    required: 'Required',
+    placeholder: 'Placeholder',
+    defaultValue: 'Default Value',
+    options: 'Options',
+    sortOrder: 'Sort Order',
+    submitTime: 'Submit Time',
+    dataDetail: 'Data Detail',
+    confirmDelete: 'Are you sure to delete this record?',
+    pleaseSelectForm: 'Please select a form first',
+    noFields: 'This form has no field configuration',
+    fieldTypes: {
+      input: 'Text Input',
+      textarea: 'Textarea',
+      select: 'Select',
+      radio: 'Radio',
+      checkbox: 'Checkbox',
+      date: 'Date',
+      datetime: 'DateTime',
+      number: 'Number',
+      file: 'File Upload'
+    },
+    addData: 'Add Data',
+    editData: 'Edit Data',
+    exportData: 'Export Data',
+    preview: 'Preview',
+    design: 'Design',
+    validationRules: 'Validation Rules',
+    minLength: 'Min Length',
+    maxLength: 'Max Length',
+    minValue: 'Min Value',
+    maxValue: 'Max Value',
+    pattern: 'Pattern',
+    addSuccess: 'Added Successfully',
+    updateSuccess: 'Updated Successfully',
+    addFail: 'Add Failed',
+    updateFail: 'Update Failed',
+    loadFail: 'Load Failed'
   }
 }

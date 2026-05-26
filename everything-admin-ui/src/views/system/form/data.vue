@@ -25,6 +25,9 @@
           <el-button type="primary" size="small" :disabled="!selectedFormId" @click="handleAdd">
             <el-icon><Plus /></el-icon> 新增数据
           </el-button>
+          <el-button size="small" :disabled="!selectedFormId" @click="handleExport">
+            <el-icon><Download /></el-icon> 导出
+          </el-button>
         </div>
       </template>
       <el-table :data="tableData" v-loading="loading" stripe>
@@ -83,7 +86,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Refresh, View, Delete, Plus, Edit } from '@element-plus/icons-vue'
+import { Search, Refresh, View, Delete, Plus, Edit, Download } from '@element-plus/icons-vue'
 import { formDefinitionApi, formDataApi } from '@/api/modules'
 import { flattenFormDataRows, initFormData, parseDataJson } from '@/utils/form'
 import DynamicForm from '@/components/DynamicForm/index.vue'
@@ -230,6 +233,38 @@ const handleSubmit = async () => {
   } finally {
     submitting.value = false
   }
+}
+
+const handleExport = () => {
+  if (tableData.value.length === 0) {
+    ElMessage.warning('无数据可导出')
+    return
+  }
+  const headers = displayFields.value.map(f => f.fieldLabel)
+  const keys = displayFields.value.map(f => f.fieldName)
+  const rows = tableData.value.map(row =>
+    keys.map(k => {
+      const val = row[k]
+      if (val === null || val === undefined) return ''
+      const str = String(val)
+      return str.includes(',') || str.includes('"') || str.includes('\n')
+        ? `"${str.replace(/"/g, '""')}"`
+        : str
+    }).join(',')
+  )
+  const bom = '﻿'
+  const csv = bom + [headers.join(','), ...rows].join('\n')
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  const formName = formOptions.value.find(f => f.id === selectedFormId.value)?.formName || 'form-data'
+  link.download = `${formName}-export.csv`
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+  URL.revokeObjectURL(url)
+  ElMessage.success('导出成功')
 }
 
 const formatDate = (date: string) => {
