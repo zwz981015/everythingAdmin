@@ -6,9 +6,10 @@ import {
   initFormData,
   parseOptions,
   validateFormData,
-  escapeCSVField
+  escapeCSVField,
+  filterFormDataRows
 } from '../form'
-import type { FormFieldDefinition, SysFormDataRecord } from '@/types/form'
+import type { FormFieldDefinition, SysFormDataRecord, FlattenedFormDataRecord } from '@/types/form'
 
 const makeField = (overrides: Partial<FormFieldDefinition> = {}): FormFieldDefinition => ({
   fieldName: 'name',
@@ -506,5 +507,61 @@ describe('escapeCSVField', () => {
 
   it('handles special characters like tabs', () => {
     expect(escapeCSVField('col1\tcol2')).toBe('"col1\tcol2"')
+  })
+})
+
+const makeFlatRow = (overrides: Partial<FlattenedFormDataRecord> = {}): FlattenedFormDataRecord => ({
+  id: 1,
+  formId: 1,
+  dataJson: '{}',
+  submitterId: null,
+  submitTime: '2024-01-01T00:00:00',
+  createTime: '2024-01-01T00:00:00',
+  ...overrides
+})
+
+describe('filterFormDataRows', () => {
+  const rows: FlattenedFormDataRecord[] = [
+    makeFlatRow({ id: 1, name: '张三', age: 25, city: '北京' }),
+    makeFlatRow({ id: 2, name: '李四', age: 30, city: '上海' }),
+    makeFlatRow({ id: 3, name: '王五', age: 28, city: '广州' })
+  ]
+
+  it('returns all rows when keyword is empty', () => {
+    expect(filterFormDataRows(rows, '')).toEqual(rows)
+  })
+
+  it('filters rows matching keyword case-insensitively', () => {
+    expect(filterFormDataRows(rows, '张')).toEqual([rows[0]])
+  })
+
+  it('returns empty array when no rows match', () => {
+    expect(filterFormDataRows(rows, 'xyz')).toEqual([])
+  })
+
+  it('searches across all field values', () => {
+    expect(filterFormDataRows(rows, '上海')).toEqual([rows[1]])
+    expect(filterFormDataRows(rows, '25')).toEqual([rows[0]])
+  })
+
+  it('handles numbers by converting to string for matching', () => {
+    expect(filterFormDataRows(rows, '30')).toEqual([rows[1]])
+  })
+
+  it('handles null and undefined field values', () => {
+    const rowsWithNulls = [
+      makeFlatRow({ id: 1, name: null, city: '北京' }),
+      makeFlatRow({ id: 2, name: '测试', city: undefined })
+    ]
+    expect(filterFormDataRows(rowsWithNulls, '北京')).toEqual([rowsWithNulls[0]])
+  })
+
+  it('is case-insensitive for English text', () => {
+    const engRows = [
+      makeFlatRow({ id: 1, name: 'Alice', city: 'NYC' }),
+      makeFlatRow({ id: 2, name: 'Bob', city: 'LA' })
+    ]
+    expect(filterFormDataRows(engRows, 'alice')).toEqual([engRows[0]])
+    expect(filterFormDataRows(engRows, 'nyc')).toEqual([engRows[0]])
   })
 })
