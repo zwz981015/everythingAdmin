@@ -7,7 +7,8 @@ import {
   parseOptions,
   validateFormData,
   escapeCSVField,
-  filterFormDataRows
+  filterFormDataRows,
+  sortFormDataRows
 } from '../form'
 import type { FormFieldDefinition, SysFormDataRecord, FlattenedFormDataRecord } from '@/types/form'
 
@@ -563,5 +564,59 @@ describe('filterFormDataRows', () => {
     ]
     expect(filterFormDataRows(engRows, 'alice')).toEqual([engRows[0]])
     expect(filterFormDataRows(engRows, 'nyc')).toEqual([engRows[0]])
+  })
+})
+
+describe('sortFormDataRows', () => {
+  const rows: FlattenedFormDataRecord[] = [
+    makeFlatRow({ id: 1, name: 'Charlie', age: 25 }),
+    makeFlatRow({ id: 2, name: 'Alice', age: 30 }),
+    makeFlatRow({ id: 3, name: 'Bob', age: 20 })
+  ]
+
+  it('sorts rows by string field ascending', () => {
+    const result = sortFormDataRows(rows, 'name', 'asc')
+    expect(result[0].name).toBe('Alice')
+    expect(result[1].name).toBe('Bob')
+    expect(result[2].name).toBe('Charlie')
+  })
+
+  it('sorts rows by string field descending', () => {
+    const result = sortFormDataRows(rows, 'name', 'desc')
+    expect(result[0].name).toBe('Charlie')
+    expect(result[1].name).toBe('Bob')
+    expect(result[2].name).toBe('Alice')
+  })
+
+  it('sorts rows by number field ascending', () => {
+    const result = sortFormDataRows(rows, 'age', 'asc')
+    expect(result[0].age).toBe(20)
+    expect(result[1].age).toBe(25)
+    expect(result[2].age).toBe(30)
+  })
+
+  it('sorts rows by number field descending', () => {
+    const result = sortFormDataRows(rows, 'age', 'desc')
+    expect(result[0].age).toBe(30)
+    expect(result[1].age).toBe(25)
+    expect(result[2].age).toBe(20)
+  })
+
+  it('returns new array without mutating original', () => {
+    const original = [...rows]
+    sortFormDataRows(rows, 'name', 'asc')
+    expect(rows).toEqual(original)
+  })
+
+  it('handles null/undefined values by sorting them last', () => {
+    const rowsWithNulls = [
+      makeFlatRow({ id: 1, name: 'Bob', age: 25 }),
+      makeFlatRow({ id: 2, name: null, age: 30 }),
+      makeFlatRow({ id: 3, name: 'Alice', age: 20 })
+    ]
+    const result = sortFormDataRows(rowsWithNulls, 'name', 'asc')
+    expect(result[0].name).toBe('Alice')
+    expect(result[1].name).toBe('Bob')
+    expect(result[2].name).toBeNull()
   })
 })
