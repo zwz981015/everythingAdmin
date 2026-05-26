@@ -5,7 +5,8 @@ import {
   flattenFormDataRows,
   initFormData,
   parseOptions,
-  validateFormData
+  validateFormData,
+  escapeCSVField
 } from '../form'
 import type { FormFieldDefinition, SysFormDataRecord } from '@/types/form'
 
@@ -357,5 +358,58 @@ describe('validateFormData', () => {
     })]
     const data = { name: 'John' }
     expect(validateFormData(fields, data).valid).toBe(true)
+  })
+})
+
+describe('escapeCSVField', () => {
+  it('returns plain value without escaping for simple strings', () => {
+    expect(escapeCSVField('hello')).toBe('hello')
+    expect(escapeCSVField('test123')).toBe('test123')
+  })
+
+  it('wraps value in quotes when it contains comma', () => {
+    expect(escapeCSVField('San Francisco, CA')).toBe('"San Francisco, CA"')
+  })
+
+  it('wraps and escapes internal double quotes', () => {
+    expect(escapeCSVField('He said "hello"')).toBe('"He said ""hello"""')
+  })
+
+  it('wraps value in quotes when it contains newline', () => {
+    expect(escapeCSVField('line1\nline2')).toBe('"line1\nline2"')
+  })
+
+  it('wraps value in quotes when it contains carriage return', () => {
+    expect(escapeCSVField('text\rwithCR')).toBe('"text\rwithCR"')
+  })
+
+  it('handles empty string', () => {
+    expect(escapeCSVField('')).toBe('')
+  })
+
+  it('handles number values as strings', () => {
+    expect(escapeCSVField(42)).toBe('42')
+    expect(escapeCSVField(0)).toBe('0')
+  })
+
+  it('handles null and undefined', () => {
+    expect(escapeCSVField(null as unknown as string)).toBe('')
+    expect(escapeCSVField(undefined as unknown as string)).toBe('')
+  })
+
+  it('handles value with both comma and double quotes', () => {
+    expect(escapeCSVField('a,"b",c')).toBe('"a,""b"",c"')
+  })
+
+  it('handles Chinese characters without unnecessary escaping', () => {
+    expect(escapeCSVField('中文测试')).toBe('中文测试')
+  })
+
+  it('handles Chinese characters with commas', () => {
+    expect(escapeCSVField('北京,上海,广州')).toBe('"北京,上海,广州"')
+  })
+
+  it('handles special characters like tabs', () => {
+    expect(escapeCSVField('col1\tcol2')).toBe('"col1\tcol2"')
   })
 })
