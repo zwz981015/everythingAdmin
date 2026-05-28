@@ -1,0 +1,35 @@
+package com.everything.system.service;
+
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.everything.system.entity.SysFormDefinition;
+
+import java.util.Map;
+
+/**
+ * 自定义表单定义服务接口
+ */
+public interface SysFormDefinitionService extends IService<SysFormDefinition> {
+
+    /**
+     * 分页查询表单定义列表
+     */
+    Page<SysFormDefinition> pageList(Map<String, Object> query, int pageNum, int pageSize);
+
+    /**
+     * 级联删除表单定义（同步删除字段和数据）
+     */
+    void deleteCascade(Long id);
+
+    /**
+     * 检查表单标识是否唯一
+     * @return true 如果唯一
+     */
+    boolean isFormKeyUnique(String formKey, Long excludeId);
+
+    /**
+     * 复制表单定义（含字段）
+     * @return 新表单定义
+     */
+    SysFormDefinition duplicate(Long id);
+}

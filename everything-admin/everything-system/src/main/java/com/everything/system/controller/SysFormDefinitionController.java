@@ -1,0 +1,122 @@
+package com.everything.system.controller;
+
+import com.everything.common.result.Result;
+import com.everything.system.dto.FormDefinitionDetailVO;
+import com.everything.system.entity.SysFormDefinition;
+import com.everything.system.entity.SysFormField;
+import com.everything.system.service.SysFormDefinitionService;
+import com.everything.system.service.SysFormFieldService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 自定义表单定义控制器
+ */
+@Tag(name = "自定义表单定义")
+@RequiredArgsConstructor
+@RestController
+@RequestMapping("/system/form/definition")
+public class SysFormDefinitionController {
+
+    private final SysFormDefinitionService sysFormDefinitionService;
+    private final SysFormFieldService sysFormFieldService;
+
+    /**
+     * 分页查询表单定义列表
+     */
+    @Operation(summary = "分页查询表单定义列表")
+    @GetMapping("/page")
+    @PreAuthorize("hasAuthority('system:form:definition:list')")
+    public Result<com.baomidou.mybatisplus.extension.plugins.pagination.Page<SysFormDefinition>> page(
+            @RequestParam(required = false) Map<String, Object> query,
+            @RequestParam(defaultValue = "1") int pageNum,
+            @RequestParam(defaultValue = "10") int pageSize) {
+        return Result.success(sysFormDefinitionService.pageList(query, pageNum, pageSize));
+    }
+
+    /**
+     * 获取表单定义详情
+     */
+    @Operation(summary = "获取表单定义详情")
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('system:form:definition:query')")
+    public Result<SysFormDefinition> getById(@PathVariable Long id) {
+        return Result.success(sysFormDefinitionService.getById(id));
+    }
+
+    /**
+     * 创建表单定义
+     */
+    @Operation(summary = "创建表单定义")
+    @PostMapping
+    @PreAuthorize("hasAuthority('system:form:definition:add')")
+    public Result<Void> create(@RequestBody SysFormDefinition formDefinition) {
+        if (formDefinition.getFormName() == null || formDefinition.getFormName().isBlank()) {
+            return Result.error("表单名称不能为空");
+        }
+        if (formDefinition.getFormKey() == null || formDefinition.getFormKey().isBlank()) {
+            return Result.error("表单标识不能为空");
+        }
+        if (!sysFormDefinitionService.isFormKeyUnique(formDefinition.getFormKey(), null)) {
+            return Result.error("表单标识已存在");
+        }
+        sysFormDefinitionService.save(formDefinition);
+        return Result.success();
+    }
+
+    /**
+     * 更新表单定义
+     */
+    @Operation(summary = "更新表单定义")
+    @PutMapping
+    @PreAuthorize("hasAuthority('system:form:definition:edit')")
+    public Result<Void> update(@RequestBody SysFormDefinition formDefinition) {
+        if (formDefinition.getFormName() == null || formDefinition.getFormName().isBlank()) {
+            return Result.error("表单名称不能为空");
+        }
+        if (!sysFormDefinitionService.isFormKeyUnique(formDefinition.getFormKey(), formDefinition.getId())) {
+            return Result.error("表单标识已存在");
+        }
+        sysFormDefinitionService.updateById(formDefinition);
+        return Result.success();
+    }
+
+    /**
+     * 删除表单定义（级联删除字段和数据）
+     */
+    @Operation(summary = "删除表单定义")
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('system:form:definition:delete')")
+    public Result<Void> delete(@PathVariable Long id) {
+        sysFormDefinitionService.deleteCascade(id);
+        return Result.success();
+    }
+
+    /**
+     * 获取表单完整信息（包含字段）
+     */
+    @Operation(summary = "获取表单完整信息")
+    @GetMapping("/{id}/detail")
+    @PreAuthorize("hasAuthority('system:form:definition:query')")
+    public Result<FormDefinitionDetailVO> getDetail(@PathVariable Long id) {
+        SysFormDefinition definition = sysFormDefinitionService.getById(id);
+        List<SysFormField> fields = sysFormFieldService.listByFormId(id);
+        return Result.success(new FormDefinitionDetailVO(definition, fields));
+    }
+
+    /**
+     * 复制表单定义（包含字段）
+     */
+    @Operation(summary = "复制表单定义")
+    @PostMapping("/{id}/duplicate")
+    @PreAuthorize("hasAuthority('system:form:definition:add')")
+    public Result<SysFormDefinition> duplicate(@PathVariable Long id) {
+        return Result.success(sysFormDefinitionService.duplicate(id));
+    }
+}
