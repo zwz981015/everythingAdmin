@@ -92,4 +92,53 @@ describe('locale 翻译文件', () => {
       expect(en.error).toHaveProperty('goHome')
     })
   })
+
+  describe('form 模块 i18n keys (Task 1.4)', () => {
+    const validationKeys = [
+      'form.dataValidationFailed',
+      'form.duplicateSuccess',
+      'form.fieldDeleteWarning',
+      'form.fieldDeleteConfirm',
+      'form.dataCount',
+      'form.invalidNumber',
+      'form.invalidDate',
+      'form.tooShort',
+      'form.tooLong',
+      'form.patternMismatch',
+      'form.moveUp',
+      'form.moveDown'
+    ]
+
+    validationKeys.forEach((key) => {
+      it(`zh 包含键: ${key}`, () => {
+        const parts = key.split('.')
+        let current: Record<string, unknown> = zh
+        for (const part of parts) {
+          expect(current).toHaveProperty(part)
+          current = current[part] as Record<string, unknown>
+        }
+      })
+
+      it(`en 包含键: ${key}`, () => {
+        const parts = key.split('.')
+        let current: Record<string, unknown> = en
+        for (const part of parts) {
+          expect(current).toHaveProperty(part)
+          current = current[part] as Record<string, unknown>
+        }
+      })
+    })
+
+    it('form 模块中 validation 相关 key 的值非空', () => {
+      const keysToCheck = [
+        'dataValidationFailed', 'duplicateSuccess', 'fieldDeleteWarning',
+        'fieldDeleteConfirm', 'dataCount', 'invalidNumber', 'invalidDate',
+        'tooShort', 'tooLong', 'patternMismatch', 'moveUp', 'moveDown'
+      ]
+      keysToCheck.forEach((key) => {
+        expect((zh.form as Record<string, unknown>)[key]).toBeTruthy()
+        expect((en.form as Record<string, unknown>)[key]).toBeTruthy()
+      })
+    })
+  })
 })

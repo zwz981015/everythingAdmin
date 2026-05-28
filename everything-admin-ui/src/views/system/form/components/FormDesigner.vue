@@ -1,7 +1,7 @@
 <template>
   <el-dialog
     v-model="visible"
-    title="表单设计器"
+    :title="$t('form.formDesigner')"
     width="960px"
     destroy-on-close
     :close-on-click-modal="false"
@@ -10,7 +10,7 @@
     <div class="designer-container">
       <!-- Left Panel: Field Types -->
       <div class="left-panel">
-        <div class="panel-title">字段类型</div>
+        <div class="panel-title">{{ $t('form.fieldTypesTitle') }}</div>
         <div class="field-type-list">
           <div
             v-for="type in fieldTypes"
@@ -27,13 +27,13 @@
       <!-- Center Panel: Canvas -->
       <div class="center-panel">
         <div class="panel-title" style="display:flex;justify-content:space-between;align-items:center">
-          <span>表单画布</span>
-          <el-switch v-model="previewMode" size="small" active-text="预览" inactive-text="设计" />
+          <span>{{ $t('form.formCanvas') }}</span>
+          <el-switch v-model="previewMode" size="small" :active-text="$t('form.preview')" :inactive-text="$t('form.designMode')" />
         </div>
         <div class="canvas-area">
           <template v-if="previewMode">
             <DynamicForm v-if="fields.length > 0" :fields="fields" :model-value="previewData" />
-            <el-empty v-else description="暂无字段" :image-size="80" />
+            <el-empty v-else :description="$t('form.noFieldsYet')" :image-size="80" />
           </template>
           <template v-else-if="fields.length > 0">
             <div
@@ -60,7 +60,7 @@
                   size="small"
                   :disabled="index === 0"
                   @click.stop="moveField(index, -1)"
-                  title="上移"
+                  :title="$t('form.moveUp')"
                 >
                   <el-icon><ArrowUp /></el-icon>
                 </el-button>
@@ -70,98 +70,107 @@
                   size="small"
                   :disabled="index === fields.length - 1"
                   @click.stop="moveField(index, 1)"
-                  title="下移"
+                  :title="$t('form.moveDown')"
                 >
                   <el-icon><ArrowDown /></el-icon>
+                </el-button>
+                <el-button
+                  link
+                  type="primary"
+                  size="small"
+                  @click.stop="duplicateField(index)"
+                  :title="$t('form.duplicateField')"
+                >
+                  <el-icon><CopyDocument /></el-icon>
                 </el-button>
                 <el-button
                   link
                   type="danger"
                   size="small"
                   @click.stop="deleteField(index)"
-                  title="删除"
+                  :title="$t('common.delete')"
                 >
                   <el-icon><Delete /></el-icon>
                 </el-button>
               </div>
             </div>
           </template>
-          <el-empty v-else description="点击左侧字段类型添加到画布" :image-size="80" />
+          <el-empty v-else :description="$t('form.dragHint')" :image-size="80" />
         </div>
       </div>
 
       <!-- Right Panel: Properties -->
       <div class="right-panel">
-        <div class="panel-title">字段属性</div>
+        <div class="panel-title">{{ $t('form.fieldProperties') }}</div>
         <div class="properties-form" v-if="selectedField">
           <el-form :model="selectedField" label-width="80px" size="small">
-            <el-form-item label="字段名称">
-              <el-input v-model="selectedField.fieldName" placeholder="请输入字段名称（英文）" />
+            <el-form-item :label="$t('form.fieldName')">
+              <el-input v-model="selectedField.fieldName" :placeholder="$t('form.fieldNamePlaceholder')" />
             </el-form-item>
-            <el-form-item label="显示标签">
-              <el-input v-model="selectedField.fieldLabel" placeholder="请输入显示标签" />
+            <el-form-item :label="$t('form.fieldLabel')">
+              <el-input v-model="selectedField.fieldLabel" :placeholder="$t('form.fieldLabelPlaceholder')" />
             </el-form-item>
-            <el-form-item label="字段类型">
+            <el-form-item :label="$t('form.fieldType')">
               <el-input v-model="selectedField.fieldType" disabled />
             </el-form-item>
-            <el-form-item label="必填">
+            <el-form-item :label="$t('form.required')">
               <el-switch v-model="selectedField.required" />
             </el-form-item>
-            <el-form-item label="占位提示">
-              <el-input v-model="selectedField.placeholder" placeholder="请输入占位提示" />
+            <el-form-item :label="$t('form.placeholder')">
+              <el-input v-model="selectedField.placeholder" :placeholder="$t('form.placeholderPlaceholder')" />
             </el-form-item>
-            <el-form-item label="默认值">
-              <el-input v-model="selectedField.defaultValue" placeholder="请输入默认值" />
+            <el-form-item :label="$t('form.defaultValue')">
+              <el-input v-model="selectedField.defaultValue" :placeholder="$t('form.defaultValuePlaceholder')" />
             </el-form-item>
             <el-form-item
               v-if="['select', 'radio', 'checkbox'].includes(selectedField.fieldType)"
-              label="选项"
+              :label="$t('form.options')"
             >
               <el-input
                 v-model="optionsText"
                 type="textarea"
                 :rows="4"
-                placeholder="每行一个选项，格式：显示值"
+                :placeholder="$t('form.optionsHint')"
                 @input="updateOptions"
               />
             </el-form-item>
             <el-form-item>
               <el-button link type="primary" @click="showValidationRules = !showValidationRules">
                 <el-icon><component :is="showValidationRules ? ArrowUp : ArrowDown" /></el-icon>
-                {{ showValidationRules ? '收起' : '展开' }}校验规则
+                {{ showValidationRules ? $t('form.collapse') : $t('form.expand') }}{{ $t('form.validationRules') }}
               </el-button>
             </el-form-item>
             <template v-if="showValidationRules">
-              <el-form-item v-if="['input', 'textarea'].includes(selectedField.fieldType)" label="最小长度">
-                <el-input-number :model-value="currentValidationRules.minLength" :min="0" size="small" @update:model-value="(v) => setValidationRule('minLength', v)" />
+              <el-form-item v-if="['input', 'textarea'].includes(selectedField.fieldType)" :label="$t('form.minLength')">
+                <el-input-number :model-value="currentValidationRules.minLength" :min="0" size="small" @update:model-value="(v: number | undefined) => setValidationRule('minLength', v)" />
               </el-form-item>
-              <el-form-item v-if="['input', 'textarea'].includes(selectedField.fieldType)" label="最大长度">
-                <el-input-number :model-value="currentValidationRules.maxLength" :min="0" size="small" @update:model-value="(v) => setValidationRule('maxLength', v)" />
+              <el-form-item v-if="['input', 'textarea'].includes(selectedField.fieldType)" :label="$t('form.maxLength')">
+                <el-input-number :model-value="currentValidationRules.maxLength" :min="0" size="small" @update:model-value="(v: number | undefined) => setValidationRule('maxLength', v)" />
               </el-form-item>
-              <el-form-item v-if="selectedField.fieldType === 'number'" label="最小值">
-                <el-input-number :model-value="currentValidationRules.min" size="small" @update:model-value="(v) => setValidationRule('min', v)" />
+              <el-form-item v-if="selectedField.fieldType === 'number'" :label="$t('form.minValue')">
+                <el-input-number :model-value="currentValidationRules.min" size="small" @update:model-value="(v: number | undefined) => setValidationRule('min', v)" />
               </el-form-item>
-              <el-form-item v-if="selectedField.fieldType === 'number'" label="最大值">
-                <el-input-number :model-value="currentValidationRules.max" size="small" @update:model-value="(v) => setValidationRule('max', v)" />
+              <el-form-item v-if="selectedField.fieldType === 'number'" :label="$t('form.maxValue')">
+                <el-input-number :model-value="currentValidationRules.max" size="small" @update:model-value="(v: number | undefined) => setValidationRule('max', v)" />
               </el-form-item>
-              <el-form-item label="正则校验">
-                <el-input :model-value="currentValidationRules.pattern" placeholder="输入正则表达式" size="small" @update:model-value="(v) => setValidationRule('pattern', v)" />
+              <el-form-item :label="$t('form.pattern')">
+                <el-input :model-value="currentValidationRules.pattern" :placeholder="$t('form.patternPlaceholder')" size="small" @update:model-value="(v: string) => setValidationRule('pattern', v)" />
               </el-form-item>
             </template>
-            <el-form-item label="排序">
+            <el-form-item :label="$t('form.sortOrder')">
               <el-input-number v-model="selectedField.sortOrder" :min="0" :step="1" />
             </el-form-item>
           </el-form>
         </div>
-        <el-empty v-else description="选择字段编辑属性" :image-size="80" />
+        <el-empty v-else :description="$t('form.fieldProperties')" :image-size="80" />
       </div>
     </div>
 
     <!-- Bottom Actions -->
     <template #footer>
       <div class="dialog-footer">
-        <el-button @click="visible = false">取消</el-button>
-        <el-button type="primary" :loading="saving" @click="handleSave">保存</el-button>
+        <el-button @click="visible = false">{{ $t('common.cancel') }}</el-button>
+        <el-button type="primary" :loading="saving" @click="handleSave">{{ $t('common.save') }}</el-button>
       </div>
     </template>
   </el-dialog>
@@ -169,30 +178,23 @@
 
 <script setup lang="ts">
 import { ref, computed, nextTick } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
 import {
-  ArrowUp, ArrowDown, Delete, View, EditPen,
-  Edit, Document, Tickets, List, CircleCheck, Finished,
+  ArrowUp, ArrowDown, Delete, CopyDocument,
+  Edit, Document, List, CircleCheck, Finished,
   Calendar, Timer, Sort, FolderOpened
 } from '@element-plus/icons-vue'
+import type { FormFieldType, FormFieldDefinition, ValidationRules } from '@/types/form'
 import { formDefinitionApi, formFieldApi } from '@/api/modules'
 import DynamicForm from '@/components/DynamicForm/index.vue'
 
-interface FormField {
-  id?: number; tempId?: string; formId?: number
-  fieldName: string; fieldLabel: string; fieldType: string
-  required: boolean; placeholder: string; defaultValue: string
-  options: string; sortOrder: number; validationRules?: string
-}
-
-interface ValidationRules {
-  minLength?: number; maxLength?: number; min?: number; max?: number; pattern?: string
-}
+const { t } = useI18n()
 
 const visible = ref(false)
 const formId = ref<number>(0)
-const fields = ref<FormField[]>([])
-const selectedField = ref<FormField | null>(null)
+const fields = ref<FormFieldDefinition[]>([])
+const selectedField = ref<FormFieldDefinition | null>(null)
 const saving = ref(false)
 const optionsText = ref('')
 const previewMode = ref(false)
@@ -200,21 +202,21 @@ const dragIndex = ref<number | null>(null)
 const showValidationRules = ref(false)
 
 const fieldTypes = [
-  { value: 'input', label: '单行文本', icon: Edit },
-  { value: 'textarea', label: '多行文本', icon: Document },
-  { value: 'select', label: '下拉选择', icon: List },
-  { value: 'radio', label: '单选框', icon: CircleCheck },
-  { value: 'checkbox', label: '多选框', icon: Finished },
-  { value: 'date', label: '日期', icon: Calendar },
-  { value: 'datetime', label: '日期时间', icon: Timer },
-  { value: 'number', label: '数字', icon: Sort },
-  { value: 'file', label: '文件上传', icon: FolderOpened }
-]
+  { value: 'input', label: t('form.fieldTypes.input'), icon: Edit },
+  { value: 'textarea', label: t('form.fieldTypes.textarea'), icon: Document },
+  { value: 'select', label: t('form.fieldTypes.select'), icon: List },
+  { value: 'radio', label: t('form.fieldTypes.radio'), icon: CircleCheck },
+  { value: 'checkbox', label: t('form.fieldTypes.checkbox'), icon: Finished },
+  { value: 'date', label: t('form.fieldTypes.date'), icon: Calendar },
+  { value: 'datetime', label: t('form.fieldTypes.datetime'), icon: Timer },
+  { value: 'number', label: t('form.fieldTypes.number'), icon: Sort },
+  { value: 'file', label: t('form.fieldTypes.file'), icon: FolderOpened }
+] as const
 
 let tempIdCounter = 0
 
 const getFieldTypeLabel = (type: string) => {
-  const found = fieldTypes.find((t) => t.value === type)
+  const found = fieldTypes.find((ft) => ft.value === type)
   return found ? found.label : type
 }
 
@@ -223,8 +225,8 @@ const generateTempId = () => {
   return `temp_${tempIdCounter}_${Date.now()}`
 }
 
-const addField = (type: string) => {
-  const newField: FormField = {
+const addField = (type: FormFieldType) => {
+  const newField: FormFieldDefinition = {
     tempId: generateTempId(),
     formId: formId.value,
     fieldName: `field_${tempIdCounter}`,
@@ -239,11 +241,11 @@ const addField = (type: string) => {
   fields.value = [...fields.value, newField]
   selectField(newField)
   nextTick(() => {
-    ElMessage.success('字段已添加')
+    ElMessage.success(t('form.fieldAdded'))
   })
 }
 
-const selectField = (field: FormField) => {
+const selectField = (field: FormFieldDefinition) => {
   selectedField.value = field
   showValidationRules.value = !!field.validationRules
   if (['select', 'radio', 'checkbox'].includes(field.fieldType)) {
@@ -284,7 +286,7 @@ const setValidationRule = (key: keyof ValidationRules, value: unknown) => {
   if (value === undefined || value === null || value === '') {
     delete rules[key]
   } else {
-    (rules as any)[key] = value
+    (rules as Record<string, unknown>)[key] = value
   }
   selectedField.value.validationRules = Object.keys(rules).length > 0 ? JSON.stringify(rules) : ''
 }
@@ -334,7 +336,29 @@ const deleteField = (index: number) => {
   fields.value.forEach((f, i) => {
     f.sortOrder = i
   })
-  ElMessage.success('字段已删除')
+  ElMessage.success(t('form.fieldDeleted'))
+}
+
+const duplicateField = (index: number) => {
+  const source = fields.value[index]
+  const newField: FormFieldDefinition = {
+    tempId: generateTempId(),
+    formId: formId.value,
+    fieldName: `${source.fieldName}_copy`,
+    fieldLabel: `${source.fieldLabel}_副本`,
+    fieldType: source.fieldType,
+    required: source.required,
+    placeholder: source.placeholder,
+    defaultValue: source.defaultValue,
+    options: source.options,
+    sortOrder: fields.value.length
+  }
+  const newFields = [...fields.value]
+  newFields.splice(index + 1, 0, newField)
+  newFields.forEach((f, i) => { f.sortOrder = i })
+  fields.value = newFields
+  selectField(newField)
+  ElMessage.success(t('form.copySuccess'))
 }
 
 const open = async (id: number) => {
@@ -366,27 +390,38 @@ const open = async (id: number) => {
       }
     }
   } catch (error) {
-    ElMessage.error('加载表单详情失败')
+    ElMessage.error(t('form.loadDetailFail'))
   }
 }
 
 const handleSave = async () => {
   if (fields.value.length === 0) {
-    ElMessage.warning('请至少添加一个字段')
+    ElMessage.warning(t('form.atLeastOneField'))
     return
   }
 
   for (const field of fields.value) {
     if (!field.fieldName.trim()) {
-      ElMessage.warning('字段名称不能为空')
+      ElMessage.warning(t('form.fieldNameRequired'))
       selectField(field)
       return
     }
     if (!field.fieldLabel.trim()) {
-      ElMessage.warning('显示标签不能为空')
+      ElMessage.warning(t('form.fieldLabelRequired'))
       selectField(field)
       return
     }
+  }
+
+  const nameSet = new Set<string>()
+  for (const field of fields.value) {
+    const name = field.fieldName.trim().toLowerCase()
+    if (nameSet.has(name)) {
+      ElMessage.warning(t('form.fieldNameDuplicate'))
+      selectField(field)
+      return
+    }
+    nameSet.add(name)
   }
 
   saving.value = true
@@ -406,10 +441,10 @@ const handleSave = async () => {
     }))
 
     await formFieldApi.createBatch(batchFields)
-    ElMessage.success('保存成功')
+    ElMessage.success(t('common.saveSuccess'))
     visible.value = false
   } catch (error) {
-    ElMessage.error('保存失败')
+    ElMessage.error(t('form.saveFail'))
   } finally {
     saving.value = false
   }

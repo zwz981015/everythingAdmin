@@ -129,7 +129,8 @@ export function escapeCSVField(val: unknown): string {
 
 export function validateFormData(
   fields: readonly FormFieldDefinition[],
-  data: Record<string, unknown>
+  data: Record<string, unknown>,
+  t?: (key: string, params?: Record<string, unknown>) => string
 ): ValidationResult {
   const errors: Record<string, string> = {}
 
@@ -138,7 +139,9 @@ export function validateFormData(
     const rules = parseRules(field.validationRules)
 
     if (field.required && isEmpty(value)) {
-      errors[field.fieldName] = `${field.fieldLabel} 不能为空`
+      errors[field.fieldName] = t
+        ? `${field.fieldLabel} ${t('form.required')}`
+        : `${field.fieldLabel} 不能为空`
       continue
     }
 
@@ -150,22 +153,32 @@ export function validateFormData(
     const numVal = Number(value)
 
     if (rules.minLength !== undefined && strVal.length < rules.minLength) {
-      errors[field.fieldName] = `${field.fieldLabel} 长度不能少于 ${rules.minLength} 个字符`
+      errors[field.fieldName] = t
+        ? `${field.fieldLabel} ${t('form.tooShort', { min: rules.minLength })}`
+        : `${field.fieldLabel} 长度不能少于 ${rules.minLength} 个字符`
     }
     if (rules.maxLength !== undefined && strVal.length > rules.maxLength) {
-      errors[field.fieldName] = `${field.fieldLabel} 长度不能超过 ${rules.maxLength} 个字符`
+      errors[field.fieldName] = t
+        ? `${field.fieldLabel} ${t('form.tooLong', { max: rules.maxLength })}`
+        : `${field.fieldLabel} 长度不能超过 ${rules.maxLength} 个字符`
     }
     if (rules.min !== undefined && !isNaN(numVal) && numVal < rules.min) {
-      errors[field.fieldName] = `${field.fieldLabel} 不能小于 ${rules.min}`
+      errors[field.fieldName] = t
+        ? `${field.fieldLabel} ${t('form.minValue')}: ${rules.min}`
+        : `${field.fieldLabel} 不能小于 ${rules.min}`
     }
     if (rules.max !== undefined && !isNaN(numVal) && numVal > rules.max) {
-      errors[field.fieldName] = `${field.fieldLabel} 不能大于 ${rules.max}`
+      errors[field.fieldName] = t
+        ? `${field.fieldLabel} ${t('form.maxValue')}: ${rules.max}`
+        : `${field.fieldLabel} 不能大于 ${rules.max}`
     }
     if (rules.pattern) {
       try {
         const re = new RegExp(rules.pattern)
         if (!re.test(strVal)) {
-          errors[field.fieldName] = `${field.fieldLabel} 格式不正确`
+          errors[field.fieldName] = t
+            ? `${field.fieldLabel} ${t('form.patternMismatch')}`
+            : `${field.fieldLabel} 格式不正确`
         }
       } catch { /* invalid regex, skip */ }
     }
