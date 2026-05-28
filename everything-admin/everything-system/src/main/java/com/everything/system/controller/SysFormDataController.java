@@ -1,5 +1,6 @@
 package com.everything.system.controller;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.everything.common.result.Result;
 import com.everything.common.security.SecurityUtils;
 import com.everything.system.entity.SysFormData;
@@ -7,8 +8,12 @@ import com.everything.system.service.SysFormDataService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -55,6 +60,7 @@ public class SysFormDataController {
     @PostMapping
     @PreAuthorize("hasAuthority('system:form:data:add')")
     public Result<Void> create(@RequestBody SysFormData formData) {
+        sysFormDataService.validateDataJson(formData.getFormId(), formData.getDataJson());
         formData.setSubmitterId(SecurityUtils.getUserId());
         formData.setSubmitTime(LocalDateTime.now());
         sysFormDataService.save(formData);
@@ -94,5 +100,20 @@ public class SysFormDataController {
         Result<Void> result = Result.success();
         result.setMessage("批量删除成功");
         return result;
+    }
+
+    /**
+     * 导出表单数据为 Excel
+     */
+    @Operation(summary = "导出表单数据为 Excel")
+    @GetMapping("/export")
+    @PreAuthorize("hasAuthority('system:form:data:list')")
+    public ResponseEntity<byte[]> export(@RequestParam(required = false) Long formId) {
+        byte[] bytes = sysFormDataService.exportToExcel(formId);
+        String filename = URLEncoder.encode("表单数据_" + System.currentTimeMillis() + ".xlsx", StandardCharsets.UTF_8);
+        return ResponseEntity.ok()
+                .header("Content-Disposition", "attachment; filename=\"" + filename + "\"")
+                .header("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+                .body(bytes);
     }
 }

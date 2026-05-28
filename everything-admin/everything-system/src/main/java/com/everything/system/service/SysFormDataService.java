@@ -21,4 +21,18 @@ public interface SysFormDataService extends IService<SysFormData> {
      * 批量删除表单数据
      */
     void batchDelete(List<Long> ids);
+
+    /**
+     * 校验表单数据是否符合字段定义
+     * @param formId 表单ID
+     * @param dataJson 表单数据JSON
+     */
+    void validateDataJson(Long formId, String dataJson);
+
+    /**
+     * 导出表单数据为 Excel（动态表头）
+     * @param formId 表单ID（可为空，为空时导出所有表单数据）
+     * @return xlsx 文件字节数组
+     */
+    byte[] exportToExcel(Long formId);
 }
