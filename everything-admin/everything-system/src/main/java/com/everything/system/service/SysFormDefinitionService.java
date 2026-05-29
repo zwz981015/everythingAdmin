@@ -2,6 +2,7 @@ package com.everything.system.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.everything.system.dto.FormDefinitionDetailVO;
 import com.everything.system.entity.SysFormDefinition;
 
 import java.util.Map;
@@ -32,4 +33,10 @@ public interface SysFormDefinitionService extends IService<SysFormDefinition> {
      * @return 新表单定义
      */
     SysFormDefinition duplicate(Long id);
+
+    /**
+     * 按 formKey 获取启用的表单（含字段），仅返回 status=1
+     * @throws com.everything.common.exception.ServiceException 表单不存在或已停用
+     */
+    FormDefinitionDetailVO getByKey(String formKey);
 }

@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.everything.common.exception.ServiceException;
+import com.everything.system.dto.FormDefinitionDetailVO;
 import com.everything.system.entity.SysFormDefinition;
 import com.everything.system.entity.SysFormField;
 import com.everything.system.mapper.SysFormDataMapper;
@@ -112,5 +113,21 @@ public class SysFormDefinitionServiceImpl extends ServiceImpl<SysFormDefinitionM
 
         log.info("Duplicated form id={} → new form id={} with {} fields", id, copy.getId(), sourceFields.size());
         return copy;
+    }
+
+    @Override
+    public FormDefinitionDetailVO getByKey(String formKey) {
+        LambdaQueryWrapper<SysFormDefinition> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(SysFormDefinition::getFormKey, formKey)
+                .eq(SysFormDefinition::getStatus, 1);
+        SysFormDefinition definition = this.getOne(wrapper);
+        if (definition == null) {
+            throw new ServiceException("表单不存在或已停用");
+        }
+        List<SysFormField> fields = sysFormFieldMapper.selectList(
+                new LambdaQueryWrapper<SysFormField>()
+                        .eq(SysFormField::getFormId, definition.getId())
+                        .orderByAsc(SysFormField::getSortOrder));
+        return new FormDefinitionDetailVO(definition, fields);
     }
 }

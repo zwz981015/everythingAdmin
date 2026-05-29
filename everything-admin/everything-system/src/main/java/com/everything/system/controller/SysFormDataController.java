@@ -103,6 +103,19 @@ public class SysFormDataController {
     }
 
     /**
+     * 公开提交表单数据（无需认证）
+     */
+    @Operation(summary = "公开提交表单数据")
+    @PostMapping("/public")
+    public Result<Void> publicSubmit(@RequestBody SysFormData formData) {
+        sysFormDataService.validateDataJson(formData.getFormId(), formData.getDataJson());
+        formData.setSubmitterId(null);
+        formData.setSubmitTime(LocalDateTime.now());
+        sysFormDataService.save(formData);
+        return Result.success();
+    }
+
+    /**
      * 导出表单数据为 Excel
      */
     @Operation(summary = "导出表单数据为 Excel")

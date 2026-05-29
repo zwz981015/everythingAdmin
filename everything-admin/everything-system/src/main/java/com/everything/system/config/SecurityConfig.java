@@ -68,7 +68,9 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/auth/login", "/auth/logout", "/system/captcha/**",
                     "/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html",
-                    "/uploads/**", "/ws/**", "/actuator/health").permitAll()
+                    "/uploads/**", "/ws/**", "/actuator/**",
+                    "/system/file/stream/**",
+                    "/system/form/definition/key/**", "/system/form/data/public").permitAll()
                 .anyRequest().authenticated()
             );
         return http.build();

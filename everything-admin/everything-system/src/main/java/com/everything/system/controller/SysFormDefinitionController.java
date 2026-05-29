@@ -119,4 +119,13 @@ public class SysFormDefinitionController {
     public Result<SysFormDefinition> duplicate(@PathVariable Long id) {
         return Result.success(sysFormDefinitionService.duplicate(id));
     }
+
+    /**
+     * 公开获取表单定义（按 formKey，仅返回启用的表单）
+     */
+    @Operation(summary = "公开获取表单定义")
+    @GetMapping("/key/{formKey}")
+    public Result<FormDefinitionDetailVO> getByKey(@PathVariable String formKey) {
+        return Result.success(sysFormDefinitionService.getByKey(formKey));
+    }
 }
