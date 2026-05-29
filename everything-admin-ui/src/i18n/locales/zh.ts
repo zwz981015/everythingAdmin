@@ -672,6 +672,11 @@ export default {
     tooLong: '长度不能超过 {max} 个字符',
     patternMismatch: '格式不正确',
     moveUp: '上移',
-    moveDown: '下移'
+    moveDown: '下移',
+    submitSuccess: '提交成功',
+    submitFailed: '提交失败，请稍后重试',
+    formNotFound: '表单不存在',
+    formDisabled: '表单已停用',
+    publicSubmit: '提交'
   }
 }

@@ -11,7 +11,14 @@ const routes: RouteRecordRaw[] = [
     meta: { title: 'common.login', requiresAuth: false }
   },
   {
+    path: '/f/:formKey',
+    name: 'PublicForm',
+    component: () => import('@/views/public/FormSubmit.vue'),
+    meta: { title: 'form.title', requiresAuth: false }
+  },
+  {
     path: '/',
+    name: 'layout',
     component: () => import('@/components/layout/index.vue'),
     redirect: '/dashboard',
     children: [
@@ -134,6 +141,18 @@ const routes: RouteRecordRaw[] = [
         name: 'SystemExport',
         component: () => import('@/views/system/export/index.vue'),
         meta: { title: 'route.system/export', requiresAuth: true }
+      },
+      {
+        path: 'system/form',
+        name: 'SystemForm',
+        component: () => import('@/views/system/form/index.vue'),
+        meta: { title: 'route.system/form', requiresAuth: true }
+      },
+      {
+        path: 'system/form-data',
+        name: 'SystemFormData',
+        component: () => import('@/views/system/form/data.vue'),
+        meta: { title: 'route.system/form-data', requiresAuth: true }
       }
     ]
   },

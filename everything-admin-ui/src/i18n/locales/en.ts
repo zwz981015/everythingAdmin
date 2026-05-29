@@ -672,6 +672,11 @@ export default {
     tooLong: 'Must be no more than {max} characters',
     patternMismatch: 'Invalid format',
     moveUp: 'Move Up',
-    moveDown: 'Move Down'
+    moveDown: 'Move Down',
+    submitSuccess: 'Submitted successfully',
+    submitFailed: 'Submission failed, please try again',
+    formNotFound: 'Form not found',
+    formDisabled: 'Form is disabled',
+    publicSubmit: 'Submit'
   }
 }
