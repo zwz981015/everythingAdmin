@@ -593,7 +593,10 @@ export default {
       date: 'Date',
       datetime: 'DateTime',
       number: 'Number',
-      file: 'File Upload'
+      file: 'File Upload',
+      rate: 'Rating',
+      slider: 'Slider',
+      cascader: 'Cascader'
     },
     addData: 'Add Data',
     editData: 'Edit Data',
@@ -677,6 +680,17 @@ export default {
     submitFailed: 'Submission failed, please try again',
     formNotFound: 'Form not found',
     formDisabled: 'Form is disabled',
-    publicSubmit: 'Submit'
+    publicSubmit: 'Submit',
+    fromTemplate: 'From Template',
+    templatePicker: 'Select Template',
+    templateCreateSuccess: 'Created from template successfully',
+    noTemplates: 'No templates available',
+    templateLeaveRequest: 'Leave Request',
+    templateLeaveDesc: 'Employee leave request form with leave type, dates, and reason',
+    templateSatisfaction: 'Satisfaction Survey',
+    templateSatisfactionDesc: 'Customer or employee satisfaction survey with ratings and suggestions',
+    templateRegistration: 'Registration',
+    templateRegistrationDesc: 'Activity or course registration with basic information',
+    useTemplate: 'Use this template'
   }
 }

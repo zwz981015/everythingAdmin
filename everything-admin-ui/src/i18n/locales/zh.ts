@@ -593,7 +593,10 @@ export default {
       date: '日期',
       datetime: '日期时间',
       number: '数字',
-      file: '文件上传'
+      file: '文件上传',
+      rate: '评分',
+      slider: '滑块',
+      cascader: '级联选择'
     },
     addData: '新增数据',
     editData: '编辑数据',
@@ -677,6 +680,17 @@ export default {
     submitFailed: '提交失败，请稍后重试',
     formNotFound: '表单不存在',
     formDisabled: '表单已停用',
-    publicSubmit: '提交'
+    publicSubmit: '提交',
+    fromTemplate: '从模板创建',
+    templatePicker: '选择模板',
+    templateCreateSuccess: '从模板创建成功',
+    noTemplates: '暂无可用模板',
+    templateLeaveRequest: '请假申请',
+    templateLeaveDesc: '员工请假申请表，包含请假类型、起止时间和原因',
+    templateSatisfaction: '满意度调查',
+    templateSatisfactionDesc: '客户或员工满意度调查，包含评分和建议',
+    templateRegistration: '报名登记',
+    templateRegistrationDesc: '活动或课程报名登记，包含基本信息收集',
+    useTemplate: '使用此模板'
   }
 }

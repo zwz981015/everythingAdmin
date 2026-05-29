@@ -128,4 +128,14 @@ public class SysFormDefinitionController {
     public Result<FormDefinitionDetailVO> getByKey(@PathVariable String formKey) {
         return Result.success(sysFormDefinitionService.getByKey(formKey));
     }
+
+    /**
+     * 获取模板列表（formKey 以 tpl_ 开头的表单）
+     */
+    @Operation(summary = "获取模板列表")
+    @GetMapping("/templates")
+    @PreAuthorize("hasAuthority('system:form:definition:list')")
+    public Result<List<SysFormDefinition>> listTemplates() {
+        return Result.success(sysFormDefinitionService.listTemplates());
+    }
 }

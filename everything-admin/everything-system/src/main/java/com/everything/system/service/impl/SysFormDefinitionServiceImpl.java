@@ -130,4 +130,12 @@ public class SysFormDefinitionServiceImpl extends ServiceImpl<SysFormDefinitionM
                         .orderByAsc(SysFormField::getSortOrder));
         return new FormDefinitionDetailVO(definition, fields);
     }
+
+    @Override
+    public List<SysFormDefinition> listTemplates() {
+        LambdaQueryWrapper<SysFormDefinition> wrapper = new LambdaQueryWrapper<>();
+        wrapper.likeRight(SysFormDefinition::getFormKey, "tpl_")
+                .orderByDesc(SysFormDefinition::getCreateTime);
+        return this.list(wrapper);
+    }
 }

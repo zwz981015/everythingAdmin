@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.everything.system.dto.FormDefinitionDetailVO;
 import com.everything.system.entity.SysFormDefinition;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -39,4 +40,9 @@ public interface SysFormDefinitionService extends IService<SysFormDefinition> {
      * @throws com.everything.common.exception.ServiceException 表单不存在或已停用
      */
     FormDefinitionDetailVO getByKey(String formKey);
+
+    /**
+     * 获取模板列表（formKey 以 tpl_ 开头）
+     */
+    List<SysFormDefinition> listTemplates();
 }

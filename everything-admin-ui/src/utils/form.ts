@@ -27,11 +27,11 @@ export function initFormData(
   for (const field of fields) {
     if (existingData && field.fieldName in existingData) {
       initial[field.fieldName] = existingData[field.fieldName]
-    } else if (field.fieldType === 'checkbox') {
+    } else if (field.fieldType === 'checkbox' || field.fieldType === 'cascader') {
       initial[field.fieldName] = field.defaultValue
         ? field.defaultValue.split(',').filter(Boolean)
         : []
-    } else if (field.fieldType === 'number') {
+    } else if (field.fieldType === 'number' || field.fieldType === 'rate' || field.fieldType === 'slider') {
       if (field.defaultValue && field.defaultValue !== '') {
         const num = Number(field.defaultValue)
         initial[field.fieldName] = isNaN(num) ? field.defaultValue : num

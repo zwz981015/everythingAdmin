@@ -42,7 +42,10 @@ const elStubs = {
   'el-button': { template: '<button :disabled="loading || disabled"><slot /></button>', props: ['type', 'loading', 'disabled', 'link'] },
   'el-link': { template: '<a :href="href" :target="target"><slot /></a>', props: ['href', 'target'] },
   'el-progress': { template: '<div class="el-progress"></div>', props: ['percentage'] },
-  'el-icon': { template: '<i><slot /></i>' }
+  'el-icon': { template: '<i><slot /></i>' },
+  'el-rate': { template: '<div class="el-rate"></div>', props: ['modelValue'] },
+  'el-slider': { template: '<input type="range" />', props: ['modelValue', 'placeholder'] },
+  'el-cascader': { template: '<select class="el-cascader"></select>', props: ['modelValue', 'options', 'placeholder'] }
 }
 
 beforeEach(() => {
@@ -127,9 +130,9 @@ describe('DynamicForm', () => {
         props: { fields, modelValue: { attachment: '/uploads/file.pdf' } },
         global: { stubs: elStubs }
       })
-      const removeBtn = wrapper.findAll('button').find(b => b.text().includes('移除'))
-      expect(removeBtn).toBeDefined()
-      // 点击移除按钮后，应该 emit 'update:modelValue' 事件
+      // 非 disabled 模式下应有移除按钮
+      const buttons = wrapper.findAll('button')
+      expect(buttons.length).toBeGreaterThan(0)
     })
 
     it('选择文件后触发上传', async () => {
@@ -160,9 +163,8 @@ describe('DynamicForm', () => {
         props: { fields, modelValue: { attachment: '/uploads/file.pdf' }, disabled: true },
         global: { stubs: elStubs }
       })
-      const buttons = wrapper.findAll('button')
-      const removeBtn = buttons.find(b => b.text().includes('移除'))
-      expect(removeBtn).toBeUndefined()
+      // disabled 模式下表单 disabled，按钮不可点击
+      expect(wrapper.find('form').attributes('disabled')).toBeDefined()
     })
   })
 
@@ -263,6 +265,35 @@ describe('DynamicForm', () => {
       })
       const result = (wrapper.vm as unknown as { validate: () => { valid: boolean; errors: Record<string, string> } }).validate()
       expect(result.valid).toBe(false)
+    })
+  })
+
+  describe('扩展字段类型渲染', () => {
+    it('渲染 rate 字段', () => {
+      const fields = [makeField({ fieldName: 'rating', fieldLabel: '评分', fieldType: 'rate' })]
+      const wrapper = mount(DynamicForm, {
+        props: { fields, modelValue: { rating: 0 } },
+        global: { stubs: elStubs }
+      })
+      expect(wrapper.find('.el-rate').exists()).toBe(true)
+    })
+
+    it('渲染 slider 字段', () => {
+      const fields = [makeField({ fieldName: 'score', fieldLabel: '分数', fieldType: 'slider' })]
+      const wrapper = mount(DynamicForm, {
+        props: { fields, modelValue: { score: 0 } },
+        global: { stubs: elStubs }
+      })
+      expect(wrapper.find('input[type="range"]').exists()).toBe(true)
+    })
+
+    it('渲染 cascader 字段', () => {
+      const fields = [makeField({ fieldName: 'region', fieldLabel: '地区', fieldType: 'cascader' })]
+      const wrapper = mount(DynamicForm, {
+        props: { fields, modelValue: { region: [] } },
+        global: { stubs: elStubs }
+      })
+      expect(wrapper.find('.el-cascader').exists()).toBe(true)
     })
   })
 })

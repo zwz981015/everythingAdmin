@@ -103,7 +103,7 @@
               {{ extractFileName(String(localModel[field.fieldName])) }}
             </el-link>
             <el-button v-if="!disabled" link type="danger" size="small" @click="removeFile(field.fieldName)">
-              移除
+              {{ $t('form.removeFile') }}
             </el-button>
           </template>
           <template v-else>
@@ -115,22 +115,40 @@
               @change="(uploadFile: any) => handleFileSelect(field.fieldName, uploadFile)"
             >
               <el-button type="primary" :disabled="disabled" :loading="uploadState[field.fieldName] === 'uploading'">
-                选择文件
+                {{ $t('form.selectFile') }}
               </el-button>
               <template #tip>
                 <div class="el-upload__tip">{{ field.placeholder }}</div>
               </template>
             </el-upload>
-            <el-progress
-              v-if="uploadState[field.fieldName] === 'uploading'"
-              :percentage="uploadPercent[field.fieldName] || 0"
-              class="upload-progress"
-            />
             <p v-if="uploadState[field.fieldName] === 'error'" class="upload-error">
-              {{ uploadError[field.fieldName] || '上传失败' }}
+              {{ uploadError[field.fieldName] || $t('form.uploadFail') }}
             </p>
           </template>
         </div>
+        <!-- rate -->
+        <el-rate
+          v-else-if="field.fieldType === 'rate'"
+          :model-value="localModel[field.fieldName] as number"
+          @update:model-value="(val: number) => onChange(field.fieldName, val)"
+        />
+        <!-- slider -->
+        <el-slider
+          v-else-if="field.fieldType === 'slider'"
+          :model-value="localModel[field.fieldName] as number"
+          :placeholder="field.placeholder"
+          style="width:100%"
+          @update:model-value="(val: number) => onChange(field.fieldName, val)"
+        />
+        <!-- cascader -->
+        <el-cascader
+          v-else-if="field.fieldType === 'cascader'"
+          :model-value="localModel[field.fieldName] as string[]"
+          :options="getCascaderOptions(field)"
+          :placeholder="field.placeholder"
+          style="width:100%"
+          @update:model-value="(val: string[]) => onChange(field.fieldName, val)"
+        />
       </el-form-item>
     </template>
   </el-form>
@@ -163,6 +181,23 @@ const localModel = computed(() => props.modelValue)
 
 const getOptions = (field: FormFieldDefinition): string[] => parseOptions(field.options)
 
+interface CascaderOption {
+  value: string
+  label: string
+  children?: CascaderOption[]
+}
+
+const getCascaderOptions = (field: FormFieldDefinition): CascaderOption[] => {
+  if (!field.options) return []
+  const trimmed = field.options.trim()
+  if (trimmed.startsWith('[')) {
+    try {
+      return JSON.parse(trimmed)
+    } catch { /* fall through */ }
+  }
+  return parseOptions(field.options).map(opt => ({ value: opt, label: opt }))
+}
+
 const onChange = (fieldName: string, value: unknown) => {
   emit('update:modelValue', { ...props.modelValue, [fieldName]: value })
 }
@@ -176,7 +211,6 @@ defineExpose({ validate })
 /* 文件上传状态 */
 type UploadStatus = 'idle' | 'uploading' | 'done' | 'error'
 const uploadState = reactive<Record<string, UploadStatus>>({})
-const uploadPercent = reactive<Record<string, number>>({})
 const uploadError = reactive<Record<string, string>>({})
 
 const extractFileName = (urlOrPath: string): string => {
@@ -190,7 +224,6 @@ const handleFileSelect = async (fieldName: string, uploadFile: { raw?: File }) =
   if (!file) return
 
   uploadState[fieldName] = 'uploading'
-  uploadPercent[fieldName] = 0
 
   try {
     const res = await fileApi.upload(file)
@@ -199,14 +232,13 @@ const handleFileSelect = async (fieldName: string, uploadFile: { raw?: File }) =
     uploadState[fieldName] = 'done'
   } catch (err: unknown) {
     uploadState[fieldName] = 'error'
-    uploadError[fieldName] = err instanceof Error ? err.message : '上传失败'
+    uploadError[fieldName] = err instanceof Error ? err.message : ''
   }
 }
 
 const removeFile = (fieldName: string) => {
   onChange(fieldName, '')
   uploadState[fieldName] = 'idle'
-  uploadPercent[fieldName] = 0
   uploadError[fieldName] = ''
 }
 </script>
@@ -218,11 +250,6 @@ const removeFile = (fieldName: string) => {
 
 .file-name {
   margin-right: 8px;
-}
-
-.upload-progress {
-  margin-top: 8px;
-  width: 100%;
 }
 
 .upload-error {
