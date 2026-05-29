@@ -2,7 +2,14 @@ import request from '@/api/request'
 import type { CreateFormDataParams, UpdateFormDataParams } from '@/types/form'
 
 export const formDataApi = {
-  page(params?: { formId?: number } & { pageNum?: number; pageSize?: number }) {
+  page(params?: {
+    formId?: number
+    pageNum?: number
+    pageSize?: number
+    keyword?: string
+    orderBy?: string
+    orderDir?: 'asc' | 'desc'
+  }) {
     return request.get('/system/form/data/page', { params })
   },
 
@@ -24,5 +31,9 @@ export const formDataApi = {
 
   batchDelete(ids: number[]) {
     return request.delete('/system/form/data/batch', { data: ids })
+  },
+
+  export(formId: number): Promise<Blob> {
+    return request.get('/system/form/data/export', { params: { formId }, responseType: 'blob' })
   }
 }

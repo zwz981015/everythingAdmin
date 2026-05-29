@@ -61,7 +61,7 @@ describe('formData API Module', () => {
     it('should PUT form data update', async () => {
       vi.mocked(request.put).mockResolvedValue({ code: 200 })
 
-      const data = { id: 1, dataJson: '{}' }
+      const data = { id: 1, formId: 1, dataJson: '{}' }
       await formDataApi.update(data)
 
       expect(request.put).toHaveBeenCalledWith('/system/form/data', data)
@@ -85,6 +85,20 @@ describe('formData API Module', () => {
       await formDataApi.batchDelete([1, 2, 3])
 
       expect(request.delete).toHaveBeenCalledWith('/system/form/data/batch', { data: [1, 2, 3] })
+    })
+  })
+
+  describe('export', () => {
+    it('should request xlsx blob for export', async () => {
+      const mockBlob = new Blob(['xlsx-data'], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+      vi.mocked(request.get).mockResolvedValue(mockBlob)
+
+      await formDataApi.export(1)
+
+      expect(request.get).toHaveBeenCalledWith('/system/form/data/export', {
+        params: { formId: 1 },
+        responseType: 'blob'
+      })
     })
   })
 })

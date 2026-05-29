@@ -94,6 +94,7 @@
             {{ currentRow?.[field.fieldName] ?? '-' }}
           </template>
         </el-descriptions-item>
+        <el-descriptions-item :label="$t('form.submitter')">{{ currentRow?.submitterId ?? '-' }}</el-descriptions-item>
         <el-descriptions-item :label="$t('form.submitTime')">{{ formatDate(currentRow?.createTime ?? '') }}</el-descriptions-item>
       </el-descriptions>
     </el-dialog>
@@ -102,6 +103,7 @@
       <DynamicForm ref="dynamicFormRef" v-if="formVisible" :fields="displayFields" :model-value="formData" :disabled="submitting" @update:model-value="(val) => formData = val" />
       <template #footer>
         <el-button @click="formVisible = false" :disabled="submitting">{{ $t('common.cancel') }}</el-button>
+        <el-button @click="handleResetForm" :disabled="submitting">{{ $t('form.resetForm') }}</el-button>
         <el-button type="primary" :loading="submitting" @click="handleSubmit">{{ $t('common.submit') }}</el-button>
       </template>
     </el-dialog>
@@ -115,7 +117,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Refresh, View, Delete, Plus, Edit, Download } from '@element-plus/icons-vue'
 import type { FormDefinitionRecord, FormFieldDefinition, FlattenedFormDataRecord } from '@/types/form'
 import { formDefinitionApi, formDataApi } from '@/api/modules'
-import { flattenFormDataRows, initFormData, parseDataJson, escapeCSVField, filterFormDataRows, sortFormDataRows } from '@/utils/form'
+import { flattenFormDataRows, initFormData, parseDataJson, sortFormDataRows, filterFormDataRows } from '@/utils/form'
 import DynamicForm from '@/components/DynamicForm/index.vue'
 
 const { t } = useI18n()
@@ -142,7 +144,7 @@ const sortOrder = ref<'asc' | 'desc'>('asc')
 const dynamicFormRef = ref<ComponentPublicInstance<{ validate: () => { valid: boolean; errors: Record<string, string> } }> | null>(null)
 
 const filteredTableData = computed(() => {
-  const filtered = filterFormDataRows(tableData.value, searchKeyword.value)
+  const filtered = searchKeyword.value ? filterFormDataRows(tableData.value, searchKeyword.value) : tableData.value
   return sortKey.value ? sortFormDataRows(filtered, sortKey.value, sortOrder.value) : filtered
 })
 
@@ -166,6 +168,10 @@ const handleFormChange = async (formId: number) => {
   } catch {
     ElMessage.error(t('form.loadFail'))
   }
+  pageNum.value = 1
+  searchKeyword.value = ''
+  sortKey.value = ''
+  await loadData()
 }
 
 const loadData = async () => {
@@ -175,7 +181,10 @@ const loadData = async () => {
     const res = await formDataApi.page({
       formId: selectedFormId.value,
       pageNum: pageNum.value,
-      pageSize: pageSize.value
+      pageSize: pageSize.value,
+      keyword: searchKeyword.value || undefined,
+      orderBy: sortKey.value || undefined,
+      orderDir: sortKey.value ? sortOrder.value : undefined
     })
     if (res.data) {
       tableData.value = flattenFormDataRows(res.data.records || [])
@@ -206,6 +215,7 @@ const handleReset = () => {
 const handleSortChange = ({ prop, order }: { prop: string; order: string | null }) => {
   sortKey.value = order ? prop : ''
   sortOrder.value = order === 'descending' ? 'desc' : 'asc'
+  loadData()
 }
 
 const handleSelectionChange = (rows: FlattenedFormDataRecord[]) => {
@@ -223,7 +233,7 @@ const handleBatchDelete = async () => {
     ElMessage.success(t('common.deleteSuccess'))
     selectedIds.value = []
     loadData()
-  } catch (error: any) {
+  } catch (error: unknown) {
     if (error !== 'cancel') {
       ElMessage.error(t('common.deleteFail'))
     }
@@ -251,7 +261,7 @@ const handleDelete = async (row: FlattenedFormDataRecord) => {
     await formDataApi.delete(row.id)
     ElMessage.success(t('common.deleteSuccess'))
     loadData()
-  } catch (error: any) {
+  } catch (error: unknown) {
     if (error !== 'cancel') {
       ElMessage.error(t('common.deleteFail'))
     }
@@ -283,6 +293,18 @@ const handleFormClosed = () => {
   editingId.value = null
 }
 
+const handleResetForm = () => {
+  if (formMode.value === 'edit' && editingId.value) {
+    // Reset to original data from server
+    formDataApi.getById(editingId.value).then(res => {
+      const parsedData = parseDataJson(res.data?.dataJson)
+      formData.value = initFormData(displayFields.value, parsedData)
+    })
+  } else {
+    formData.value = initFormData(displayFields.value)
+  }
+}
+
 const handleSubmit = async () => {
   const validation = dynamicFormRef.value?.validate()
   if (validation && !validation.valid) {
@@ -311,32 +333,23 @@ const handleSubmit = async () => {
   }
 }
 
-const handleExport = () => {
-  if (filteredTableData.value.length === 0) {
-    ElMessage.warning(t('form.noDataExport'))
-    return
+const handleExport = async () => {
+  if (!selectedFormId.value) return
+  try {
+    const blob = await formDataApi.export(selectedFormId.value)
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    const formName = formOptions.value.find(f => f.id === selectedFormId.value)?.formName || 'form-data'
+    link.download = `${formName}-export.xlsx`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+    ElMessage.success(t('form.exportSuccess'))
+  } catch {
+    ElMessage.error(t('form.loadFail'))
   }
-  const headers = displayFields.value.map(f => f.fieldLabel)
-  const keys = displayFields.value.map(f => f.fieldName)
-  const rows = filteredTableData.value.map(row =>
-    keys.map(k => {
-      const val = row[k]
-      return escapeCSVField(val)
-    }).join(',')
-  )
-  const bom = '﻿'
-  const csv = bom + [headers.join(','), ...rows].join('\n')
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  const formName = formOptions.value.find(f => f.id === selectedFormId.value)?.formName || 'form-data'
-  link.download = `${formName}-export.csv`
-  document.body.appendChild(link)
-  link.click()
-  document.body.removeChild(link)
-  URL.revokeObjectURL(url)
-  ElMessage.success(t('form.exportSuccess'))
 }
 
 const extractFileName = (urlOrPath: string): string => {
