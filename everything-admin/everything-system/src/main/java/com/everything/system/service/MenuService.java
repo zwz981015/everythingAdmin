@@ -44,4 +44,9 @@ public interface MenuService {
      * 根据角色ID列表获取用户菜单树
      */
     List<Map<String, Object>> getUserMenus(Set<Long> roleIds);
+
+    /**
+     * 发布表单为菜单
+     */
+    void publishFormAsMenu(Long parentId, String formKey, String formName, String icon, Integer sort);
 }

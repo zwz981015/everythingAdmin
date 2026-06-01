@@ -4,6 +4,7 @@ import com.everything.common.exception.GlobalExceptionHandler;
 import com.everything.common.exception.ServiceException;
 import com.everything.system.entity.SysFormDefinition;
 import com.everything.system.entity.SysFormField;
+import com.everything.system.mapper.MenuMapper;
 import com.everything.system.service.SysFormDefinitionService;
 import com.everything.system.service.SysFormFieldService;
 import org.junit.jupiter.api.BeforeEach;
@@ -25,13 +26,15 @@ class SysFormDefinitionControllerTest {
     private MockMvc mockMvc;
     private SysFormDefinitionService sysFormDefinitionService;
     private SysFormFieldService sysFormFieldService;
+    private MenuMapper menuMapper;
 
     @BeforeEach
     void setUp() {
         sysFormDefinitionService = mock(SysFormDefinitionService.class);
         sysFormFieldService = mock(SysFormFieldService.class);
+        menuMapper = mock(MenuMapper.class);
         mockMvc = MockMvcBuilders
-                .standaloneSetup(new SysFormDefinitionController(sysFormDefinitionService, sysFormFieldService))
+                .standaloneSetup(new SysFormDefinitionController(sysFormDefinitionService, sysFormFieldService, menuMapper))
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
     }

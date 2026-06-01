@@ -135,12 +135,16 @@ public class MenuServiceImpl implements MenuService {
         for (Menu menu : pageMenus) {
             collectAncestorIds(menu.getParentId(), ancestorIds);
         }
-        // 查询祖先目录
+        // 查询祖先目录（排除已在列表中的菜单，避免重复）
         if (!ancestorIds.isEmpty()) {
-            List<Menu> ancestors = menuMapper.selectList(new LambdaQueryWrapper<Menu>()
-                    .in(Menu::getId, ancestorIds)
-                    .eq(Menu::getDeleted, 0));
-            pageMenus.addAll(ancestors);
+            Set<Long> existingIds = pageMenus.stream().map(Menu::getId).collect(Collectors.toSet());
+            ancestorIds.removeAll(existingIds);
+            if (!ancestorIds.isEmpty()) {
+                List<Menu> ancestors = menuMapper.selectList(new LambdaQueryWrapper<Menu>()
+                        .in(Menu::getId, ancestorIds)
+                        .eq(Menu::getDeleted, 0));
+                pageMenus.addAll(ancestors);
+            }
         }
         return buildTree(pageMenus);
     }
@@ -164,6 +168,39 @@ public class MenuServiceImpl implements MenuService {
         return buildChildren(0L, parentMap);
     }
 
+    @Override
+    @Transactional
+    public void publishFormAsMenu(Long parentId, String formKey, String formName, String icon, Integer sort) {
+        // 检查 formKey 是否已有菜单
+        Menu existing = menuMapper.selectOne(new LambdaQueryWrapper<Menu>()
+                .eq(Menu::getFormKey, formKey)
+                .eq(Menu::getDeleted, 0));
+        if (existing != null) {
+            throw new ServiceException("该表单已发布为菜单");
+        }
+
+        // 创建菜单记录
+        Menu menu = new Menu();
+        menu.setParentId(parentId != null ? parentId : 0L);
+        menu.setName(formName);
+        menu.setType("C");
+        menu.setPath("system/form/render");
+        menu.setComponent("system/form/render");
+        menu.setIcon(icon != null ? icon : "document");
+        menu.setFormKey(formKey);
+        menu.setSort(sort != null ? sort : 0);
+        menu.setVisible(1);
+        menu.setStatus(0);
+        menu.setDeleted(0);
+        menuMapper.insert(menu);
+
+        // 自动授权超级管理员角色（role_id=1）
+        RoleMenu roleMenu = new RoleMenu();
+        roleMenu.setRoleId(1L);
+        roleMenu.setMenuId(menu.getId());
+        roleMenuMapper.insert(roleMenu);
+    }
+
     @SuppressWarnings("unchecked")
     private List<Map<String, Object>> buildChildren(Long parentId, Map<Long, List<Menu>> parentMap) {
         List<Menu> children = parentMap.getOrDefault(parentId, Collections.emptyList());
@@ -181,6 +218,7 @@ public class MenuServiceImpl implements MenuService {
             node.put("path", menu.getPath());
             node.put("icon", menu.getIcon());
             node.put("component", menu.getComponent());
+            node.put("formKey", menu.getFormKey());
             node.put("sort", menu.getSort());
             node.put("visible", menu.getVisible());
             node.put("status", menu.getStatus());

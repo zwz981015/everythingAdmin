@@ -4,6 +4,7 @@ import com.everything.common.result.Result;
 import com.everything.common.security.LoginUser;
 import com.everything.common.security.SecurityUtils;
 import com.everything.system.aspect.OperLog;
+import com.everything.system.dto.PublishFormMenuDTO;
 import com.everything.system.entity.Menu;
 import com.everything.system.service.MenuService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -110,5 +111,19 @@ public class MenuController {
     public Result<List<Long>> getMenuIdsByRoleId(@PathVariable Long roleId) {
         List<Long> menuIds = menuService.getMenuIdsByRoleId(roleId);
         return Result.success(menuIds);
+    }
+
+    /**
+     * 发布表单为菜单
+     */
+    @Operation(summary = "发布表单为菜单")
+    @OperLog("发布表单为菜单")
+    @PreAuthorize("hasAuthority('system:menu:add')")
+    @PostMapping("/publish-form")
+    public Result<Void> publishFormAsMenu(@RequestBody PublishFormMenuDTO dto) {
+        menuService.publishFormAsMenu(dto.parentId(), dto.formKey(), dto.formName(), dto.icon(), dto.sort());
+        Result<Void> result = Result.success();
+        result.setMessage("发布成功");
+        return result;
     }
 }

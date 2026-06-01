@@ -2,8 +2,10 @@ package com.everything.system.controller;
 
 import com.everything.common.result.Result;
 import com.everything.system.dto.FormDefinitionDetailVO;
+import com.everything.system.entity.Menu;
 import com.everything.system.entity.SysFormDefinition;
 import com.everything.system.entity.SysFormField;
+import com.everything.system.mapper.MenuMapper;
 import com.everything.system.service.SysFormDefinitionService;
 import com.everything.system.service.SysFormFieldService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -26,6 +28,7 @@ public class SysFormDefinitionController {
 
     private final SysFormDefinitionService sysFormDefinitionService;
     private final SysFormFieldService sysFormFieldService;
+    private final MenuMapper menuMapper;
 
     /**
      * 分页查询表单定义列表
@@ -77,13 +80,35 @@ public class SysFormDefinitionController {
     @PutMapping
     @PreAuthorize("hasAuthority('system:form:definition:edit')")
     public Result<Void> update(@RequestBody SysFormDefinition formDefinition) {
-        if (formDefinition.getFormName() == null || formDefinition.getFormName().isBlank()) {
+        if (formDefinition.getId() == null) {
+            return Result.error("表单ID不能为空");
+        }
+        if (formDefinition.getFormName() != null && formDefinition.getFormName().isBlank()) {
             return Result.error("表单名称不能为空");
         }
-        if (!sysFormDefinitionService.isFormKeyUnique(formDefinition.getFormKey(), formDefinition.getId())) {
+        if (formDefinition.getFormKey() != null
+                && !sysFormDefinitionService.isFormKeyUnique(formDefinition.getFormKey(), formDefinition.getId())) {
             return Result.error("表单标识已存在");
         }
-        sysFormDefinitionService.updateById(formDefinition);
+        com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper<SysFormDefinition> wrapper =
+                new com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper<>();
+        wrapper.eq("id", formDefinition.getId());
+        if (formDefinition.getFormName() != null) {
+            wrapper.set("form_name", formDefinition.getFormName());
+        }
+        if (formDefinition.getFormKey() != null) {
+            wrapper.set("form_key", formDefinition.getFormKey());
+        }
+        if (formDefinition.getDescription() != null) {
+            wrapper.set("description", formDefinition.getDescription());
+        }
+        if (formDefinition.getStatus() != null) {
+            wrapper.set("status", formDefinition.getStatus());
+        }
+        if (formDefinition.getRemark() != null) {
+            wrapper.set("remark", formDefinition.getRemark());
+        }
+        sysFormDefinitionService.update(wrapper);
         return Result.success();
     }
 
@@ -137,5 +162,24 @@ public class SysFormDefinitionController {
     @PreAuthorize("hasAuthority('system:form:definition:list')")
     public Result<List<SysFormDefinition>> listTemplates() {
         return Result.success(sysFormDefinitionService.listTemplates());
+    }
+
+    /**
+     * 获取表单关联的菜单
+     */
+    @Operation(summary = "获取表单关联的菜单")
+    @GetMapping("/{id}/menu")
+    @PreAuthorize("hasAuthority('system:form:definition:query')")
+    public Result<Menu> getMenuByFormId(@PathVariable Long id) {
+        SysFormDefinition definition = sysFormDefinitionService.getById(id);
+        if (definition == null || definition.getFormKey() == null) {
+            return Result.success((Menu) null);
+        }
+        com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<Menu> wrapper =
+                new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<Menu>()
+                        .eq(Menu::getFormKey, definition.getFormKey())
+                        .eq(Menu::getDeleted, 0);
+        Menu menu = menuMapper.selectOne(wrapper);
+        return Result.success(menu);
     }
 }
