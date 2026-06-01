@@ -3,6 +3,7 @@ package com.everything.system.service;
 import com.everything.common.exception.ServiceException;
 import com.everything.system.entity.SysFormDefinition;
 import com.everything.system.entity.SysFormField;
+import com.everything.system.mapper.MenuMapper;
 import com.everything.system.mapper.SysFormDataMapper;
 import com.everything.system.mapper.SysFormDefinitionMapper;
 import com.everything.system.mapper.SysFormFieldMapper;
@@ -31,7 +32,7 @@ class SysFormDefinitionServiceDuplicateTest {
         definitionMapper = mock(SysFormDefinitionMapper.class);
         fieldMapper = mock(SysFormFieldMapper.class);
         dataMapper = mock(SysFormDataMapper.class);
-        definitionService = new SysFormDefinitionServiceImpl(fieldMapper, dataMapper);
+        definitionService = new SysFormDefinitionServiceImpl(fieldMapper, dataMapper, mock(MenuMapper.class));
         // 注入 baseMapper
         try {
             var mapperField = com.baomidou.mybatisplus.extension.service.impl.ServiceImpl.class.getDeclaredField("baseMapper");

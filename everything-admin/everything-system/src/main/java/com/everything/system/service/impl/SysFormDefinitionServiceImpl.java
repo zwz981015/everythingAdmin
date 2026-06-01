@@ -7,6 +7,8 @@ import com.everything.common.exception.ServiceException;
 import com.everything.system.dto.FormDefinitionDetailVO;
 import com.everything.system.entity.SysFormDefinition;
 import com.everything.system.entity.SysFormField;
+import com.everything.system.entity.Menu;
+import com.everything.system.mapper.MenuMapper;
 import com.everything.system.mapper.SysFormDataMapper;
 import com.everything.system.mapper.SysFormDefinitionMapper;
 import com.everything.system.mapper.SysFormFieldMapper;
@@ -20,6 +22,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -28,6 +31,7 @@ public class SysFormDefinitionServiceImpl extends ServiceImpl<SysFormDefinitionM
 
     private final SysFormFieldMapper sysFormFieldMapper;
     private final SysFormDataMapper sysFormDataMapper;
+    private final MenuMapper menuMapper;
 
     @Override
     public Page<SysFormDefinition> pageList(Map<String, Object> query, int pageNum, int pageSize) {
@@ -57,10 +61,24 @@ public class SysFormDefinitionServiceImpl extends ServiceImpl<SysFormDefinitionM
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteCascade(Long id) {
+        // 删除前检查是否有菜单关联此表单
+        SysFormDefinition definition = getBaseMapper().selectById(id);
+        if (definition != null && definition.getFormKey() != null) {
+            LambdaQueryWrapper<Menu> menuWrapper = new LambdaQueryWrapper<>();
+            menuWrapper.eq(Menu::getFormKey, definition.getFormKey());
+            List<Menu> linkedMenus = menuMapper.selectList(menuWrapper);
+            if (!linkedMenus.isEmpty()) {
+                String menuNames = linkedMenus.stream()
+                        .map(Menu::getName)
+                        .collect(Collectors.joining("、"));
+                throw new ServiceException("该表单已关联菜单【" + menuNames + "】，请先删除关联菜单后再删除表单");
+            }
+        }
+
         log.info("Cascade deleting form definition id={}", id);
         sysFormDataMapper.deleteByFormId(id);
         sysFormFieldMapper.deleteByFormId(id);
-        this.removeById(id);
+        getBaseMapper().deleteById(id);
     }
 
     @Override
