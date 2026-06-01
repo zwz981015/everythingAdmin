@@ -32,5 +32,9 @@ export const formDefinitionApi = {
 
   listTemplates() {
     return request.get('/system/form/definition/templates')
+  },
+
+  getMenuByFormId(id: number) {
+    return request.get(`/system/form/definition/${id}/menu`)
   }
 }

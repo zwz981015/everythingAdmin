@@ -691,6 +691,12 @@ export default {
     templateSatisfactionDesc: 'Customer or employee satisfaction survey with ratings and suggestions',
     templateRegistration: 'Registration',
     templateRegistrationDesc: 'Activity or course registration with basic information',
-    useTemplate: 'Use this template'
+    useTemplate: 'Use this template',
+    publishMenu: 'Publish as Menu',
+    publishMenuSuccess: 'Published successfully',
+    publishMenuDuplicate: 'This form is already published as a menu',
+    selectParentMenu: 'Please select parent menu',
+    menuName: 'Menu Name',
+    linkedForm: 'Linked Form'
   }
 }

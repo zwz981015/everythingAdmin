@@ -28,5 +28,9 @@ export const menuApi = {
 
   getMenuIdsByRoleId(roleId: number) {
     return request.get<any, Result<number[]>>(`/system/menu/role/${roleId}`)
+  },
+
+  publishForm(data: { parentId: number; formKey: string; formName: string; icon?: string; sort?: number }) {
+    return request.post('/system/menu/publish-form', data)
   }
 }

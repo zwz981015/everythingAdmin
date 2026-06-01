@@ -66,6 +66,9 @@
               <el-button link type="primary" size="small" @click="handleDesign(row)" :title="$t('form.design')">
                 <el-icon><Setting /></el-icon> {{ $t('form.design') }}
               </el-button>
+              <el-button link type="primary" size="small" @click="handlePublishMenu(row)" :title="$t('form.publishMenu')">
+                <el-icon><Promotion /></el-icon>
+              </el-button>
               <el-button link type="danger" size="small" @click="handleDelete(row)" :title="$t('common.delete')">
                 <el-icon><Delete /></el-icon>
               </el-button>
@@ -88,6 +91,7 @@
     <FormModal ref="formModalRef" @refresh="loadData" />
     <FormDesigner ref="formDesignerRef" @refresh="loadData" />
     <TemplatePicker ref="templatePickerRef" @created="handleTemplateCreated" />
+    <PublishMenuDialog ref="publishMenuRef" @refresh="loadData" />
   </div>
 </template>
 
@@ -95,12 +99,13 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Refresh, Plus, Edit, Delete, Setting, CopyDocument, Document } from '@element-plus/icons-vue'
+import { Search, Refresh, Plus, Edit, Delete, Setting, CopyDocument, Document, Promotion } from '@element-plus/icons-vue'
 import type { FormDefinitionRecord } from '@/types/form'
 import { formDefinitionApi } from '@/api/modules'
 import FormModal from './components/FormModal.vue'
 import FormDesigner from './components/FormDesigner.vue'
 import TemplatePicker from './components/TemplatePicker.vue'
+import PublishMenuDialog from './components/PublishMenuDialog.vue'
 
 const { t } = useI18n()
 
@@ -112,6 +117,7 @@ const pageSize = ref(10)
 const formModalRef = ref()
 const formDesignerRef = ref()
 const templatePickerRef = ref()
+const publishMenuRef = ref()
 
 const queryParams = reactive({
   formName: '',
@@ -180,6 +186,10 @@ const handleEdit = (row: FormDefinitionRecord) => {
 
 const handleDesign = (row: FormDefinitionRecord) => {
   formDesignerRef.value.open(row.id)
+}
+
+const handlePublishMenu = (row: FormDefinitionRecord) => {
+  publishMenuRef.value.open(row.formKey, row.formName)
 }
 
 const handleStatusToggle = async (row: FormDefinitionRecord, val: boolean) => {

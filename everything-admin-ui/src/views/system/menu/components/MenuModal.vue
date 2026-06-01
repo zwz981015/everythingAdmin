@@ -35,6 +35,22 @@
       <el-form-item v-if="form.type === 'C'" label="组件路径" prop="component">
         <el-input v-model="form.component" placeholder="请输入组件路径" />
       </el-form-item>
+      <el-form-item v-if="form.type === 'C'" label="关联表单">
+        <el-select
+          v-model="selectedFormKey"
+          placeholder="请选择关联表单"
+          clearable
+          filterable
+          @change="onFormSelect"
+        >
+          <el-option
+            v-for="item in formOptions"
+            :key="item.formKey"
+            :label="item.formName"
+            :value="item.formKey"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item label="图标" prop="icon">
         <el-popover
           placement="bottom-start"
@@ -82,9 +98,14 @@
 import { ref, reactive, computed } from 'vue'
 import { ElMessage } from 'element-plus'
 import type { FormInstance } from 'element-plus'
-import { menuApi } from '@/api/modules'
+import { menuApi, formDefinitionApi } from '@/api/modules'
 import type { Menu, MenuTreeNode } from '@/api/types'
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
+
+interface FormOption {
+  formName: string
+  formKey: string
+}
 
 // 图标列表
 const iconList = Object.keys(ElementPlusIconsVue).filter(k => k !== 'default')
@@ -100,6 +121,8 @@ const loading = ref(false)
 const formRef = ref<FormInstance>()
 const isEdit = computed(() => !!form.id)
 const menuTree = ref<MenuTreeNode[]>([])
+const formOptions = ref<FormOption[]>([])
+const selectedFormKey = ref('')
 
 const form = reactive<Menu>({
   parentId: 0,
@@ -109,6 +132,7 @@ const form = reactive<Menu>({
   path: '',
   icon: '',
   component: '',
+  formKey: '',
   sort: 0,
   status: 1
 })
@@ -128,12 +152,32 @@ const loadMenuTree = async () => {
   }
 }
 
+const loadFormOptions = async () => {
+  try {
+    const res = await formDefinitionApi.page({ status: 1, pageSize: 999 })
+    formOptions.value = res.data?.records ?? []
+  } catch (error) {
+    console.error('加载表单列表失败:', error)
+  }
+}
+
+const onFormSelect = (formKey: string) => {
+  if (formKey) {
+    form.component = 'system/form/render'
+    form.formKey = formKey
+  } else {
+    form.component = ''
+    form.formKey = ''
+  }
+}
+
 const open = async (id?: number, parentId?: number) => {
-  await loadMenuTree()
+  await Promise.all([loadMenuTree(), loadFormOptions()])
   if (id) {
     try {
       const res = await menuApi.getById(id)
       Object.assign(form, res.data)
+      selectedFormKey.value = form.formKey ?? ''
     } catch (error) {
       console.error('获取菜单信息失败:', error)
     }
@@ -145,6 +189,7 @@ const open = async (id?: number, parentId?: number) => {
 
 const handleClose = () => {
   formRef.value?.resetFields()
+  selectedFormKey.value = ''
   Object.assign(form, {
     parentId: 0,
     name: '',
@@ -153,6 +198,7 @@ const handleClose = () => {
     path: '',
     icon: '',
     component: '',
+    formKey: '',
     sort: 0,
     status: 1
   })
@@ -164,12 +210,13 @@ const handleSubmit = async () => {
   await formRef.value.validate(async (valid) => {
     if (valid) {
       loading.value = true
+      const formData = { ...form }
       try {
         if (isEdit.value) {
-          await menuApi.update(form)
+          await menuApi.update(formData)
           ElMessage.success('更新成功')
         } else {
-          await menuApi.create(form)
+          await menuApi.create(formData)
           ElMessage.success('创建成功')
         }
         emit('refresh')

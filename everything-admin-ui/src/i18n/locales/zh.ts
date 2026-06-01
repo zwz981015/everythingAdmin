@@ -691,6 +691,12 @@ export default {
     templateSatisfactionDesc: '客户或员工满意度调查，包含评分和建议',
     templateRegistration: '报名登记',
     templateRegistrationDesc: '活动或课程报名登记，包含基本信息收集',
-    useTemplate: '使用此模板'
+    useTemplate: '使用此模板',
+    publishMenu: '发布为菜单',
+    publishMenuSuccess: '发布成功',
+    publishMenuDuplicate: '该表单已发布为菜单',
+    selectParentMenu: '请选择父菜单',
+    menuName: '菜单名称',
+    linkedForm: '关联表单'
   }
 }

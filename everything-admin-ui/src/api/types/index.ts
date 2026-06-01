@@ -17,6 +17,7 @@ export interface UserInfo {
   email: string
   phone: string
   avatar: string
+  gender?: string
   deptId: number
   deptName?: string
   permissions: string[]
@@ -97,6 +98,7 @@ export interface Menu {
   path?: string
   icon?: string
   component?: string
+  formKey?: string
   sort?: number
   visible?: number
   status: number
@@ -117,6 +119,7 @@ export interface MenuTreeNode {
   path?: string
   icon?: string
   component?: string
+  formKey?: string
   sort?: number
   visible?: number
   status?: number
