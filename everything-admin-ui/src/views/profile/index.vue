@@ -36,9 +36,7 @@
             </el-form-item>
             <el-form-item label="性别">
               <el-radio-group v-model="profileForm.gender">
-                <el-radio value="0">男</el-radio>
-                <el-radio value="1">女</el-radio>
-                <el-radio value="2">保密</el-radio>
+                <el-radio v-for="item in genderOptions" :key="item.value" :value="item.value">{{ item.label }}</el-radio>
               </el-radio-group>
             </el-form-item>
             <el-form-item>
@@ -134,6 +132,7 @@ const passwordLoading = ref(false)
 const uploading = ref(false)
 const logLoading = ref(false)
 const loginLogs = ref<any[]>([])
+const genderOptions = ref<{ label: string; value: string }[]>([])
 const logPagination = reactive({ pageNum: 1, pageSize: 10, total: 0 })
 
 const profileForm = reactive({
@@ -197,6 +196,18 @@ const loadUserInfo = async () => {
   }
 }
 
+const loadGenderOptions = async () => {
+  try {
+    const res = await request.get('/system/dict/items/sys_gender')
+    genderOptions.value = (res.data || []).map((item: any) => ({
+      label: item.label,
+      value: item.value
+    }))
+  } catch {
+    // 性别选项加载失败不影响主要功能
+  }
+}
+
 const handleAvatarUpload = (file: File) => {
   const isImage = file.type.startsWith('image/')
   const isLt5M = file.size / 1024 / 1024 < 5
@@ -232,7 +243,6 @@ const uploadAvatar = async (file: File) => {
     }
     ElMessage.success(t('profile.avatarUploadSuccess'))
   } catch (error) {
-    console.error(t('profile.avatarUploadFail'), error)
     ElMessage.error(t('profile.avatarUploadFail'))
   } finally {
     uploading.value = false
@@ -254,8 +264,8 @@ const handleUpdateProfile = async () => {
         })
         ElMessage.success(t('profile.updateSuccess'))
         userStore.getUserInfo()
-      } catch (error) {
-        console.error(t('profile.updateFail'), error)
+      } catch {
+        ElMessage.error(t('profile.updateFail'))
       } finally {
         profileLoading.value = false
       }
@@ -275,8 +285,8 @@ const handleChangePassword = async () => {
         })
         ElMessage.success(t('profile.passwordChangeSuccess'))
         passwordFormRef.value?.resetFields()
-      } catch (error) {
-        console.error(t('profile.passwordChangeFail'), error)
+      } catch {
+        ElMessage.error(t('profile.passwordChangeFail'))
       } finally {
         passwordLoading.value = false
       }
@@ -293,7 +303,7 @@ const loadLoginLogs = async () => {
     loginLogs.value = res.data?.records || []
     logPagination.total = res.data?.total || 0
   } catch {
-    // silent
+    ElMessage.error(t('logLogin.loadDataFail'))
   } finally {
     logLoading.value = false
   }
@@ -308,6 +318,7 @@ const formatDate = (date: string) => {
 }
 
 onMounted(async () => {
+  loadGenderOptions()
   if (!userStore.userInfo) {
     await userStore.getUserInfo()
   }

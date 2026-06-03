@@ -12,6 +12,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -565,19 +566,68 @@ class MenuServiceTest {
     class PublishFormAsMenu {
 
         @Test
-        @DisplayName("正常发布表单为菜单")
+        @DisplayName("正常发布表单为菜单（默认render模式）")
         void publishFormAsMenu_success() {
             // Given
-            when(menuMapper.selectOne(any(LambdaQueryWrapper.class))).thenReturn(null);
+            when(menuMapper.selectByCodeIgnoreDeleted("form:test_form")).thenReturn(null);
             when(menuMapper.insert(any(Menu.class))).thenReturn(1);
+            when(roleMenuMapper.selectOne(any(LambdaQueryWrapper.class))).thenReturn(null);
             when(roleMenuMapper.insert(any(RoleMenu.class))).thenReturn(1);
 
             // When
-            menuService.publishFormAsMenu(1L, "test_form", "测试表单", "form", 1);
+            menuService.publishFormAsMenu(1L, "test_form", "测试表单", "form", 1, "render");
 
             // Then
-            verify(menuMapper).insert(any(Menu.class));
+            ArgumentCaptor<Menu> menuCaptor = ArgumentCaptor.forClass(Menu.class);
+            verify(menuMapper).insert(menuCaptor.capture());
+            Menu captured = menuCaptor.getValue();
+            assertThat(captured.getPath()).isEqualTo("system/form/render/test_form");
+            assertThat(captured.getComponent()).isEqualTo("system/form/render");
+            assertThat(captured.getFormKey()).isEqualTo("test_form");
+            assertThat(captured.getMenuMode()).isEqualTo("render");
             verify(roleMenuMapper).insert(any(RoleMenu.class));
+        }
+
+        @Test
+        @DisplayName("mode=data时path为system/form-data/{formKey}")
+        void publishFormAsMenu_modeData_pathCorrect() {
+            // Given
+            when(menuMapper.selectByCodeIgnoreDeleted("form:test_form")).thenReturn(null);
+            when(menuMapper.insert(any(Menu.class))).thenReturn(1);
+            when(roleMenuMapper.selectOne(any(LambdaQueryWrapper.class))).thenReturn(null);
+            when(roleMenuMapper.insert(any(RoleMenu.class))).thenReturn(1);
+
+            // When
+            menuService.publishFormAsMenu(1L, "test_form", "测试表单", "form", 1, "data");
+
+            // Then
+            ArgumentCaptor<Menu> menuCaptor = ArgumentCaptor.forClass(Menu.class);
+            verify(menuMapper).insert(menuCaptor.capture());
+            Menu captured = menuCaptor.getValue();
+            assertThat(captured.getPath()).isEqualTo("system/form-data/test_form");
+            assertThat(captured.getComponent()).isEqualTo("system/form/FormDataByFormKey");
+            assertThat(captured.getMenuMode()).isEqualTo("data");
+        }
+
+        @Test
+        @DisplayName("mode=render时path为system/form/render/{formKey}")
+        void publishFormAsMenu_modeRender_pathCorrect() {
+            // Given
+            when(menuMapper.selectByCodeIgnoreDeleted("form:test_form")).thenReturn(null);
+            when(menuMapper.insert(any(Menu.class))).thenReturn(1);
+            when(roleMenuMapper.selectOne(any(LambdaQueryWrapper.class))).thenReturn(null);
+            when(roleMenuMapper.insert(any(RoleMenu.class))).thenReturn(1);
+
+            // When
+            menuService.publishFormAsMenu(1L, "test_form", "测试表单", "form", 1, "render");
+
+            // Then
+            ArgumentCaptor<Menu> menuCaptor = ArgumentCaptor.forClass(Menu.class);
+            verify(menuMapper).insert(menuCaptor.capture());
+            Menu captured = menuCaptor.getValue();
+            assertThat(captured.getPath()).isEqualTo("system/form/render/test_form");
+            assertThat(captured.getComponent()).isEqualTo("system/form/render");
+            assertThat(captured.getMenuMode()).isEqualTo("render");
         }
 
         @Test
@@ -586,10 +636,11 @@ class MenuServiceTest {
             // Given
             Menu existing = createMenu(100L, 1L, "已有表单菜单", "C", 1);
             existing.setFormKey("test_form");
-            when(menuMapper.selectOne(any(LambdaQueryWrapper.class))).thenReturn(existing);
+            existing.setDeleted(0);
+            when(menuMapper.selectByCodeIgnoreDeleted("form:test_form")).thenReturn(existing);
 
             // When & Then
-            assertThatThrownBy(() -> menuService.publishFormAsMenu(1L, "test_form", "测试表单", "form", 1))
+            assertThatThrownBy(() -> menuService.publishFormAsMenu(1L, "test_form", "测试表单", "form", 1, "render"))
                     .isInstanceOf(ServiceException.class)
                     .hasMessage("该表单已发布为菜单");
             verify(menuMapper, never()).insert(any());
@@ -637,6 +688,51 @@ class MenuServiceTest {
             // Then
             Map<String, Object> node = tree.get(0);
             assertThat(node.get("formKey")).isNull();
+        }
+    }
+
+    // ============ buildTree 包含 menuMode ============
+
+    @Nested
+    @DisplayName("buildTree - 菜单树包含menuMode")
+    class BuildTreeMenuMode {
+
+        @Test
+        @DisplayName("菜单树节点包含menuMode字段")
+        void treeList_nodeContainsMenuMode() {
+            // Given
+            Menu menu = createMenu(1L, 0L, "表单数据菜单", "C", 1);
+            menu.setFormKey("test_form");
+            menu.setMenuMode("data");
+            menu.setComponent("system/form/FormDataByFormKey");
+
+            when(menuMapper.selectList(any(LambdaQueryWrapper.class)))
+                    .thenReturn(List.of(menu));
+
+            // When
+            List<Map<String, Object>> tree = menuService.treeList();
+
+            // Then
+            Map<String, Object> node = tree.get(0);
+            assertThat(node.get("menuMode")).isEqualTo("data");
+        }
+
+        @Test
+        @DisplayName("menuMode为null时节点中menuMode也为null")
+        void treeList_nullMenuMode_nodeContainsNull() {
+            // Given
+            Menu menu = createMenu(1L, 0L, "普通菜单", "C", 1);
+            menu.setMenuMode(null);
+
+            when(menuMapper.selectList(any(LambdaQueryWrapper.class)))
+                    .thenReturn(List.of(menu));
+
+            // When
+            List<Map<String, Object>> tree = menuService.treeList();
+
+            // Then
+            Map<String, Object> node = tree.get(0);
+            assertThat(node.get("menuMode")).isNull();
         }
     }
 

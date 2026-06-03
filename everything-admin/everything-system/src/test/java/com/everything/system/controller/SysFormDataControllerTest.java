@@ -10,9 +10,9 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @DisplayName("SysFormDataController 自定义表单数据控制器")
@@ -55,5 +55,36 @@ class SysFormDataControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(500))
                 .andExpect(jsonPath("$.message").value("请选择要删除的数据"));
+    }
+
+    // ===== create 端点校验测试 =====
+
+    @Test
+    @DisplayName("POST /system/form/data 校验失败时返回 400 错误")
+    void create_validationFailed_returns400() throws Exception {
+        doThrow(new ServiceException(400, "必填字段不能为空: name"))
+                .when(sysFormDataService).validateDataJson(anyLong(), anyString());
+
+        mockMvc.perform(post("/system/form/data")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"formId\":1,\"dataJson\":\"{}\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(400))
+                .andExpect(jsonPath("$.message").value("必填字段不能为空: name"));
+    }
+
+    @Test
+    @DisplayName("POST /system/form/data 调用 validateDataJson 进行校验")
+    void create_callsValidation() throws Exception {
+        doNothing().when(sysFormDataService).validateDataJson(anyLong(), anyString());
+        when(sysFormDataService.save(any())).thenReturn(true);
+
+        mockMvc.perform(post("/system/form/data")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"formId\":1,\"dataJson\":\"{\\\"name\\\":\\\"张三\\\"}\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(200));
+
+        verify(sysFormDataService).validateDataJson(eq(1L), eq("{\"name\":\"张三\"}"));
     }
 }

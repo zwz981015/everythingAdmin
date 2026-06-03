@@ -21,6 +21,7 @@
           <el-option label="upload" value="upload" />
           <el-option label="token" value="token" />
           <el-option label="log" value="log" />
+          <el-option label="rustfs" value="rustfs" />
           <el-option label="other" value="other" />
         </el-select>
       </el-form-item>

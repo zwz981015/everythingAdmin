@@ -1,0 +1,64 @@
+- generic [ref=e1]:
+  - link "跳转到主要内容" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - generic [ref=e4]:
+    - complementary [ref=e5]:
+      - generic [ref=e6]:
+        - heading "Everything Admin" [level=1] [ref=e7]:
+          - generic [ref=e8]: Everything Admin
+        - button "折叠展开侧边栏" [ref=e9] [cursor=pointer]:
+          - img [ref=e11]
+      - menubar "主导航" [ref=e13]:
+        - menuitem "报名登记 数据管理" [ref=e175] [cursor=pointer]:
+          - img [ref=e177]
+          - generic [ref=e179]: 报名登记
+          - generic [ref=e181]: 数据管理
+        - menuitem "满意度调查 表单填写" [active] [ref=e182] [cursor=pointer]:
+          - img [ref=e184]
+          - generic [ref=e186]: 满意度调查
+          - generic [ref=e188]: 表单填写
+        - menuitem "请假申请 数据管理" [ref=e189] [cursor=pointer]:
+          - img [ref=e191]
+          - generic [ref=e193]: 请假申请
+          - generic [ref=e195]: 数据管理
+        - menuitem "仪表盘 数据管理" [ref=e196] [cursor=pointer]:
+          - img [ref=e198]
+          - generic [ref=e202]: 仪表盘
+          - generic [ref=e204]: 数据管理
+        - menuitem "系统管理" [ref=e205]:
+          - generic [ref=e206] [cursor=pointer]:
+            - img [ref=e208]
+            - generic [ref=e210]: 系统管理
+            - img [ref=e212]
+    - generic [ref=e14]:
+      - generic [ref=e15]:
+        - navigation "面包屑导航" [ref=e17]:
+          - navigation "Breadcrumb" [ref=e18]:
+            - generic [ref=e19]:
+              - link "首页" [ref=e20]
+              - text: /
+            - link "满意度调查" [ref=e356]
+        - generic [ref=e23]:
+          - button "切换暗色模式" [ref=e24] [cursor=pointer]:
+            - img [ref=e27]
+          - button "通知中心" [ref=e30] [cursor=pointer]:
+            - img [ref=e31]
+          - button "管理员" [ref=e36] [cursor=pointer]:
+            - img [ref=e38]
+            - generic [ref=e39]: 管理员
+            - img [ref=e41]
+      - main [ref=e43]:
+        - generic [ref=e360]:
+          - img [ref=e362]
+          - paragraph [ref=e365]: 表单不存在
+  - generic [ref=e162]:
+    - generic [ref=e163] [cursor=pointer]: ×
+    - generic [ref=e164]:
+      - generic [ref=e165]:
+        - img [ref=e166]
+        - generic [ref=e168]: 拖拽到此处完成下载
+        - generic [ref=e169]: 图片将完成下载
+      - generic [ref=e170]: AIX智能下载器
+  - img [ref=e173] [cursor=pointer]
+  - generic "flow-ai-assistant"
+  - generic [ref=e174]: ::1

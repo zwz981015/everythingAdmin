@@ -121,7 +121,7 @@ public class MenuController {
     @PreAuthorize("hasAuthority('system:menu:add')")
     @PostMapping("/publish-form")
     public Result<Void> publishFormAsMenu(@RequestBody PublishFormMenuDTO dto) {
-        menuService.publishFormAsMenu(dto.parentId(), dto.formKey(), dto.formName(), dto.icon(), dto.sort());
+        menuService.publishFormAsMenu(dto.parentId(), dto.formKey(), dto.formName(), dto.icon(), dto.sort(), dto.menuMode());
         Result<Void> result = Result.success();
         result.setMessage("发布成功");
         return result;

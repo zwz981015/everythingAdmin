@@ -8,8 +8,9 @@ import com.everything.system.mapper.SysConfigMapper;
 import com.everything.system.mapper.SysFileMapper;
 import com.everything.system.service.ConfigService;
 import com.everything.system.service.FileService;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import software.amazon.awssdk.core.sync.RequestBody;
@@ -18,6 +19,9 @@ import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -27,13 +31,24 @@ import java.util.UUID;
  */
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class FileServiceImpl implements FileService {
 
     private final SysConfigMapper sysConfigMapper;
-    private final S3Client s3Client;
     private final ConfigService configService;
     private final SysFileMapper sysFileMapper;
+
+    @Autowired(required = false)
+    private S3Client s3Client;
+
+    @Value("${file.upload.path:./uploads}")
+    private String uploadPath;
+
+    public FileServiceImpl(SysConfigMapper sysConfigMapper, ConfigService configService,
+                           SysFileMapper sysFileMapper) {
+        this.sysConfigMapper = sysConfigMapper;
+        this.configService = configService;
+        this.sysFileMapper = sysFileMapper;
+    }
 
     private static final int DEFAULT_MAX_SIZE = 10; // MB
     private static final String DEFAULT_ALLOW_TYPES = "jpg,jpeg,png,gif,pdf";
@@ -56,38 +71,75 @@ public class FileServiceImpl implements FileService {
         String extension = getExtension(originalFilename);
         String filename = UUID.randomUUID().toString().replace("-", "") + "." + extension;
 
+        if (s3Client != null) {
+            try {
+                return uploadToS3(file, filename, originalFilename);
+            } catch (Exception e) {
+                log.warn("S3 上传失败，回退到本地存储: {}", e.getMessage());
+            }
+        }
         try {
-            PutObjectRequest putRequest = PutObjectRequest.builder()
-                    .bucket(configService.getRustFsBucket())
-                    .key(filename)
-                    .contentType(file.getContentType())
-                    .build();
-
-            s3Client.putObject(putRequest, RequestBody.fromBytes(file.getBytes()));
-
-            String url = configService.getRustFsEndpoint() + "/" + configService.getRustFsBucket() + "/" + filename;
-
-            // 保存文件记录到数据库
-            SysFile sysFile = new SysFile();
-            sysFile.setFileName(filename);
-            sysFile.setOriginalName(originalFilename);
-            sysFile.setFilePath(url);
-            sysFile.setFileSize(file.getSize());
-            sysFile.setFileType(extension);
-            sysFile.setMimeType(file.getContentType());
-            sysFile.setStorageType("s3");
-            sysFileMapper.insert(sysFile);
-
-            Map<String, String> result = new HashMap<>();
-            result.put("filename", filename);
-            result.put("originalFilename", originalFilename);
-            result.put("size", String.valueOf(file.getSize()));
-            result.put("url", url);
-            return result;
+            return uploadToLocal(file, filename, originalFilename);
         } catch (IOException e) {
-            log.error("文件上传到 RustFS 失败", e);
+            log.error("文件保存到本地失败", e);
             throw new ServiceException("文件上传失败：" + e.getMessage());
         }
+    }
+
+    private Map<String, String> uploadToS3(MultipartFile file, String filename, String originalFilename) throws IOException {
+        PutObjectRequest putRequest = PutObjectRequest.builder()
+                .bucket(configService.getRustFsBucket())
+                .key(filename)
+                .contentType(file.getContentType())
+                .build();
+
+        s3Client.putObject(putRequest, RequestBody.fromBytes(file.getBytes()));
+
+        String url = configService.getRustFsEndpoint() + "/" + configService.getRustFsBucket() + "/" + filename;
+
+        SysFile sysFile = new SysFile();
+        sysFile.setFileName(filename);
+        sysFile.setOriginalName(originalFilename);
+        sysFile.setFilePath(url);
+        sysFile.setFileSize(file.getSize());
+        sysFile.setFileType(getExtension(originalFilename));
+        sysFile.setMimeType(file.getContentType());
+        sysFile.setStorageType("s3");
+        sysFileMapper.insert(sysFile);
+
+        Map<String, String> result = new HashMap<>();
+        result.put("filename", filename);
+        result.put("originalFilename", originalFilename);
+        result.put("size", String.valueOf(file.getSize()));
+        result.put("url", url);
+        return result;
+    }
+
+    private Map<String, String> uploadToLocal(MultipartFile file, String filename, String originalFilename) throws IOException {
+        Path uploadDir = Paths.get(uploadPath).toAbsolutePath().normalize();
+        if (!Files.exists(uploadDir)) {
+            Files.createDirectories(uploadDir);
+        }
+
+        Path dest = uploadDir.resolve(filename);
+        file.transferTo(dest.toFile());
+
+        SysFile sysFile = new SysFile();
+        sysFile.setFileName(filename);
+        sysFile.setOriginalName(originalFilename);
+        sysFile.setFilePath(dest.toString());
+        sysFile.setFileSize(file.getSize());
+        sysFile.setFileType(getExtension(originalFilename));
+        sysFile.setMimeType(file.getContentType());
+        sysFile.setStorageType("local");
+        sysFileMapper.insert(sysFile);
+
+        Map<String, String> result = new HashMap<>();
+        result.put("filename", filename);
+        result.put("originalFilename", originalFilename);
+        result.put("size", String.valueOf(file.getSize()));
+        result.put("url", "/api/system/file/stream/" + filename);
+        return result;
     }
 
     @Override
@@ -95,15 +147,25 @@ public class FileServiceImpl implements FileService {
         if (filename == null || filename.isBlank()) {
             return;
         }
-        try {
-            DeleteObjectRequest deleteRequest = DeleteObjectRequest.builder()
-                    .bucket(configService.getRustFsBucket())
-                    .key(filename)
-                    .build();
-            s3Client.deleteObject(deleteRequest);
-        } catch (Exception e) {
-            log.error("文件删除失败: {}", filename, e);
-            throw new ServiceException("文件删除失败");
+        if (s3Client != null) {
+            try {
+                DeleteObjectRequest deleteRequest = DeleteObjectRequest.builder()
+                        .bucket(configService.getRustFsBucket())
+                        .key(filename)
+                        .build();
+                s3Client.deleteObject(deleteRequest);
+            } catch (Exception e) {
+                log.error("文件删除失败: {}", filename, e);
+                throw new ServiceException("文件删除失败");
+            }
+        } else {
+            try {
+                Path dest = Paths.get(uploadPath).toAbsolutePath().normalize().resolve(filename);
+                Files.deleteIfExists(dest);
+                log.info("本地文件已删除: {}", dest);
+            } catch (IOException e) {
+                log.error("本地文件删除失败: {}", filename, e);
+            }
         }
     }
 

@@ -40,34 +40,13 @@
         :unique-opened="true"
         class="sidebar-menu"
       >
-        <template v-for="menu in menus" :key="menu.id">
-          <el-sub-menu
-            v-if="menu.children && menu.children.length > 0"
-            :index="menu.path || `system-${menu.id}`"
-          >
-            <template #title>
-              <el-icon><component :is="getMenuIcon(menu.icon)" /></el-icon>
-              <span>{{ getMenuName(menu.path, menu.name) }}</span>
-            </template>
-            <el-menu-item
-              v-for="child in menu.children"
-              :key="child.id"
-              :index="child.path || `system-child-${child.id}`"
-              @click="onMenuItemClick"
-            >
-              <el-icon v-if="child.icon"><component :is="getMenuIcon(child.icon)" /></el-icon>
-              <span>{{ getMenuName(child.path, child.name) }}</span>
-            </el-menu-item>
-          </el-sub-menu>
-          <el-menu-item
-            v-else-if="menu.path"
-            :index="menu.path"
-            @click="onMenuItemClick"
-          >
-            <el-icon><component :is="getMenuIcon(menu.icon)" /></el-icon>
-            <template #title>{{ getMenuName(menu.path, menu.name) }}</template>
-          </el-menu-item>
-        </template>
+        <SidebarMenuItem
+          v-for="menu in menus"
+          :key="menu.id"
+          :menu="menu"
+          :get-icon="getMenuIcon"
+          @item-click="onMenuItemClick"
+        />
       </el-menu>
     </el-aside>
 
@@ -104,7 +83,7 @@
       <el-main id="main-content" class="main-content" tabindex="-1">
         <router-view v-slot="{ Component }">
           <transition name="fade-slide" mode="out-in">
-            <component :is="Component" />
+            <component :is="Component" :key="route.fullPath" />
           </transition>
         </router-view>
       </el-main>
@@ -116,19 +95,18 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
-import { useI18n } from 'vue-i18n'
 import { Fold, Expand, Monitor, Sunny, Moon, Operation } from '@element-plus/icons-vue'
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
 import Breadcrumb from './components/Breadcrumb.vue'
 import UserDropdown from './components/UserDropdown.vue'
 import NotificationBell from '@/components/NotificationBell.vue'
+import SidebarMenuItem from './components/SidebarMenuItem.vue'
 import { useTheme } from '@/composables/useTheme'
 import { useResponsive } from '@/composables/useResponsive'
 
 const route = useRoute()
 const router = useRouter()
 const userStore = useUserStore()
-const { t } = useI18n()
 const { isDark, toggleTheme } = useTheme()
 const { isMobile, isTablet } = useResponsive()
 
@@ -144,13 +122,6 @@ const sidebarWidth = computed(() => {
 
 const activeMenu = computed(() => route.path)
 const menus = computed(() => userStore.menus || [])
-
-const getMenuName = (path?: string, fallbackName?: string) => {
-  if (!path) return fallbackName || ''
-  const key = path.startsWith('/') ? path.slice(1) : path
-  const translated = t(`route.${key}`)
-  return translated === `route.${key}` ? (fallbackName || '') : translated
-}
 
 const getMenuIcon = (icon?: string) => {
   if (!icon) return ElementPlusIconsVue.Setting

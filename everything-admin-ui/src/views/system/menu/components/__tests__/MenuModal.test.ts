@@ -102,7 +102,7 @@ describe('MenuModal', () => {
     vm.onFormSelect('leave_form')
     await flushPromises()
 
-    expect(vm.form.component).toBe('system/form/render')
+    expect(vm.form.component).toBe('system/form/FormDataByFormKey')
     expect(vm.form.formKey).toBe('leave_form')
   })
 
@@ -137,7 +137,7 @@ describe('MenuModal', () => {
     await flushPromises()
 
     expect(menuApi.create).toHaveBeenCalledWith(
-      expect.objectContaining({ formKey: 'leave_form', component: 'system/form/render' })
+      expect.objectContaining({ formKey: 'leave_form', component: 'system/form/FormDataByFormKey' })
     )
   })
 

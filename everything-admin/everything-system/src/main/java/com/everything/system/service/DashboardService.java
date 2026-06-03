@@ -23,4 +23,10 @@ public interface DashboardService {
      * 获取部门统计分布
      */
     List<Map<String, Object>> getDeptStats();
+
+    /**
+     * 获取最近活动日志（登录日志）
+     * @param limit 返回条数
+     */
+    List<Map<String, Object>> getRecentActivities(int limit);
 }

@@ -94,3 +94,44 @@
   --sidebar-active-bg: #2d2d2d;
   --sidebar-hover-bg: #252525;
 }
+
+/* ============================================
+   Dark Theme Overrides
+   ============================================ */
+html.dark {
+  --header-bg: #1d1e1f;
+  --content-bg: #121212;
+  --card-bg: #1d1e1f;
+  --border-color: #3c3c3c;
+  --border-light: #2c2c2c;
+
+  --sidebar-bg: #1a1a1a;
+  --sidebar-text: #b0b0b0;
+  --sidebar-active-bg: #2d2d2d;
+  --sidebar-hover-bg: #252525;
+
+  --text-primary: #e5eaf3;
+  --text-regular: #cfd3dc;
+  --text-secondary: #a3a6ad;
+  --text-placeholder: #8d9095;
+  --text-disabled: #5c5f66;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* Responsive breakpoints */
+@media (max-width: 767px) {
+  :root {
+    --sidebar-width: 0px;
+    --header-height: 56px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  :root {
+    --sidebar-width: 64px;
+  }
+}

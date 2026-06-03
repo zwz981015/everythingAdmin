@@ -1,0 +1,68 @@
+- generic [active] [ref=e1]:
+  - link "跳转到主要内容" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - generic [ref=e10]:
+    - generic [ref=e12]:
+      - heading "Everything Admin" [level=1] [ref=e13]
+      - paragraph [ref=e14]: 现代企业管理平台
+      - generic [ref=e15]:
+        - generic [ref=e16]:
+          - img [ref=e18]
+          - generic [ref=e20]: 用户权限管理
+        - generic [ref=e21]:
+          - img [ref=e23]
+          - generic [ref=e25]: 系统配置
+        - generic [ref=e26]:
+          - img [ref=e28]
+          - generic [ref=e30]: 数据可视化
+    - generic [ref=e32]:
+      - generic [ref=e33]:
+        - heading "欢迎回来" [level=2] [ref=e34]
+        - paragraph [ref=e35]: 请登录您的账户
+      - generic [ref=e36]:
+        - generic [ref=e40]:
+          - img [ref=e43]
+          - textbox "请输入用户名" [ref=e45]: admin
+        - generic [ref=e49]:
+          - img [ref=e52]
+          - textbox "请输入密码" [ref=e55]: admin123
+          - img [ref=e58] [cursor=pointer]
+        - generic [ref=e61]:
+          - generic [ref=e62] [cursor=pointer]:
+            - generic [ref=e63]:
+              - checkbox "记住我"
+            - generic [ref=e65]: 记住我
+          - link "忘记密码？" [ref=e66] [cursor=pointer]:
+            - /url: "#"
+        - button "登 录" [ref=e69] [cursor=pointer]:
+          - generic [ref=e70]: 登 录
+      - generic [ref=e71]:
+        - text: 还没有账户？
+        - link "立即注册" [ref=e72] [cursor=pointer]:
+          - /url: "#"
+  - generic [ref=e73]:
+    - generic [ref=e74] [cursor=pointer]: ×
+    - generic [ref=e75]:
+      - generic [ref=e76]:
+        - img [ref=e77]
+        - generic [ref=e79]: 拖拽到此处完成下载
+        - generic [ref=e80]: 图片将完成下载
+      - generic [ref=e81]: AIX智能下载器
+  - img [ref=e84] [cursor=pointer]
+  - generic "flow-ai-assistant"
+  - generic [ref=e85]: "null"
+  - alert [ref=e86]:
+    - img [ref=e88]
+    - paragraph [ref=e90]: Request failed with status code 403
+  - alert [ref=e91]:
+    - img [ref=e93]
+    - paragraph [ref=e95]: Request failed with status code 403
+  - alert [ref=e96]:
+    - img [ref=e98]
+    - paragraph [ref=e100]: Request failed with status code 403
+  - alert [ref=e101]:
+    - img [ref=e103]
+    - paragraph [ref=e105]: Request failed with status code 403
+  - alert [ref=e106]:
+    - img [ref=e108]
+    - paragraph [ref=e110]: Request failed with status code 403

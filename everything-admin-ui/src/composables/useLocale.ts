@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 export const LOCALE_KEY = 'locale'
 export const SUPPORTED_LOCALES = ['zh', 'en'] as const
@@ -9,19 +9,16 @@ function isValidLocale(value: string): value is SupportedLocale {
   return SUPPORTED_LOCALES.includes(value as SupportedLocale)
 }
 
-function getInitialLocale(): SupportedLocale {
-  const saved = localStorage.getItem(LOCALE_KEY)
-  if (saved && isValidLocale(saved)) {
-    return saved
-  }
-  return DEFAULT_LOCALE
-}
-
-const locale = ref<SupportedLocale>(getInitialLocale())
-
 export function useLocale() {
+  const { locale } = useI18n()
+
   const initLocale = () => {
-    locale.value = getInitialLocale()
+    const saved = localStorage.getItem(LOCALE_KEY)
+    if (saved && isValidLocale(saved)) {
+      locale.value = saved
+    } else {
+      locale.value = DEFAULT_LOCALE
+    }
   }
 
   const setLocale = (value: SupportedLocale) => {

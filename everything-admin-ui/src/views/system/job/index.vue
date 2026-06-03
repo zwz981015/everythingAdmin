@@ -2,27 +2,27 @@
   <div class="job-container">
     <el-card class="search-card" shadow="never">
       <el-form :inline="true">
-        <el-form-item label="任务名称">
-          <el-input v-model="queryParams.jobName" placeholder="请输入任务名称" clearable @keyup.enter="handleSearch" />
+        <el-form-item :label="t('job.jobName')">
+          <el-input v-model="queryParams.jobName" :placeholder="t('job.jobNamePlaceholder')" clearable @keyup.enter="handleSearch" />
         </el-form-item>
-        <el-form-item label="任务分组">
-          <el-select v-model="queryParams.jobGroup" placeholder="请选择任务分组" clearable style="width: 180px">
-            <el-option label="默认" value="DEFAULT" />
-            <el-option label="系统" value="SYSTEM" />
+        <el-form-item :label="t('job.jobGroup')">
+          <el-select v-model="queryParams.jobGroup" :placeholder="t('job.jobGroupPlaceholder')" clearable style="width: 180px">
+            <el-option :label="t('job.default')" value="DEFAULT" />
+            <el-option :label="t('job.system')" value="SYSTEM" />
           </el-select>
         </el-form-item>
-        <el-form-item label="任务状态">
-          <el-select v-model="queryParams.status" placeholder="请选择任务状态" clearable style="width: 140px">
-            <el-option label="正常" :value="1" />
-            <el-option label="暂停" :value="0" />
+        <el-form-item :label="t('job.status')">
+          <el-select v-model="queryParams.status" :placeholder="t('job.statusPlaceholder')" clearable style="width: 140px">
+            <el-option :label="t('job.normal')" :value="1" />
+            <el-option :label="t('job.pause')" :value="0" />
           </el-select>
         </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="handleSearch">
-            <el-icon><Search /></el-icon> 搜索
+            <el-icon><Search /></el-icon> {{ t('common.search') }}
           </el-button>
           <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon> 重置
+            <el-icon><Refresh /></el-icon> {{ t('common.reset') }}
           </el-button>
         </el-form-item>
       </el-form>
@@ -31,13 +31,13 @@
     <el-card class="table-card" shadow="never">
       <template #header>
         <div class="table-header">
-          <span class="table-title">定时任务</span>
+          <span class="table-title">{{ t('job.title') }}</span>
           <div>
             <el-button type="primary" @click="handleAdd">
-              <el-icon><Plus /></el-icon> 新增
+              <el-icon><Plus /></el-icon> {{ t('job.add') }}
             </el-button>
             <el-button type="danger" :disabled="!selectedIds.length" @click="handleBatchDelete">
-              <el-icon><Delete /></el-icon> 批量删除
+              <el-icon><Delete /></el-icon> {{ t('job.batchDelete') }}
             </el-button>
           </div>
         </div>
@@ -45,46 +45,46 @@
 
       <el-table :data="tableData" v-loading="loading" stripe @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="50" />
-        <el-table-column prop="jobId" label="任务编号" width="100" align="center" />
-        <el-table-column prop="jobName" label="任务名称" min-width="150" show-overflow-tooltip />
-        <el-table-column prop="jobGroup" label="任务分组" width="100" align="center">
+        <el-table-column prop="jobId" :label="t('job.jobId')" width="100" align="center" />
+        <el-table-column prop="jobName" :label="t('job.jobName')" min-width="150" show-overflow-tooltip />
+        <el-table-column prop="jobGroup" :label="t('job.jobGroup')" width="100" align="center">
           <template #default="{ row }">
             <el-tag :type="row.jobGroup === 'SYSTEM' ? 'warning' : 'primary'" size="small">
-              {{ row.jobGroup === 'SYSTEM' ? '系统' : '默认' }}
+              {{ row.jobGroup === 'SYSTEM' ? t('job.system') : t('job.default') }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="invokeTarget" label="调用目标" min-width="200" show-overflow-tooltip />
-        <el-table-column prop="cronExpression" label="cron表达式" width="170" align="center" />
-        <el-table-column prop="status" label="状态" width="80" align="center">
+        <el-table-column prop="invokeTarget" :label="t('job.invokeTarget')" min-width="200" show-overflow-tooltip />
+        <el-table-column prop="cronExpression" :label="t('job.cronExpression')" width="170" align="center" />
+        <el-table-column prop="status" :label="t('job.status')" width="80" align="center">
           <template #default="{ row }">
             <el-tag :type="row.status === 1 ? 'success' : 'danger'" size="small">
-              {{ row.status === 1 ? '正常' : '暂停' }}
+              {{ row.status === 1 ? t('job.normal') : t('job.pause') }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="concurrent" label="并发" width="80" align="center">
+        <el-table-column prop="concurrent" :label="t('job.concurrent')" width="80" align="center">
           <template #default="{ row }">
             <el-tag :type="row.concurrent === 0 ? 'success' : 'danger'" size="small">
-              {{ row.concurrent === 0 ? '允许' : '禁止' }}
+              {{ row.concurrent === 0 ? t('job.allow') : t('job.forbid') }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="创建时间" width="170" :formatter="formatTime" />
-        <el-table-column label="操作" width="260" fixed="right">
+        <el-table-column prop="createTime" :label="t('job.createTime')" width="170" :formatter="formatTime" />
+        <el-table-column :label="t('job.action')" width="260" fixed="right">
           <template #default="{ row }">
             <div class="action-buttons">
-              <el-tooltip content="编辑" placement="top">
+              <el-tooltip :content="t('job.edit')" placement="top">
                 <el-button link type="primary" size="small" @click="handleEdit(row)">
                   <el-icon><Edit /></el-icon>
                 </el-button>
               </el-tooltip>
-              <el-tooltip content="删除" placement="top">
+              <el-tooltip :content="t('job.delete')" placement="top">
                 <el-button link type="danger" size="small" @click="handleDelete(row)">
                   <el-icon><Delete /></el-icon>
                 </el-button>
               </el-tooltip>
-              <el-tooltip :content="row.status === 1 ? '暂停' : '恢复'" placement="top">
+              <el-tooltip :content="row.status === 1 ? t('job.pause') : t('job.resume')" placement="top">
                 <el-button
                   link
                   :type="row.status === 1 ? 'warning' : 'success'"
@@ -94,7 +94,7 @@
                   <el-icon><component :is="row.status === 1 ? VideoPause : VideoPlay" /></el-icon>
                 </el-button>
               </el-tooltip>
-              <el-tooltip content="执行一次" placement="top">
+              <el-tooltip :content="t('job.runOnce')" placement="top">
                 <el-button link type="info" size="small" @click="handleRunOnce(row)">
                   <el-icon><CaretRight /></el-icon>
                 </el-button>
@@ -117,56 +117,55 @@
       </div>
     </el-card>
 
-    <!-- 新增/编辑对话框 -->
     <el-dialog
       v-model="dialogVisible"
-      :title="isEdit ? '编辑定时任务' : '新增定时任务'"
+      :title="isEdit ? t('job.editTitle') : t('job.addTitle')"
       width="600px"
       destroy-on-close
       @close="handleDialogClose"
     >
       <el-form ref="formRef" :model="form" :rules="formRules" label-width="100px">
-        <el-form-item label="任务名称" prop="jobName">
-          <el-input v-model="form.jobName" placeholder="请输入任务名称" />
+        <el-form-item :label="t('job.jobName')" prop="jobName">
+          <el-input v-model="form.jobName" :placeholder="t('job.jobNamePlaceholder')" />
         </el-form-item>
-        <el-form-item label="任务分组" prop="jobGroup">
-          <el-select v-model="form.jobGroup" placeholder="请选择任务分组" style="width: 100%">
-            <el-option label="默认" value="DEFAULT" />
-            <el-option label="系统" value="SYSTEM" />
+        <el-form-item :label="t('job.jobGroup')" prop="jobGroup">
+          <el-select v-model="form.jobGroup" :placeholder="t('job.jobGroupPlaceholder')" style="width: 100%">
+            <el-option :label="t('job.default')" value="DEFAULT" />
+            <el-option :label="t('job.system')" value="SYSTEM" />
           </el-select>
         </el-form-item>
-        <el-form-item label="调用目标" prop="invokeTarget">
-          <el-input v-model="form.invokeTarget" placeholder="请输入调用目标字符串" />
+        <el-form-item :label="t('job.invokeTarget')" prop="invokeTarget">
+          <el-input v-model="form.invokeTarget" :placeholder="t('job.invokeTargetPlaceholder')" />
         </el-form-item>
-        <el-form-item label="cron表达式" prop="cronExpression">
-          <el-input v-model="form.cronExpression" placeholder="请输入cron表达式" />
+        <el-form-item :label="t('job.cronExpression')" prop="cronExpression">
+          <el-input v-model="form.cronExpression" :placeholder="t('job.cronExpressionPlaceholder')" />
         </el-form-item>
-        <el-form-item label="执行策略" prop="misfirePolicy">
+        <el-form-item :label="t('job.misfirePolicy')" prop="misfirePolicy">
           <el-radio-group v-model="form.misfirePolicy">
-            <el-radio label="1">立即执行</el-radio>
-            <el-radio label="2">执行一次</el-radio>
-            <el-radio label="3">放弃执行</el-radio>
+            <el-radio label="1">{{ t('job.executeNow') }}</el-radio>
+            <el-radio label="2">{{ t('job.executeOnce') }}</el-radio>
+            <el-radio label="3">{{ t('job.giveUp') }}</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="是否并发" prop="concurrent">
+        <el-form-item :label="t('job.concurrent')" prop="concurrent">
           <el-radio-group v-model="form.concurrent">
-            <el-radio :label="0">允许</el-radio>
-            <el-radio :label="1">禁止</el-radio>
+            <el-radio :label="0">{{ t('job.allow') }}</el-radio>
+            <el-radio :label="1">{{ t('job.forbid') }}</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="状态" prop="status">
+        <el-form-item :label="t('job.status')" prop="status">
           <el-radio-group v-model="form.status">
-            <el-radio :label="1">正常</el-radio>
-            <el-radio :label="0">暂停</el-radio>
+            <el-radio :label="1">{{ t('job.normal') }}</el-radio>
+            <el-radio :label="0">{{ t('job.pause') }}</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="备注" prop="remark">
-          <el-input v-model="form.remark" type="textarea" :rows="3" placeholder="请输入备注" />
+        <el-form-item :label="t('job.remark')" prop="remark">
+          <el-input v-model="form.remark" type="textarea" :rows="3" :placeholder="t('job.remarkPlaceholder')" />
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="handleDialogClose">取消</el-button>
-        <el-button type="primary" :loading="submitLoading" @click="handleSubmit">确定</el-button>
+        <el-button @click="handleDialogClose">{{ t('common.cancel') }}</el-button>
+        <el-button type="primary" :loading="submitLoading" @click="handleSubmit">{{ t('common.confirm') }}</el-button>
       </template>
     </el-dialog>
   </div>
@@ -179,6 +178,9 @@ import type { FormInstance } from 'element-plus'
 import { Search, Refresh, Plus, Edit, Delete, CaretRight, VideoPause, VideoPlay } from '@element-plus/icons-vue'
 import { jobApi } from '@/api/modules/job'
 import type { Job, JobQuery } from '@/api/types'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 const loading = ref(false)
 const tableData = ref<Job[]>([])
@@ -198,7 +200,6 @@ const queryParams = reactive<JobQuery & { pageNum: number; pageSize: number }>({
   pageSize: 10
 })
 
-// --- Dialog state ---
 const dialogVisible = ref(false)
 const submitLoading = ref(false)
 const formRef = ref<FormInstance>()
@@ -218,25 +219,14 @@ const defaultForm = (): Job => ({
 
 const form = reactive<Job>(defaultForm())
 
-const formRules = {
-  jobName: [
-    { required: true, message: '请输入任务名称', trigger: 'blur' }
-  ],
-  jobGroup: [
-    { required: true, message: '请选择任务分组', trigger: 'change' }
-  ],
-  invokeTarget: [
-    { required: true, message: '请输入调用目标字符串', trigger: 'blur' }
-  ],
-  cronExpression: [
-    { required: true, message: '请输入cron表达式', trigger: 'blur' }
-  ],
-  misfirePolicy: [
-    { required: true, message: '请选择执行策略', trigger: 'change' }
-  ]
-}
+const formRules = computed(() => ({
+  jobName: [{ required: true, message: t('job.jobNameRequired'), trigger: 'blur' }],
+  jobGroup: [{ required: true, message: t('job.jobGroupRequired'), trigger: 'change' }],
+  invokeTarget: [{ required: true, message: t('job.invokeTargetRequired'), trigger: 'blur' }],
+  cronExpression: [{ required: true, message: t('job.cronRequired'), trigger: 'blur' }],
+  misfirePolicy: [{ required: true, message: t('job.misfirePolicyRequired'), trigger: 'change' }]
+}))
 
-// --- Data loading ---
 const loadData = async () => {
   loading.value = true
   try {
@@ -244,7 +234,7 @@ const loadData = async () => {
     tableData.value = res.data?.records || []
     total.value = res.data?.total || 0
   } catch (error) {
-    ElMessage.error('加载数据失败')
+    ElMessage.error(t('job.loadDataFail'))
   } finally {
     loading.value = false
   }
@@ -267,7 +257,6 @@ const handleSelectionChange = (rows: Job[]) => {
   selectedIds.value = rows.map(r => r.jobId!).filter(Boolean)
 }
 
-// --- Add / Edit ---
 const resetForm = () => {
   Object.assign(form, defaultForm())
   editJobId.value = undefined
@@ -285,7 +274,7 @@ const handleEdit = async (row: Job) => {
     const res = await jobApi.getById(row.jobId!)
     Object.assign(form, res.data)
   } catch (error) {
-    ElMessage.error('获取任务信息失败')
+    ElMessage.error(t('job.getInfoFail'))
   }
   dialogVisible.value = true
 }
@@ -304,77 +293,75 @@ const handleSubmit = async () => {
     try {
       if (isEdit.value) {
         await jobApi.update({ ...form, jobId: editJobId.value })
-        ElMessage.success('更新成功')
+        ElMessage.success(t('job.updateSuccess'))
       } else {
         await jobApi.add(form)
-        ElMessage.success('创建成功')
+        ElMessage.success(t('job.createSuccess'))
       }
       handleDialogClose()
       loadData()
     } catch (error) {
-      ElMessage.error(isEdit.value ? '更新失败' : '创建失败')
+      ElMessage.error(isEdit.value ? t('job.updateFail') : t('job.createFail'))
     } finally {
       submitLoading.value = false
     }
   })
 }
 
-// --- Delete ---
 const handleDelete = async (row: Job) => {
   try {
-    await ElMessageBox.confirm(`确认要删除任务"${row.jobName}"吗？`, '确认')
+    await ElMessageBox.confirm(t('job.confirmDelete', { name: row.jobName }), t('common.confirm'))
     await jobApi.delete([row.jobId!])
-    ElMessage.success('删除成功')
+    ElMessage.success(t('job.deleteSuccess'))
     loadData()
   } catch (error: any) {
     if (error !== 'cancel') {
-      ElMessage.error('删除失败')
+      ElMessage.error(t('job.deleteFail'))
     }
   }
 }
 
 const handleBatchDelete = async () => {
   try {
-    await ElMessageBox.confirm(`确认要删除选中的${selectedIds.value.length}条记录吗？`, '确认')
+    await ElMessageBox.confirm(t('job.confirmBatchDelete', { count: selectedIds.value.length }), t('common.confirm'))
     await jobApi.delete(selectedIds.value)
-    ElMessage.success('删除成功')
+    ElMessage.success(t('job.deleteSuccess'))
     loadData()
   } catch (error: any) {
     if (error !== 'cancel') {
-      ElMessage.error('删除失败')
+      ElMessage.error(t('job.deleteFail'))
     }
   }
 }
 
-// --- Status toggle ---
 const handleToggleStatus = async (row: Job) => {
   const isPause = row.status === 1
-  const actionLabel = isPause ? '暂停' : '恢复'
+  const confirmMsg = isPause ? t('job.confirmPause', { name: row.jobName }) : t('job.confirmResume', { name: row.jobName })
   try {
-    await ElMessageBox.confirm(`确认要${actionLabel}任务"${row.jobName}"吗？`, '确认')
+    await ElMessageBox.confirm(confirmMsg, t('common.confirm'))
     if (isPause) {
       await jobApi.pause(row.jobId!)
+      ElMessage.success(t('job.pauseSuccess'))
     } else {
       await jobApi.resume(row.jobId!)
+      ElMessage.success(t('job.resumeSuccess'))
     }
-    ElMessage.success(`${actionLabel}成功`)
     loadData()
   } catch (error: any) {
     if (error !== 'cancel') {
-      ElMessage.error(`${actionLabel}失败`)
+      ElMessage.error(isPause ? t('job.pauseFail') : t('job.resumeFail'))
     }
   }
 }
 
-// --- Run once ---
 const handleRunOnce = async (row: Job) => {
   try {
-    await ElMessageBox.confirm(`确认要立即执行一次任务"${row.jobName}"吗？`, '确认')
+    await ElMessageBox.confirm(t('job.confirmRun', { name: row.jobName }), t('common.confirm'))
     await jobApi.run(row.jobId!)
-    ElMessage.success('执行成功')
+    ElMessage.success(t('job.runSuccess'))
   } catch (error: any) {
     if (error !== 'cancel') {
-      ElMessage.error('执行失败')
+      ElMessage.error(t('job.runFail'))
     }
   }
 }

@@ -30,7 +30,7 @@ describe('formField API Module', () => {
     it('should POST new form field', async () => {
       vi.mocked(request.post).mockResolvedValue({ code: 200 })
 
-      const data = { formId: 1, fieldName: 'username', fieldType: 'text' }
+      const data = { formId: 1, fieldName: 'username', fieldType: 'input' as const, fieldLabel: '用户名', sortOrder: 0 }
       await formFieldApi.create(data)
 
       expect(request.post).toHaveBeenCalledWith('/system/form/field', data)
@@ -42,8 +42,8 @@ describe('formField API Module', () => {
       vi.mocked(request.post).mockResolvedValue({ code: 200 })
 
       const fields = [
-        { formId: 1, fieldName: 'name', fieldType: 'text' },
-        { formId: 1, fieldName: 'age', fieldType: 'number' }
+        { formId: 1, fieldName: 'name', fieldType: 'input' as const, fieldLabel: '姓名', sortOrder: 0 },
+        { formId: 1, fieldName: 'age', fieldType: 'number' as const, fieldLabel: '年龄', sortOrder: 1 }
       ]
       await formFieldApi.createBatch(fields)
 
@@ -55,7 +55,7 @@ describe('formField API Module', () => {
     it('should PUT form field update', async () => {
       vi.mocked(request.put).mockResolvedValue({ code: 200 })
 
-      const data = { id: 1, fieldName: 'updated_field' }
+      const data = { id: 1, formId: 1, fieldName: 'updated_field', fieldType: 'input' as const, fieldLabel: '更新字段', sortOrder: 0 }
       await formFieldApi.update(data)
 
       expect(request.put).toHaveBeenCalledWith('/system/form/field', data)

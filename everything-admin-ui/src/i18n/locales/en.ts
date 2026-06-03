@@ -62,7 +62,8 @@ export default {
     settings: 'Settings',
     langSwitchToZh: 'Switched to Chinese',
     langSwitchToEn: 'Switched to English',
-    comingSoon: 'Coming soon'
+    comingSoon: 'Coming soon',
+    loading: 'Loading...'
   },
   login: {
     brandSubtitle: 'Enterprise Management Platform',
@@ -681,6 +682,7 @@ export default {
     formNotFound: 'Form not found',
     formDisabled: 'Form is disabled',
     publicSubmit: 'Submit',
+    submit: 'Submit',
     fromTemplate: 'From Template',
     templatePicker: 'Select Template',
     templateCreateSuccess: 'Created from template successfully',
@@ -697,6 +699,11 @@ export default {
     publishMenuDuplicate: 'This form is already published as a menu',
     selectParentMenu: 'Please select parent menu',
     menuName: 'Menu Name',
-    linkedForm: 'Linked Form'
+    linkedForm: 'Linked Form',
+    menuMode: 'Menu Mode',
+    menuModeData: 'Data Management',
+    menuModeRender: 'Form Submission',
+    menuModeDataDesc: 'Show data list with CRUD operations',
+    menuModeRenderDesc: 'User fills and submits the form directly'
   }
 }

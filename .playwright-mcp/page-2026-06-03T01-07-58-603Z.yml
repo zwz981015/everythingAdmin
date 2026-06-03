@@ -1,0 +1,96 @@
+- generic [ref=e1]:
+  - link "跳转到主要内容" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - generic [ref=e4]:
+    - complementary [ref=e5]:
+      - generic [ref=e6]:
+        - heading "Everything Admin" [level=1] [ref=e7]:
+          - generic [ref=e8]: Everything Admin
+        - button "折叠展开侧边栏" [ref=e9] [cursor=pointer]:
+          - img [ref=e11]
+      - menubar "主导航" [ref=e13]:
+        - menuitem "报名登记 数据管理" [ref=e218] [cursor=pointer]:
+          - img [ref=e220]
+          - generic [ref=e222]: 报名登记
+          - generic [ref=e224]: 数据管理
+        - menuitem "满意度调查 表单填写" [active] [ref=e225] [cursor=pointer]:
+          - img [ref=e227]
+          - generic [ref=e229]: 满意度调查
+          - generic [ref=e231]: 表单填写
+        - menuitem "请假申请 数据管理" [ref=e232] [cursor=pointer]:
+          - img [ref=e234]
+          - generic [ref=e236]: 请假申请
+          - generic [ref=e238]: 数据管理
+        - menuitem "仪表盘 数据管理" [ref=e239] [cursor=pointer]:
+          - img [ref=e241]
+          - generic [ref=e245]: 仪表盘
+          - generic [ref=e247]: 数据管理
+        - menuitem "系统管理" [ref=e248]:
+          - generic [ref=e249] [cursor=pointer]:
+            - img [ref=e251]
+            - generic [ref=e253]: 系统管理
+            - img [ref=e255]
+    - generic [ref=e14]:
+      - generic [ref=e15]:
+        - navigation "面包屑导航" [ref=e17]:
+          - navigation "Breadcrumb" [ref=e18]:
+            - generic [ref=e19]:
+              - link "首页" [ref=e20]
+              - text: /
+            - link "满意度调查" [ref=e268]
+        - generic [ref=e23]:
+          - button "切换暗色模式" [ref=e24] [cursor=pointer]:
+            - img [ref=e27]
+          - button "通知中心" [ref=e30] [cursor=pointer]:
+            - img [ref=e31]
+          - button "管理员" [ref=e257] [cursor=pointer]:
+            - img [ref=e258]
+            - generic [ref=e259]: 管理员
+            - img [ref=e42]
+      - main [ref=e44]:
+        - generic [ref=e270]:
+          - generic [ref=e271]:
+            - heading "满意度调查" [level=2] [ref=e272]
+            - paragraph [ref=e273]: 客户或员工满意度调查模板，包含评分和建议
+          - generic [ref=e274]:
+            - generic [ref=e275]:
+              - generic [ref=e276]:
+                - generic [ref=e277]: "* 整体满意度"
+                - slider "* 整体满意度" [ref=e279]:
+                  - img [ref=e282] [cursor=pointer]
+                  - img [ref=e286] [cursor=pointer]
+                  - img [ref=e290] [cursor=pointer]
+                  - img [ref=e294] [cursor=pointer]
+                  - img [ref=e298] [cursor=pointer]
+              - generic [ref=e300]:
+                - generic [ref=e301]: 服务评价
+                - slider "服务评价" [ref=e303]:
+                  - img [ref=e306] [cursor=pointer]
+                  - img [ref=e310] [cursor=pointer]
+                  - img [ref=e314] [cursor=pointer]
+                  - img [ref=e318] [cursor=pointer]
+                  - img [ref=e322] [cursor=pointer]
+              - generic [ref=e324]:
+                - generic [ref=e325]: 改进建议
+                - textbox "改进建议" [ref=e328]:
+                  - /placeholder: 请留下您的宝贵建议
+              - generic [ref=e329]:
+                - generic [ref=e330]: 联系方式
+                - textbox "联系方式" [ref=e334]:
+                  - /placeholder: 手机号或邮箱（选填）
+            - generic [ref=e335]:
+              - button "提交" [ref=e336] [cursor=pointer]:
+                - generic [ref=e337]: 提交
+              - button "重置" [ref=e338] [cursor=pointer]:
+                - generic [ref=e339]: 重置
+  - generic [ref=e205]:
+    - generic [ref=e206] [cursor=pointer]: ×
+    - generic [ref=e207]:
+      - generic [ref=e208]:
+        - img [ref=e209]
+        - generic [ref=e211]: 拖拽到此处完成下载
+        - generic [ref=e212]: 图片将完成下载
+      - generic [ref=e213]: AIX智能下载器
+  - img [ref=e216] [cursor=pointer]
+  - generic "flow-ai-assistant"
+  - generic [ref=e217]: ::1

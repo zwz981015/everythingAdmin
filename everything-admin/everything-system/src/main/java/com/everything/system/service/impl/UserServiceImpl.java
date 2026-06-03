@@ -2,9 +2,12 @@ package com.everything.system.service.impl;
 
 import com.alibaba.excel.EasyExcel;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.everything.common.annotation.DataScope;
 import com.everything.common.exception.ServiceException;
 import com.everything.common.result.ExcelResultVO;
+import com.everything.system.aspect.DataScopeAspect;
 import com.everything.system.entity.User;
 import com.everything.system.entity.UserRole;
 import com.everything.system.entity.Dept;
@@ -45,6 +48,7 @@ public class UserServiceImpl implements UserService {
 
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
+    @DataScope(deptAlias = "d", userAlias = "u")
     @Override
     public Page<User> pageList(java.util.Map<String, Object> query, int pageNum, int pageSize) {
         Page<User> page = new Page<>(pageNum, pageSize);
@@ -74,8 +78,16 @@ public class UserServiceImpl implements UserService {
             }
         }
 
-        wrapper.orderByDesc(User::getCreateTime);
-        Page<User> result = userMapper.selectPage(page, wrapper);
+        // ORDER BY 已在 UserMapper.xml 中定义，避免 sqlSegment 包含 ORDER BY 导致 COUNT 查询语法错误
+
+        // 应用数据权限条件
+        String dataScopeCondition = DataScopeAspect.getDataScopeCondition();
+        if (dataScopeCondition != null && !dataScopeCondition.isEmpty()) {
+            wrapper.apply(dataScopeCondition.replace("AND ", ""));
+        }
+
+        // 使用带部门关联的查询
+        Page<User> result = userMapper.selectPageWithDept(page, wrapper);
 
         // 批量查询部门信息，避免N+1问题
         List<Long> deptIds = result.getRecords().stream()
@@ -154,9 +166,18 @@ public class UserServiceImpl implements UserService {
             }
         }
 
-        // 不更新密码字段（使用单独的重置密码接口）
-        user.setPassword(null);
-        userMapper.updateById(user);
+        // 使用 LambdaUpdateWrapper 精确指定更新字段，避免误更新密码
+        LambdaUpdateWrapper<User> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(User::getId, user.getId());
+        if (user.getUsername() != null) wrapper.set(User::getUsername, user.getUsername());
+        if (user.getNickname() != null) wrapper.set(User::getNickname, user.getNickname());
+        if (user.getEmail() != null) wrapper.set(User::getEmail, user.getEmail());
+        if (user.getPhone() != null) wrapper.set(User::getPhone, user.getPhone());
+        if (user.getGender() != null) wrapper.set(User::getGender, user.getGender());
+        if (user.getAvatar() != null) wrapper.set(User::getAvatar, user.getAvatar());
+        if (user.getStatus() != null) wrapper.set(User::getStatus, user.getStatus());
+        if (user.getDeptId() != null) wrapper.set(User::getDeptId, user.getDeptId());
+        userMapper.update(null, wrapper);
     }
 
     @Override
@@ -270,6 +291,16 @@ public class UserServiceImpl implements UserService {
         Map<String, String> genderLabels = getDictLabels("sys_gender");
         Map<String, String> statusLabels = getDictLabels("sys_status");
 
+        // 批量查询部门信息，避免 N+1 查询
+        List<Long> deptIds = users.stream()
+                .map(User::getDeptId)
+                .filter(id -> id != null)
+                .distinct()
+                .collect(Collectors.toList());
+        Map<Long, Dept> deptMap = deptIds.isEmpty() ? Map.of() :
+                deptMapper.selectBatchIds(deptIds).stream()
+                        .collect(Collectors.toMap(Dept::getId, d -> d));
+
         return users.stream().map(user -> {
             UserExcelModel model = new UserExcelModel();
             model.setUsername(user.getUsername());
@@ -279,9 +310,9 @@ public class UserServiceImpl implements UserService {
             // 性别从字典获取
             String genderVal = user.getGender();
             model.setGender(genderLabels.getOrDefault(genderVal, "-"));
-            // 部门名称
+            // 部门名称（从批量查询的缓存中获取）
             if (user.getDeptId() != null) {
-                Dept dept = deptMapper.selectById(user.getDeptId());
+                Dept dept = deptMap.get(user.getDeptId());
                 model.setDeptName(dept != null ? dept.getName() : "");
             } else {
                 model.setDeptName("");
@@ -356,8 +387,8 @@ public class UserServiceImpl implements UserService {
                     String statusLabel = model.getStatus();
                     String statusVal = statusValues.get(statusLabel);
                     user.setStatus(statusVal != null ? Integer.parseInt(statusVal) : 1);
-                    // 设置默认密码
-                    user.setPassword(passwordEncoder.encode("123456"));
+                    // 设置随机默认密码
+                    user.setPassword(passwordEncoder.encode(generateSecurePassword()));
                     userMapper.insert(user);
                     successRows++;
                 } catch (Exception e) {

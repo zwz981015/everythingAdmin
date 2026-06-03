@@ -62,7 +62,8 @@ export default {
     settings: '系统设置',
     langSwitchToZh: '已切换为中文',
     langSwitchToEn: '已切换为英文',
-    comingSoon: '功能开发中'
+    comingSoon: '功能开发中',
+    loading: '加载中...'
   },
   login: {
     brandSubtitle: '现代企业管理平台',
@@ -681,6 +682,7 @@ export default {
     formNotFound: '表单不存在',
     formDisabled: '表单已停用',
     publicSubmit: '提交',
+    submit: '提交',
     fromTemplate: '从模板创建',
     templatePicker: '选择模板',
     templateCreateSuccess: '从模板创建成功',
@@ -697,6 +699,11 @@ export default {
     publishMenuDuplicate: '该表单已发布为菜单',
     selectParentMenu: '请选择父菜单',
     menuName: '菜单名称',
-    linkedForm: '关联表单'
+    linkedForm: '关联表单',
+    menuMode: '菜单模式',
+    menuModeData: '数据管理',
+    menuModeRender: '表单填写',
+    menuModeDataDesc: '显示数据列表，支持增删改查',
+    menuModeRenderDesc: '用户直接填写并提交表单'
   }
 }

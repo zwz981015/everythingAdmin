@@ -7,6 +7,7 @@ import com.everything.system.entity.Role;
 import com.everything.system.entity.RoleMenu;
 import com.everything.system.mapper.RoleMapper;
 import com.everything.system.mapper.RoleMenuMapper;
+import com.everything.system.model.excel.RoleExcelModel;
 import com.everything.system.service.RoleService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -172,5 +173,21 @@ public class RoleServiceImpl implements RoleService {
         // 删除角色菜单关联
         roleMenuMapper.delete(new LambdaQueryWrapper<RoleMenu>()
                 .in(RoleMenu::getRoleId, ids));
+    }
+
+    @Override
+    public List<RoleExcelModel> exportRoles() {
+        LambdaQueryWrapper<Role> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Role::getDeleted, 0);
+        wrapper.orderByAsc(Role::getSort);
+        List<Role> roles = roleMapper.selectList(wrapper);
+
+        return roles.stream().map(role -> new RoleExcelModel(
+                role.getName(),
+                role.getCode(),
+                role.getDescription(),
+                role.getSort(),
+                role.getStatus()
+        )).collect(Collectors.toList());
     }
 }

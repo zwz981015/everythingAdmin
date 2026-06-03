@@ -2,18 +2,18 @@
   <div class="gen-container">
     <el-card class="search-card" shadow="never">
       <el-form :inline="true">
-        <el-form-item label="表名称">
-          <el-input v-model="queryParams.tableName" placeholder="请输入表名称" clearable @keyup.enter="handleSearch" />
+        <el-form-item :label="t('gen.tableName')">
+          <el-input v-model="queryParams.tableName" :placeholder="t('gen.tableNamePlaceholder')" clearable @keyup.enter="handleSearch" />
         </el-form-item>
-        <el-form-item label="表描述">
-          <el-input v-model="queryParams.tableComment" placeholder="请输入表描述" clearable @keyup.enter="handleSearch" />
+        <el-form-item :label="t('gen.tableComment')">
+          <el-input v-model="queryParams.tableComment" :placeholder="t('gen.tableCommentPlaceholder')" clearable @keyup.enter="handleSearch" />
         </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="handleSearch">
-            <el-icon><Search /></el-icon> 搜索
+            <el-icon><Search /></el-icon> {{ t('common.search') }}
           </el-button>
           <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon> 重置
+            <el-icon><Refresh /></el-icon> {{ t('common.reset') }}
           </el-button>
         </el-form-item>
       </el-form>
@@ -22,13 +22,13 @@
     <el-card class="table-card" shadow="never">
       <template #header>
         <div class="table-header">
-          <span class="table-title">代码生成</span>
+          <span class="table-title">{{ t('gen.title') }}</span>
           <div>
             <el-button type="primary" @click="handleImport">
-              <el-icon><Download /></el-icon> 导入表
+              <el-icon><Download /></el-icon> {{ t('gen.importTable') }}
             </el-button>
             <el-button type="danger" :disabled="!selectedIds.length" @click="handleBatchDelete">
-              <el-icon><Delete /></el-icon> 批量删除
+              <el-icon><Delete /></el-icon> {{ t('gen.batchDelete') }}
             </el-button>
           </div>
         </div>
@@ -36,36 +36,36 @@
 
       <el-table :data="tableData" v-loading="loading" stripe @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="50" />
-        <el-table-column prop="tableId" label="序号" width="80" align="center" />
-        <el-table-column prop="tableName" label="表名称" min-width="150" show-overflow-tooltip />
-        <el-table-column prop="tableComment" label="表描述" min-width="150" show-overflow-tooltip />
-        <el-table-column prop="className" label="实体类名称" min-width="150" show-overflow-tooltip />
-        <el-table-column prop="createTime" label="创建时间" width="170" :formatter="formatTime" />
-        <el-table-column prop="updateTime" label="更新时间" width="170" :formatter="formatTime" />
-        <el-table-column label="操作" width="200" fixed="right">
+        <el-table-column prop="tableId" :label="t('gen.tableId')" width="80" align="center" />
+        <el-table-column prop="tableName" :label="t('gen.tableName')" min-width="150" show-overflow-tooltip />
+        <el-table-column prop="tableComment" :label="t('gen.tableComment')" min-width="150" show-overflow-tooltip />
+        <el-table-column prop="className" :label="t('gen.className')" min-width="150" show-overflow-tooltip />
+        <el-table-column prop="createTime" :label="t('gen.createTime')" width="170" :formatter="formatTime" />
+        <el-table-column prop="updateTime" :label="t('gen.updateTime')" width="170" :formatter="formatTime" />
+        <el-table-column :label="t('gen.action')" width="200" fixed="right">
           <template #default="{ row }">
             <div class="action-buttons">
-              <el-tooltip content="预览" placement="top">
+              <el-tooltip :content="t('gen.preview')" placement="top">
                 <el-button link type="primary" size="small" @click="handlePreview(row)">
                   <el-icon><View /></el-icon>
                 </el-button>
               </el-tooltip>
-              <el-tooltip content="编辑" placement="top">
+              <el-tooltip :content="t('gen.edit')" placement="top">
                 <el-button link type="primary" size="small" @click="handleEdit(row)">
                   <el-icon><Edit /></el-icon>
                 </el-button>
               </el-tooltip>
-              <el-tooltip content="同步" placement="top">
+              <el-tooltip :content="t('gen.sync')" placement="top">
                 <el-button link type="primary" size="small" @click="handleSync(row)">
                   <el-icon><Refresh /></el-icon>
                 </el-button>
               </el-tooltip>
-              <el-tooltip content="生成" placement="top">
+              <el-tooltip :content="t('gen.generate')" placement="top">
                 <el-button link type="success" size="small" @click="handleGenerate(row)">
                   <el-icon><Download /></el-icon>
                 </el-button>
               </el-tooltip>
-              <el-tooltip content="删除" placement="top">
+              <el-tooltip :content="t('gen.delete')" placement="top">
                 <el-button link type="danger" size="small" @click="handleDelete(row)">
                   <el-icon><Delete /></el-icon>
                 </el-button>
@@ -88,38 +88,36 @@
       </div>
     </el-card>
 
-    <!-- 导入表对话框 -->
-    <el-dialog v-model="importVisible" title="导入表" width="800px" destroy-on-close>
+    <el-dialog v-model="importVisible" :title="t('gen.importTitle')" width="800px" destroy-on-close>
       <el-form :inline="true" style="margin-bottom: 16px">
-        <el-form-item label="表名称">
-          <el-input v-model="importQuery.tableName" placeholder="请输入表名称" clearable />
+        <el-form-item :label="t('gen.tableName')">
+          <el-input v-model="importQuery.tableName" :placeholder="t('gen.tableNamePlaceholder')" clearable />
         </el-form-item>
-        <el-form-item label="表描述">
-          <el-input v-model="importQuery.tableComment" placeholder="请输入表描述" clearable />
+        <el-form-item :label="t('gen.tableComment')">
+          <el-input v-model="importQuery.tableComment" :placeholder="t('gen.tableCommentPlaceholder')" clearable />
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" @click="loadDbTables">搜索</el-button>
-          <el-button @click="importQuery.tableName = ''; importQuery.tableComment = ''; loadDbTables()">重置</el-button>
+          <el-button type="primary" @click="loadDbTables">{{ t('common.search') }}</el-button>
+          <el-button @click="importQuery.tableName = ''; importQuery.tableComment = ''; loadDbTables()">{{ t('common.reset') }}</el-button>
         </el-form-item>
       </el-form>
       <el-table :data="dbTableData" v-loading="importLoading" stripe @selection-change="handleImportSelectionChange" max-height="400">
         <el-table-column type="selection" width="50" />
-        <el-table-column prop="tableName" label="表名称" min-width="200" show-overflow-tooltip />
-        <el-table-column prop="tableComment" label="表描述" min-width="200" show-overflow-tooltip />
+        <el-table-column prop="tableName" :label="t('gen.tableName')" min-width="200" show-overflow-tooltip />
+        <el-table-column prop="tableComment" :label="t('gen.tableComment')" min-width="200" show-overflow-tooltip />
       </el-table>
       <template #footer>
-        <el-button @click="importVisible = false">取消</el-button>
-        <el-button type="primary" :disabled="!importSelected.length" @click="handleImportConfirm">确定导入</el-button>
+        <el-button @click="importVisible = false">{{ t('common.cancel') }}</el-button>
+        <el-button type="primary" :disabled="!importSelected.length" @click="handleImportConfirm">{{ t('gen.confirmImport') }}</el-button>
       </template>
     </el-dialog>
 
-    <!-- 预览代码对话框 -->
-    <el-dialog v-model="previewVisible" title="代码预览" width="80%" destroy-on-close>
+    <el-dialog v-model="previewVisible" :title="t('gen.codePreview')" width="80%" destroy-on-close>
       <el-tabs v-model="previewActiveTab">
         <el-tab-pane v-for="(_, key) in previewData" :key="key" :label="key" :name="key">
           <div class="code-preview">
             <el-button class="copy-btn" type="primary" size="small" @click="handleCopy(previewData[key])">
-              复制
+              {{ t('gen.copy') }}
             </el-button>
             <pre><code>{{ previewData[key] }}</code></pre>
           </div>
@@ -127,7 +125,6 @@
       </el-tabs>
     </el-dialog>
 
-    <!-- 编辑弹窗 -->
     <GenModal ref="genModalRef" @refresh="loadData" />
   </div>
 </template>
@@ -139,6 +136,9 @@ import { Search, Refresh, Edit, Delete, View, Download } from '@element-plus/ico
 import { genApi } from '@/api/modules'
 import type { GenTable } from '@/api/types'
 import GenModal from './components/GenModal.vue'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 const loading = ref(false)
 const tableData = ref<GenTable[]>([])
@@ -157,7 +157,6 @@ const queryParams = reactive({
   pageSize: 10
 })
 
-// 导入相关
 const importVisible = ref(false)
 const importLoading = ref(false)
 const dbTableData = ref<GenTable[]>([])
@@ -167,12 +166,10 @@ const importQuery = reactive({
   tableComment: ''
 })
 
-// 预览相关
 const previewVisible = ref(false)
 const previewActiveTab = ref('')
 const previewData = ref<Record<string, string>>({})
 
-// 编辑弹窗
 const genModalRef = ref<InstanceType<typeof GenModal> | null>(null)
 
 const loadData = async () => {
@@ -182,7 +179,7 @@ const loadData = async () => {
     tableData.value = res.data?.records || []
     total.value = res.data?.total || 0
   } catch (error) {
-    ElMessage.error('加载数据失败')
+    ElMessage.error(t('gen.loadDataFail'))
   } finally {
     loading.value = false
   }
@@ -204,7 +201,6 @@ const handleSelectionChange = (rows: GenTable[]) => {
   selectedIds.value = rows.map(r => r.tableId!).filter(Boolean)
 }
 
-// 导入
 const handleImport = () => {
   importVisible.value = true
   importSelected.value = []
@@ -217,7 +213,7 @@ const loadDbTables = async () => {
     const res = await genApi.listDbTables(importQuery)
     dbTableData.value = res.data || []
   } catch (error) {
-    ElMessage.error('加载数据库表失败')
+    ElMessage.error(t('gen.loadDbTablesFail'))
   } finally {
     importLoading.value = false
   }
@@ -230,15 +226,14 @@ const handleImportSelectionChange = (rows: GenTable[]) => {
 const handleImportConfirm = async () => {
   try {
     await genApi.importTables(importSelected.value)
-    ElMessage.success('导入成功')
+    ElMessage.success(t('gen.importSuccess'))
     importVisible.value = false
     loadData()
   } catch (error) {
-    ElMessage.error('导入失败')
+    ElMessage.error(t('gen.importFail'))
   }
 }
 
-// 预览
 const handlePreview = async (row: GenTable) => {
   try {
     const res = await genApi.previewCode(row.tableId!)
@@ -247,30 +242,27 @@ const handlePreview = async (row: GenTable) => {
     previewActiveTab.value = keys.length > 0 ? keys[0] : ''
     previewVisible.value = true
   } catch (error) {
-    ElMessage.error('预览失败')
+    ElMessage.error(t('gen.previewFail'))
   }
 }
 
-// 编辑
 const handleEdit = (row: GenTable) => {
   genModalRef.value?.open(row.tableId!)
 }
 
-// 同步
 const handleSync = async (row: GenTable) => {
   try {
-    await ElMessageBox.confirm(`确认要同步表"${row.tableName}"的结构吗？`, '确认')
+    await ElMessageBox.confirm(t('gen.confirmSync', { name: row.tableName }), t('common.confirm'))
     await genApi.synchDb(row.tableName!)
-    ElMessage.success('同步成功')
+    ElMessage.success(t('gen.syncSuccess'))
     loadData()
   } catch (error: any) {
     if (error !== 'cancel') {
-      ElMessage.error('同步失败')
+      ElMessage.error(t('gen.syncFail'))
     }
   }
 }
 
-// 生成
 const handleGenerate = async (row: GenTable) => {
   try {
     const res = await genApi.downloadCode(row.tableName!)
@@ -281,45 +273,43 @@ const handleGenerate = async (row: GenTable) => {
     link.download = `${row.tableName}.zip`
     link.click()
     window.URL.revokeObjectURL(url)
-    ElMessage.success('生成成功')
+    ElMessage.success(t('gen.generateSuccess'))
   } catch (error) {
-    ElMessage.error('生成失败')
+    ElMessage.error(t('gen.generateFail'))
   }
 }
 
-// 删除
 const handleDelete = async (row: GenTable) => {
   try {
-    await ElMessageBox.confirm(`确认要删除表"${row.tableName}"的配置吗？`, '确认')
+    await ElMessageBox.confirm(t('gen.confirmDelete', { name: row.tableName }), t('common.confirm'))
     await genApi.delete([row.tableId!])
-    ElMessage.success('删除成功')
+    ElMessage.success(t('gen.deleteSuccess'))
     loadData()
   } catch (error: any) {
     if (error !== 'cancel') {
-      ElMessage.error('删除失败')
+      ElMessage.error(t('gen.deleteFail'))
     }
   }
 }
 
 const handleBatchDelete = async () => {
   try {
-    await ElMessageBox.confirm(`确认要删除选中的${selectedIds.value.length}条记录吗？`, '确认')
+    await ElMessageBox.confirm(t('gen.confirmBatchDelete', { count: selectedIds.value.length }), t('common.confirm'))
     await genApi.delete(selectedIds.value)
-    ElMessage.success('删除成功')
+    ElMessage.success(t('gen.deleteSuccess'))
     loadData()
   } catch (error: any) {
     if (error !== 'cancel') {
-      ElMessage.error('删除失败')
+      ElMessage.error(t('gen.deleteFail'))
     }
   }
 }
 
-// 复制
 const handleCopy = (text: string) => {
   navigator.clipboard.writeText(text).then(() => {
-    ElMessage.success('复制成功')
+    ElMessage.success(t('gen.copySuccess'))
   }).catch(() => {
-    ElMessage.error('复制失败')
+    ElMessage.error(t('gen.copyFail'))
   })
 }
 

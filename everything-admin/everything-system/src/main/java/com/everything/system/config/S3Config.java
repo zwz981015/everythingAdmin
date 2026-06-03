@@ -30,6 +30,11 @@ public class S3Config {
         String bucket = configService.getRustFsBucket();
         String region = configService.getRustFsRegion();
 
+        if (accessKey == null || accessKey.isBlank() || secretKey == null || secretKey.isBlank()) {
+            log.warn("S3 credentials not configured, S3Client will not be available");
+            return null;
+        }
+
         log.info("Initializing S3Client with endpoint: {}, bucket: {}", endpoint, bucket);
 
         AwsBasicCredentials credentials = AwsBasicCredentials.create(accessKey, secretKey);

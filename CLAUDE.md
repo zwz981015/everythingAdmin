@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-everythingAdmin is a Vue 3 + Spring Boot 3.2 admin system with JWT authentication, MySQL 8.0, and Redis 7.
+everythingAdmin is a Vue 3 + Spring Boot 3.3 admin system with JWT authentication, MySQL 8.0, and Redis 7.
 
 ```
 everythingAdmin/
@@ -19,9 +19,15 @@ everythingAdmin/
 
 ### Frontend (`everything-admin-ui/`)
 ```bash
-npm run dev          # Start dev server (port 5173, proxies /api to 8080)
-npm run build        # Production build (vue-tsc -b && vite build)
-npm run lint         # ESLint with auto-fix
+npm run dev            # 启动开发服务器 (端口 5173，代理 /api 到 8088)
+npm run build          # 生产构建 (vue-tsc -b && vite build)
+npm run lint           # ESLint 自动修复
+npm run test           # 运行单元测试 (vitest run，279 个测试)
+npm run test:watch     # 监听模式运行测试
+npm run test:coverage  # 运行测试并生成覆盖率报告 (覆盖率 90%+)
+npm run test:e2e       # 运行 E2E 测试 (Playwright，9 个规格文件)
+npm run test:e2e:ui    # 以 UI 模式运行 E2E 测试
+npm run test:e2e:report # 查看 E2E 测试报告
 ```
 
 ### Backend (`everything-admin/`)
@@ -59,7 +65,13 @@ cd docker && docker-compose up -d    # Start MySQL + Redis
 ### Database
 - MySQL with soft delete (`deleted` column)
 - MyBatis-Plus for ORM
-- Key tables: `sys_user`, `sys_menu`, `sys_role`, `sys_user_role`
+- Key tables: `sys_user`, `sys_menu`, `sys_role`, `sys_user_role`, `sys_dept`, `sys_notification`, `sys_config`
+
+### Configuration Management
+- `sys_config` 表存储业务配置（如 RustFS 对象存储凭据）
+- `ConfigService` 从数据库读取配置，无需在 `application.yml` 中硬编码
+- `application.yml` 仅包含基础设施配置（数据库、Redis、JWT）
+- `application-prod.yml` 生产环境覆盖配置（关闭 Swagger、限制 Actuator、info 日志）
 
 ### Frontend State
 - Pinia store (`useUserStore`) manages `token` and `userInfo`
@@ -76,10 +88,29 @@ cd docker && docker-compose up -d    # Start MySQL + Redis
 | API Request module | `everything-admin-ui/src/api/request.ts` |
 | User Store | `everything-admin-ui/src/stores/user.ts` |
 | Vite config (API proxy) | `everything-admin-ui/vite.config.ts` |
+| Backend config | `everything-admin/everything-system/src/main/resources/application.yml` |
+| Production config | `everything-admin/everything-system/src/main/resources/application-prod.yml` |
+| Env example | `everything-admin/.env.example` |
 
 ## Development Ports
-- Backend: **8080**
-- Frontend dev server: **5173** (proxies `/api` to 8080)
+- Backend: **8088**
+- Frontend dev server: **5173** (proxies `/api` to 8088)
+
+## Environment Variables
+
+配置文件: `everything-admin/.env`（从 `.env.example` 复制）
+
+| 变量 | 必填 | 说明 | 默认值 |
+|------|------|------|--------|
+| `JWT_SECRET` | 是 | JWT 签名密钥（至少32字符） | - |
+| `DB_USERNAME` | 否 | MySQL 用户名 | `root` |
+| `DB_PASSWORD` | 否 | MySQL 密码 | `root` |
+| `REDIS_HOST` | 否 | Redis 地址 | `localhost` |
+| `REDIS_PORT` | 否 | Redis 端口 | `6379` |
+| `REDIS_PASSWORD` | 否 | Redis 密码 | 空 |
+| `FILE_UPLOAD_PATH` | 否 | 文件上传路径 | `./uploads` |
+
+> RustFS 对象存储凭据存储在数据库 `sys_config` 表中，通过 `ConfigService` 读取，不使用环境变量。在管理后台「系统配置」页面中管理。
 
 ## Default Credentials (Dev)
 - Frontend login: `admin` / `admin123`

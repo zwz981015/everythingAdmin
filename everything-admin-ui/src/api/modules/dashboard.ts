@@ -27,6 +27,16 @@ export interface DeptStatItem {
   color: string
 }
 
+export interface RecentActivity {
+  type: string
+  username: string
+  ip: string
+  location: string
+  status: number
+  time: string
+  description: string
+}
+
 export const dashboardApi = {
   getStats() {
     return request.get<any, { data: DashboardStats }>('/dashboard/stats')
@@ -36,5 +46,8 @@ export const dashboardApi = {
   },
   getDeptStats() {
     return request.get<any, { data: DeptStatItem[] }>('/dashboard/dept-stats')
+  },
+  getRecentActivities(limit: number = 10) {
+    return request.get<any, { data: RecentActivity[] }>(`/dashboard/recent-activities?limit=${limit}`)
   }
 }

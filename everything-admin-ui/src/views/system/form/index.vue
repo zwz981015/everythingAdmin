@@ -98,6 +98,7 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Refresh, Plus, Edit, Delete, Setting, CopyDocument, Document, Promotion } from '@element-plus/icons-vue'
 import type { FormDefinitionRecord } from '@/types/form'
@@ -108,6 +109,7 @@ import TemplatePicker from './components/TemplatePicker.vue'
 import PublishMenuDialog from './components/PublishMenuDialog.vue'
 
 const { t } = useI18n()
+const router = useRouter()
 
 const loading = ref(false)
 const tableData = ref<FormDefinitionRecord[]>([])
@@ -188,7 +190,16 @@ const handleDesign = (row: FormDefinitionRecord) => {
   formDesignerRef.value.open(row.id)
 }
 
-const handlePublishMenu = (row: FormDefinitionRecord) => {
+const handlePublishMenu = async (row: FormDefinitionRecord) => {
+  try {
+    const res = await formDefinitionApi.getMenuByFormId(row.id)
+    if (res.data) {
+      router.push('/' + res.data.path)
+      return
+    }
+  } catch {
+    // Menu not found, proceed to open dialog
+  }
   publishMenuRef.value.open(row.formKey, row.formName)
 }
 

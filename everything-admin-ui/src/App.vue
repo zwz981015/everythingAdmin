@@ -3,5 +3,12 @@
 </template>
 
 <script setup lang="ts">
-// App root component
+import { onMounted } from 'vue'
+import { useTheme } from '@/composables/useTheme'
+
+const { initTheme } = useTheme()
+
+onMounted(() => {
+  initTheme()
+})
 </script>

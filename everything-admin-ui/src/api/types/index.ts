@@ -99,6 +99,7 @@ export interface Menu {
   icon?: string
   component?: string
   formKey?: string
+  menuMode?: string
   sort?: number
   visible?: number
   status: number
@@ -120,6 +121,7 @@ export interface MenuTreeNode {
   icon?: string
   component?: string
   formKey?: string
+  menuMode?: string
   sort?: number
   visible?: number
   status?: number

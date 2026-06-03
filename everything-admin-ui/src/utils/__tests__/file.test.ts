@@ -1,11 +1,14 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import {
   formatSize,
   getFileIcon,
   getFileTypeCategory,
   isImageFile,
   isPreviewableFile,
-  sortFiles
+  sortFiles,
+  copyFileUrl,
+  getFileExtensionFromUrl,
+  isImageUrl
 } from '../file'
 import type { SysFile } from '@/api/modules/file'
 
@@ -254,5 +257,80 @@ describe('sortFiles', () => {
   it('defaults to name ascending for unknown sortBy', () => {
     const sorted = sortFiles([...files], 'unknown' as any, 'asc')
     expect(sorted.map(f => f.originalName)).toEqual(['a.txt', 'b.txt', 'c.txt'])
+  })
+})
+
+describe('copyFileUrl', () => {
+  it('calls navigator.clipboard.writeText with the given url', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      writable: true,
+      configurable: true
+    })
+
+    await copyFileUrl('https://example.com/file.png')
+
+    expect(writeText).toHaveBeenCalledWith('https://example.com/file.png')
+  })
+
+  it('throws when clipboard write fails', async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error('Permission denied'))
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      writable: true,
+      configurable: true
+    })
+
+    await expect(copyFileUrl('https://example.com/file.png')).rejects.toThrow('Permission denied')
+  })
+
+  it('throws when url is empty', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      writable: true,
+      configurable: true
+    })
+
+    await copyFileUrl('')
+
+    expect(writeText).toHaveBeenCalledWith('')
+  })
+})
+
+describe('getFileExtensionFromUrl', () => {
+  it('extracts extension from simple URL', () => {
+    expect(getFileExtensionFromUrl('https://example.com/photo.jpg')).toBe('jpg')
+  })
+
+  it('extracts extension from URL with query string', () => {
+    expect(getFileExtensionFromUrl('https://example.com/photo.png?token=abc')).toBe('png')
+  })
+
+  it('extracts extension from URL with hash', () => {
+    expect(getFileExtensionFromUrl('/uploads/image.webp#preview')).toBe('webp')
+  })
+
+  it('returns lowercase extension', () => {
+    expect(getFileExtensionFromUrl('https://example.com/PHOTO.JPG')).toBe('jpg')
+  })
+
+  it('returns empty string for URLs without extension', () => {
+    expect(getFileExtensionFromUrl('https://example.com/path')).toBe('')
+  })
+})
+
+describe('isImageUrl', () => {
+  it('returns true for image URLs', () => {
+    expect(isImageUrl('https://example.com/photo.jpg')).toBe(true)
+    expect(isImageUrl('/uploads/image.png')).toBe(true)
+    expect(isImageUrl('https://cdn.example.com/pic.webp?v=1')).toBe(true)
+  })
+
+  it('returns false for non-image URLs', () => {
+    expect(isImageUrl('https://example.com/doc.pdf')).toBe(false)
+    expect(isImageUrl('/uploads/file.zip')).toBe(false)
+    expect(isImageUrl('https://example.com/video.mp4')).toBe(false)
   })
 })

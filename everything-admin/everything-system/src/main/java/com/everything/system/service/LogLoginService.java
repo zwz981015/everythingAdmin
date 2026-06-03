@@ -58,6 +58,16 @@ public class LogLoginService {
     }
 
     /**
+     * 查询指定用户的登录日志
+     */
+    public IPage<LogLogin> pageByUserId(Long userId, int pageNum, int pageSize) {
+        LambdaQueryWrapper<LogLogin> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(LogLogin::getUserId, userId);
+        wrapper.orderByDesc(LogLogin::getLoginTime);
+        return logLoginMapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
+    }
+
+    /**
      * 清理超过7天的登录日志
      * 每天凌晨2点执行
      */
@@ -69,7 +79,6 @@ public class LogLoginService {
 
         LambdaQueryWrapper<LogLogin> wrapper = new LambdaQueryWrapper<>();
         wrapper.lt(LogLogin::getLoginTime, threshold);
-        wrapper.eq(LogLogin::getDeleted, 0);
 
         int deleted = logLoginMapper.delete(wrapper);
         log.info("清理登录日志: 删除 {} 条超过7天的记录", deleted);

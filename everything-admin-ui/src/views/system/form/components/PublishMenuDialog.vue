@@ -44,6 +44,13 @@
       <el-form-item :label="$t('menu.sort')">
         <el-input-number v-model="form.sort" :min="0" :max="9999" />
       </el-form-item>
+      <el-form-item :label="$t('form.menuMode')">
+        <el-radio-group v-model="form.menuMode">
+          <el-radio value="data">{{ $t('form.menuModeData') }}</el-radio>
+          <el-radio value="render">{{ $t('form.menuModeRender') }}</el-radio>
+        </el-radio-group>
+        <div class="mode-desc">{{ form.menuMode === 'render' ? $t('form.menuModeRenderDesc') : $t('form.menuModeDataDesc') }}</div>
+      </el-form-item>
     </el-form>
     <template #footer>
       <el-button @click="handleClose">{{ $t('common.cancel') }}</el-button>
@@ -80,7 +87,8 @@ const form = reactive({
   formName: '',
   parentId: 0,
   icon: '',
-  sort: 0
+  sort: 0,
+  menuMode: 'data'
 })
 
 const rules = {
@@ -103,6 +111,7 @@ const open = async (formKey: string, formName: string) => {
   form.parentId = 0
   form.icon = ''
   form.sort = 0
+  form.menuMode = 'data'
   visible.value = true
 }
 
@@ -122,7 +131,8 @@ const handleSubmit = async () => {
           formKey: form.formKey,
           formName: form.formName,
           icon: form.icon || undefined,
-          sort: form.sort
+          sort: form.sort,
+          menuMode: form.menuMode
         })
         ElMessage.success(t('form.publishMenuSuccess'))
         emit('refresh')
@@ -166,5 +176,11 @@ defineExpose({ open })
 .icon-item.active {
   background-color: #409eff;
   color: #fff;
+}
+
+.mode-desc {
+  font-size: 12px;
+  color: #909399;
+  margin-top: 4px;
 }
 </style>

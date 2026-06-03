@@ -4,3 +4,6 @@ target/
 .DS_Store
 docker/mysql/data/
 docker/redis/data/
+credentials*.json
+.idea/
+.env

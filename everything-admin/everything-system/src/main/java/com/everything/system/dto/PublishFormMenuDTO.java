@@ -8,5 +8,6 @@ public record PublishFormMenuDTO(
         String formKey,
         String formName,
         String icon,
-        Integer sort
+        Integer sort,
+        String menuMode
 ) {}

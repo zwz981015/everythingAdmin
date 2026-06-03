@@ -1,0 +1,118 @@
+- generic [active] [ref=e1]:
+  - link "跳转到主要内容" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - generic [ref=e4]:
+    - complementary [ref=e5]:
+      - generic [ref=e6]:
+        - heading "Everything Admin" [level=1] [ref=e7]:
+          - generic [ref=e8]: Everything Admin
+        - button "折叠展开侧边栏" [ref=e9] [cursor=pointer]:
+          - img [ref=e11]
+      - menubar "主导航" [ref=e13]
+    - generic [ref=e14]:
+      - generic [ref=e15]:
+        - navigation "面包屑导航" [ref=e17]:
+          - navigation "Breadcrumb" [ref=e18]:
+            - generic [ref=e19]:
+              - link "首页" [ref=e20]
+              - text: /
+            - link "表单数据" [ref=e22]
+        - generic [ref=e23]:
+          - button "切换暗色模式" [ref=e24] [cursor=pointer]:
+            - img [ref=e27]
+          - button "通知中心" [ref=e30] [cursor=pointer]:
+            - img [ref=e31]
+          - button "管理员" [ref=e36] [cursor=pointer]:
+            - img [ref=e38]
+            - generic [ref=e39]: 管理员
+            - img [ref=e41]
+      - main [ref=e43]:
+        - generic [ref=e45]:
+          - generic [ref=e47]:
+            - generic [ref=e48]: 报名登记
+            - generic [ref=e49]:
+              - generic [ref=e51]:
+                - img [ref=e54]
+                - textbox "搜索数据..." [ref=e56]
+              - button "新增数据" [ref=e57] [cursor=pointer]:
+                - generic [ref=e58]:
+                  - img [ref=e60]
+                  - text: 新增数据
+              - button "批量删除" [disabled] [ref=e62]:
+                - generic [ref=e63]:
+                  - img [ref=e65]
+                  - text: 批量删除
+              - button "导出数据" [ref=e67] [cursor=pointer]:
+                - generic [ref=e68]:
+                  - img [ref=e70]
+                  - text: 导出数据
+          - generic [ref=e72]:
+            - generic [ref=e73]:
+              - generic [ref=e74]:
+                - table [ref=e76]:
+                  - rowgroup [ref=e87]:
+                    - row "Select all rows 序号 姓名 Sort by 姓名 手机号 Sort by 手机号 邮箱 Sort by 邮箱 上传照片 Sort by 上传照片 备注 Sort by 备注 提交时间 操作" [ref=e88]:
+                      - columnheader "Select all rows" [ref=e89]:
+                        - generic "Select all rows" [ref=e91]:
+                          - generic [ref=e92] [cursor=pointer]:
+                            - checkbox "Select all rows" [disabled]
+                      - columnheader "序号" [ref=e94]:
+                        - generic [ref=e95]: 序号
+                      - columnheader "姓名 Sort by 姓名" [ref=e96] [cursor=pointer]:
+                        - generic [ref=e97]:
+                          - text: 姓名
+                          - button "Sort by 姓名" [ref=e98]
+                      - columnheader "手机号 Sort by 手机号" [ref=e101] [cursor=pointer]:
+                        - generic [ref=e102]:
+                          - text: 手机号
+                          - button "Sort by 手机号" [ref=e103]
+                      - columnheader "邮箱 Sort by 邮箱" [ref=e106] [cursor=pointer]:
+                        - generic [ref=e107]:
+                          - text: 邮箱
+                          - button "Sort by 邮箱" [ref=e108]
+                      - columnheader "上传照片 Sort by 上传照片" [ref=e111] [cursor=pointer]:
+                        - generic [ref=e112]:
+                          - text: 上传照片
+                          - button "Sort by 上传照片" [ref=e113]
+                      - columnheader "备注 Sort by 备注" [ref=e116] [cursor=pointer]:
+                        - generic [ref=e117]:
+                          - text: 备注
+                          - button "Sort by 备注" [ref=e118]
+                      - columnheader "提交时间" [ref=e121]:
+                        - generic [ref=e122]: 提交时间
+                      - columnheader "操作" [ref=e123]:
+                        - generic [ref=e124]: 操作
+                - generic [ref=e128]:
+                  - table:
+                    - rowgroup
+                  - generic [ref=e130]: No Data
+              - img [ref=e133]
+            - generic [ref=e135]:
+              - generic [ref=e136]: Total 0
+              - generic [ref=e139] [cursor=pointer]:
+                - generic:
+                  - combobox [ref=e141]
+                  - generic [ref=e142]: 10/page
+                - img [ref=e145]
+              - button "Go to previous page" [disabled] [ref=e147]:
+                - generic:
+                  - img
+              - list [ref=e148]:
+                - listitem "page 1" [ref=e149]: "1"
+              - button "Go to next page" [disabled] [ref=e150]:
+                - generic:
+                  - img
+              - generic [ref=e151]:
+                - generic [ref=e152]: Go to
+                - spinbutton "Page" [ref=e155]: "1"
+  - generic [ref=e156]:
+    - generic [ref=e157] [cursor=pointer]: ×
+    - generic [ref=e158]:
+      - generic [ref=e159]:
+        - img [ref=e160]
+        - generic [ref=e162]: 拖拽到此处完成下载
+        - generic [ref=e163]: 图片将完成下载
+      - generic [ref=e164]: AIX智能下载器
+  - img [ref=e167] [cursor=pointer]
+  - generic "flow-ai-assistant"
+  - generic [ref=e168]: ::1

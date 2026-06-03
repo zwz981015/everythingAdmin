@@ -1,0 +1,113 @@
+- generic [active] [ref=e1]:
+  - link "跳转到主要内容" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - generic [ref=e4]:
+    - complementary [ref=e5]:
+      - generic [ref=e6]:
+        - heading "Everything Admin" [level=1] [ref=e7]:
+          - generic [ref=e8]: Everything Admin
+        - button "折叠展开侧边栏" [ref=e9] [cursor=pointer]:
+          - img [ref=e11]
+      - menubar "主导航" [ref=e13]
+    - generic [ref=e14]:
+      - generic [ref=e15]:
+        - navigation "面包屑导航" [ref=e17]:
+          - navigation "Breadcrumb" [ref=e18]:
+            - generic [ref=e19]:
+              - link "首页" [ref=e20]
+              - text: /
+            - link "表单管理" [ref=e22]
+        - generic [ref=e23]:
+          - button "切换暗色模式" [ref=e24] [cursor=pointer]:
+            - img [ref=e27]
+          - button "通知中心" [ref=e30] [cursor=pointer]:
+            - img [ref=e31]
+          - button [ref=e36] [cursor=pointer]:
+            - img [ref=e39]
+            - img [ref=e42]
+      - main [ref=e44]:
+        - generic [ref=e45]:
+          - generic [ref=e48]:
+            - generic [ref=e49]:
+              - generic [ref=e50]: 表单名称
+              - textbox "表单名称" [ref=e54]:
+                - /placeholder: 请输入表单名称
+            - generic [ref=e55]:
+              - generic [ref=e56]: 表单标识
+              - textbox "表单标识" [ref=e60]:
+                - /placeholder: 请输入表单标识（唯一）
+            - generic [ref=e61]:
+              - generic [ref=e62]: 状态
+              - generic [ref=e65] [cursor=pointer]:
+                - generic:
+                  - combobox "状态" [ref=e67]
+                  - generic [ref=e68]: 请选择状态
+                - img [ref=e71]
+            - generic [ref=e74]:
+              - button "查询" [ref=e75] [cursor=pointer]:
+                - generic [ref=e76]:
+                  - img [ref=e78]
+                  - text: 查询
+              - button "重置" [ref=e80] [cursor=pointer]:
+                - generic [ref=e81]:
+                  - img [ref=e83]
+                  - text: 重置
+          - generic [ref=e85]:
+            - generic [ref=e87]:
+              - generic [ref=e88]: 表单管理
+              - button "新增表单" [ref=e90] [cursor=pointer]:
+                - generic [ref=e91]:
+                  - img [ref=e93]
+                  - text: 新增表单
+            - generic [ref=e95]:
+              - generic [ref=e96]:
+                - generic [ref=e97]:
+                  - table [ref=e99]:
+                    - rowgroup [ref=e107]:
+                      - row "表单名称 表单标识 描述 状态 创建时间 操作" [ref=e108]:
+                        - columnheader "表单名称" [ref=e109]:
+                          - generic [ref=e110]: 表单名称
+                        - columnheader "表单标识" [ref=e111]:
+                          - generic [ref=e112]: 表单标识
+                        - columnheader "描述" [ref=e113]:
+                          - generic [ref=e114]: 描述
+                        - columnheader "状态" [ref=e115]:
+                          - generic [ref=e116]: 状态
+                        - columnheader "创建时间" [ref=e117]:
+                          - generic [ref=e118]: 创建时间
+                        - columnheader "操作" [ref=e119]:
+                          - generic [ref=e120]: 操作
+                  - generic [ref=e124]:
+                    - table:
+                      - rowgroup
+                    - generic [ref=e126]: No Data
+                - img [ref=e129]
+              - generic [ref=e131]:
+                - generic [ref=e132]: Total 0
+                - generic [ref=e135] [cursor=pointer]:
+                  - generic:
+                    - combobox [ref=e137]
+                    - generic [ref=e138]: 10/page
+                  - img [ref=e141]
+                - button "Go to previous page" [disabled] [ref=e143]:
+                  - generic:
+                    - img
+                - list [ref=e144]:
+                  - listitem "page 1" [ref=e145]: "1"
+                - button "Go to next page" [disabled] [ref=e146]:
+                  - generic:
+                    - img
+                - generic [ref=e147]:
+                  - generic [ref=e148]: Go to
+                  - spinbutton "Page" [ref=e151]: "1"
+  - generic [ref=e152]:
+    - generic [ref=e153] [cursor=pointer]: ×
+    - generic [ref=e154]:
+      - generic [ref=e155]:
+        - img [ref=e156]
+        - generic [ref=e158]: 拖拽到此处完成下载
+        - generic [ref=e159]: 图片将完成下载
+      - generic [ref=e160]: AIX智能下载器
+  - img [ref=e163] [cursor=pointer]
+  - generic "flow-ai-assistant"
+  - generic [ref=e164]: ::1

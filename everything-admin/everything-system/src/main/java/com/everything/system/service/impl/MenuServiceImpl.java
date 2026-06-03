@@ -170,35 +170,57 @@ public class MenuServiceImpl implements MenuService {
 
     @Override
     @Transactional
-    public void publishFormAsMenu(Long parentId, String formKey, String formName, String icon, Integer sort) {
-        // 检查 formKey 是否已有菜单
-        Menu existing = menuMapper.selectOne(new LambdaQueryWrapper<Menu>()
-                .eq(Menu::getFormKey, formKey)
-                .eq(Menu::getDeleted, 0));
-        if (existing != null) {
+    public void publishFormAsMenu(Long parentId, String formKey, String formName, String icon, Integer sort, String menuMode) {
+        String code = "form:" + formKey;
+        String mode = (menuMode != null && !menuMode.isBlank()) ? menuMode : "data";
+        String pathPrefix = "render".equals(mode) ? "system/form/render/" : "system/form-data/";
+        String componentPrefix = "render".equals(mode) ? "system/form/render" : "system/form/FormDataByFormKey";
+
+        // 检查是否已有相同 code 的菜单（忽略软删除状态，避免唯一键冲突）
+        Menu existingByCode = menuMapper.selectByCodeIgnoreDeleted(code);
+        if (existingByCode != null && existingByCode.getDeleted() == 0) {
             throw new ServiceException("该表单已发布为菜单");
         }
 
-        // 创建菜单记录
-        Menu menu = new Menu();
-        menu.setParentId(parentId != null ? parentId : 0L);
-        menu.setName(formName);
-        menu.setType("C");
-        menu.setPath("system/form/render");
-        menu.setComponent("system/form/render");
-        menu.setIcon(icon != null ? icon : "document");
-        menu.setFormKey(formKey);
-        menu.setSort(sort != null ? sort : 0);
-        menu.setVisible(1);
-        menu.setStatus(0);
-        menu.setDeleted(0);
-        menuMapper.insert(menu);
+        Long menuId;
+        if (existingByCode != null && existingByCode.getDeleted() == 1) {
+            // 恢复软删除的记录，避免唯一键冲突
+            menuMapper.restoreMenu(existingByCode.getId(),
+                    parentId != null ? parentId : 0L, formName, "C",
+                    pathPrefix + formKey, componentPrefix,
+                    icon != null ? icon : "document", formKey, mode,
+                    sort != null ? sort : 0, 1, 1);
+            menuId = existingByCode.getId();
+        } else {
+            // 创建新菜单记录
+            Menu menu = new Menu();
+            menu.setParentId(parentId != null ? parentId : 0L);
+            menu.setName(formName);
+            menu.setCode(code);
+            menu.setType("C");
+            menu.setPath(pathPrefix + formKey);
+            menu.setComponent(componentPrefix);
+            menu.setIcon(icon != null ? icon : "document");
+            menu.setFormKey(formKey);
+            menu.setMenuMode(mode);
+            menu.setSort(sort != null ? sort : 0);
+            menu.setVisible(1);
+            menu.setStatus(1);
+            menu.setDeleted(0);
+            menuMapper.insert(menu);
+            menuId = menu.getId();
+        }
 
-        // 自动授权超级管理员角色（role_id=1）
-        RoleMenu roleMenu = new RoleMenu();
-        roleMenu.setRoleId(1L);
-        roleMenu.setMenuId(menu.getId());
-        roleMenuMapper.insert(roleMenu);
+        // 确保超级管理员角色授权存在（role_id=1）
+        RoleMenu existingRoleMenu = roleMenuMapper.selectOne(new LambdaQueryWrapper<RoleMenu>()
+                .eq(RoleMenu::getRoleId, 1L)
+                .eq(RoleMenu::getMenuId, menuId));
+        if (existingRoleMenu == null) {
+            RoleMenu roleMenu = new RoleMenu();
+            roleMenu.setRoleId(1L);
+            roleMenu.setMenuId(menuId);
+            roleMenuMapper.insert(roleMenu);
+        }
     }
 
     @SuppressWarnings("unchecked")
@@ -219,6 +241,7 @@ public class MenuServiceImpl implements MenuService {
             node.put("icon", menu.getIcon());
             node.put("component", menu.getComponent());
             node.put("formKey", menu.getFormKey());
+            node.put("menuMode", menu.getMenuMode());
             node.put("sort", menu.getSort());
             node.put("visible", menu.getVisible());
             node.put("status", menu.getStatus());

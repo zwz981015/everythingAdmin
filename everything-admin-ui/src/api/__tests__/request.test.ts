@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, beforeAll } from 'vitest'
 
 const mockElMessageError = vi.fn()
 const mockRouterPush = vi.fn()
@@ -76,9 +76,9 @@ describe('API Request Module', () => {
     })
 
     it('should not add Authorization header when no token', () => {
-      const config = { headers: {} }
+      const config: { headers: Record<string, string> } = { headers: {} }
 
-      const result = getRequestInterceptor()(config)
+      getRequestInterceptor()(config)
 
       expect(config.headers.Authorization).toBeUndefined()
     })

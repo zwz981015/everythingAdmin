@@ -1,33 +1,23 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 
-const { mockFormDef, mockMenus } = vi.hoisted(() => ({
+const { mockFormDef } = vi.hoisted(() => ({
   mockFormDef: {
     definition: { id: 10, formName: '请假表单', formKey: 'leave_form', status: 1 },
     fields: [{ fieldName: 'reason', fieldLabel: '请假原因', fieldType: 'input', required: true, defaultValue: '' }]
-  },
-  mockMenus: [{
-    id: 1, parentId: 0, name: '表单管理', type: 'M', path: 'system/form', children: [
-      { id: 2, parentId: 1, name: '请假表单', type: 'C', path: 'system/form/render', formKey: 'leave_form' }
-    ]
-  }]
+  }
 }))
 
 vi.mock('@/api/request', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() } }))
 vi.mock('@/api/public', () => ({ default: { get: vi.fn(), post: vi.fn() } }))
-vi.mock('@/api/modules/publicForm', () => ({
-  publicFormApi: { getByKey: vi.fn().mockResolvedValue({ code: 200, data: mockFormDef }) }
-}))
-vi.mock('@/api/modules/formData', () => ({
+vi.mock('@/api/modules', () => ({
+  formDefinitionApi: { getDetailByKey: vi.fn().mockResolvedValue({ code: 200, data: mockFormDef }) },
   formDataApi: { create: vi.fn().mockResolvedValue({ code: 200 }) }
 }))
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key: string) => key }) }))
 vi.mock('vue-router', () => ({
-  useRoute: () => ({ path: '/system/form/render' }),
+  useRoute: () => ({ path: '/system/form/render/leave_form', params: { formKey: 'leave_form' } }),
   useRouter: () => ({ push: vi.fn() })
-}))
-vi.mock('@/stores/user', () => ({
-  useUserStore: () => ({ menus: mockMenus })
 }))
 
 import FormRender from '../render.vue'
@@ -55,10 +45,10 @@ describe('FormRender', () => {
   })
 
   it('loads form definition by formKey from menu tree', async () => {
-    const { publicFormApi } = await import('@/api/modules/publicForm')
+    const { formDefinitionApi } = await import('@/api/modules')
     mountPage()
     await flushPromises()
-    expect(publicFormApi.getByKey).toHaveBeenCalledWith('leave_form')
+    expect(formDefinitionApi.getDetailByKey).toHaveBeenCalledWith('leave_form')
   })
 
   it('renders form title after loading', async () => {
@@ -68,7 +58,7 @@ describe('FormRender', () => {
   })
 
   it('submits via authenticated API', async () => {
-    const { formDataApi } = await import('@/api/modules/formData')
+    const { formDataApi } = await import('@/api/modules')
     const wrapper = mountPage()
     await flushPromises()
     const vm = wrapper.vm as any

@@ -1,0 +1,326 @@
+- generic [ref=e1]:
+  - link "跳转到主要内容" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - generic [ref=e4]:
+    - complementary [ref=e5]:
+      - generic [ref=e6]:
+        - heading "Everything Admin" [level=1] [ref=e7]:
+          - generic [ref=e8]: Everything Admin
+        - button "折叠展开侧边栏" [ref=e9] [cursor=pointer]:
+          - img [ref=e11]
+      - menubar "主导航" [ref=e13]:
+        - menuitem "仪表盘" [ref=e165] [cursor=pointer]:
+          - img [ref=e167]
+          - generic [ref=e171]: 仪表盘
+        - menuitem "系统管理" [expanded] [ref=e172]:
+          - generic [ref=e173] [cursor=pointer]:
+            - img [ref=e175]
+            - generic [ref=e177]: 系统管理
+            - img [ref=e179]
+          - menu [ref=e181]:
+            - menuitem "用户管理" [ref=e182] [cursor=pointer]:
+              - img [ref=e184]
+              - generic [ref=e186]: 用户管理
+            - menuitem "角色管理" [ref=e187] [cursor=pointer]:
+              - img [ref=e189]
+              - generic [ref=e191]: 角色管理
+            - menuitem "菜单管理" [ref=e192] [cursor=pointer]:
+              - img [ref=e194]
+              - generic [ref=e196]: 菜单管理
+            - menuitem "部门管理" [ref=e197] [cursor=pointer]:
+              - img [ref=e199]
+              - generic [ref=e203]: 部门管理
+            - menuitem "字典管理" [ref=e204] [cursor=pointer]:
+              - img [ref=e206]
+              - generic [ref=e209]: 字典管理
+            - menuitem "系统配置" [ref=e210] [cursor=pointer]:
+              - img [ref=e212]
+              - generic [ref=e214]: 系统配置
+            - menuitem "在线用户" [ref=e215] [cursor=pointer]:
+              - img [ref=e217]
+              - generic [ref=e220]: 在线用户
+            - menuitem "通知管理" [ref=e221] [cursor=pointer]:
+              - img [ref=e223]
+              - generic [ref=e227]: 通知管理
+            - menuitem "日志管理" [ref=e228]:
+              - generic [ref=e229] [cursor=pointer]:
+                - img [ref=e231]
+                - generic [ref=e233]: 日志管理
+                - img [ref=e235]
+            - menuitem "任务管理" [ref=e237]:
+              - generic [ref=e238] [cursor=pointer]:
+                - img [ref=e240]
+                - generic [ref=e244]: 任务管理
+                - img [ref=e246]
+            - menuitem "文件管理" [ref=e248] [cursor=pointer]:
+              - img [ref=e250]
+              - generic [ref=e252]: 文件管理
+            - menuitem "代码生成" [ref=e253] [cursor=pointer]:
+              - img [ref=e255]
+              - generic [ref=e257]: 代码生成
+            - menuitem "系统监控" [ref=e258] [cursor=pointer]:
+              - img [ref=e260]
+              - generic [ref=e262]: 系统监控
+            - menuitem "缓存管理" [ref=e263] [cursor=pointer]:
+              - img [ref=e265]
+              - generic [ref=e269]: 缓存管理
+            - menuitem "接口文档" [ref=e270] [cursor=pointer]:
+              - img [ref=e272]
+              - generic [ref=e274]: 接口文档
+            - menuitem "数据导出" [ref=e275] [cursor=pointer]:
+              - img [ref=e277]
+              - generic [ref=e279]: 数据导出
+            - menuitem "自定义表单" [expanded] [ref=e280]:
+              - generic [ref=e281] [cursor=pointer]:
+                - img [ref=e283]
+                - generic [ref=e286]: 自定义表单
+                - img [ref=e288]
+              - menu [ref=e290]:
+                - menuitem "表单管理" [ref=e291] [cursor=pointer]:
+                  - img [ref=e293]
+                  - generic [ref=e295]: 表单管理
+                - menuitem "表单数据" [ref=e296] [cursor=pointer]:
+                  - img [ref=e298]
+                  - generic [ref=e302]: 表单数据
+    - generic [ref=e14]:
+      - generic [ref=e15]:
+        - navigation "面包屑导航" [ref=e17]:
+          - navigation "Breadcrumb" [ref=e18]:
+            - generic [ref=e19]:
+              - link "首页" [ref=e20]
+              - text: /
+            - link "表单管理" [ref=e22]
+        - generic [ref=e23]:
+          - button "切换暗色模式" [ref=e24] [cursor=pointer]:
+            - img [ref=e27]
+          - button "通知中心" [ref=e30] [cursor=pointer]:
+            - img [ref=e31]
+          - button "管理员" [ref=e303] [cursor=pointer]:
+            - img [ref=e304]
+            - generic [ref=e305]: 管理员
+            - img [ref=e42]
+      - main [ref=e44]:
+        - generic [ref=e45]:
+          - generic [ref=e48]:
+            - generic [ref=e49]:
+              - generic [ref=e50]: 表单名称
+              - textbox "表单名称" [ref=e54]:
+                - /placeholder: 请输入表单名称
+            - generic [ref=e55]:
+              - generic [ref=e56]: 表单标识
+              - textbox "表单标识" [ref=e60]:
+                - /placeholder: 请输入表单标识（唯一）
+            - generic [ref=e61]:
+              - generic [ref=e62]: 状态
+              - generic [ref=e65] [cursor=pointer]:
+                - generic:
+                  - combobox "状态" [ref=e67]
+                  - generic [ref=e68]: 请选择状态
+                - img [ref=e71]
+            - generic [ref=e74]:
+              - button "查询" [ref=e75] [cursor=pointer]:
+                - generic [ref=e76]:
+                  - img [ref=e78]
+                  - text: 查询
+              - button "重置" [ref=e80] [cursor=pointer]:
+                - generic [ref=e81]:
+                  - img [ref=e83]
+                  - text: 重置
+          - generic [ref=e85]:
+            - generic [ref=e87]:
+              - generic [ref=e88]: 表单管理
+              - button "新增表单" [ref=e90] [cursor=pointer]:
+                - generic [ref=e91]:
+                  - img [ref=e93]
+                  - text: 新增表单
+            - generic [ref=e95]:
+              - generic [ref=e97]:
+                - table [ref=e99]:
+                  - rowgroup [ref=e107]:
+                    - row "表单名称 表单标识 描述 状态 创建时间 操作" [ref=e108]:
+                      - columnheader "表单名称" [ref=e109]:
+                        - generic [ref=e110]: 表单名称
+                      - columnheader "表单标识" [ref=e111]:
+                        - generic [ref=e112]: 表单标识
+                      - columnheader "描述" [ref=e113]:
+                        - generic [ref=e114]: 描述
+                      - columnheader "状态" [ref=e115]:
+                        - generic [ref=e116]: 状态
+                      - columnheader "创建时间" [ref=e117]:
+                        - generic [ref=e118]: 创建时间
+                      - columnheader "操作" [ref=e119]:
+                        - generic [ref=e120]: 操作
+                - table [ref=e306]:
+                  - rowgroup [ref=e314]:
+                    - row "测试 test 正常 - 设计表单" [ref=e315]:
+                      - cell "测试" [ref=e316]:
+                        - generic [ref=e317]: 测试
+                      - cell "test" [ref=e318]:
+                        - generic [ref=e319]: test
+                      - cell [ref=e320]
+                      - cell "正常" [ref=e321]:
+                        - generic [ref=e324]: 正常
+                      - cell "-" [ref=e325]:
+                        - generic [ref=e326]: "-"
+                      - cell "设计表单" [ref=e327]:
+                        - generic [ref=e329]:
+                          - button "编辑" [ref=e330] [cursor=pointer]:
+                            - img [ref=e333]
+                          - button "设计表单" [ref=e336] [cursor=pointer]:
+                            - generic [ref=e337]:
+                              - img [ref=e339]
+                              - text: 设计表单
+                          - button "删除" [ref=e341] [cursor=pointer]:
+                            - img [ref=e344]
+                    - row "员工信息登记 employee_info 员工基本信息登记表单 正常 - 设计表单" [ref=e393]:
+                      - cell "员工信息登记" [ref=e394]:
+                        - generic [ref=e395]: 员工信息登记
+                      - cell "employee_info" [ref=e396]:
+                        - generic [ref=e397]: employee_info
+                      - cell "员工基本信息登记表单" [ref=e398]:
+                        - generic [ref=e399]: 员工基本信息登记表单
+                      - cell "正常" [ref=e400]:
+                        - generic [ref=e403]: 正常
+                      - cell "-" [ref=e404]:
+                        - generic [ref=e405]: "-"
+                      - cell "设计表单" [ref=e406]:
+                        - generic [ref=e408]:
+                          - button "编辑" [ref=e409] [cursor=pointer]:
+                            - img [ref=e412]
+                          - button "设计表单" [ref=e415] [cursor=pointer]:
+                            - generic [ref=e416]:
+                              - img [ref=e418]
+                              - text: 设计表单
+                          - button "删除" [ref=e420] [cursor=pointer]:
+                            - img [ref=e423]
+              - generic [ref=e131]:
+                - generic [ref=e132]: Total 2
+                - generic [ref=e135] [cursor=pointer]:
+                  - generic:
+                    - combobox [ref=e137]
+                    - generic [ref=e138]: 10/page
+                  - img [ref=e141]
+                - button "Go to previous page" [disabled] [ref=e143]:
+                  - generic:
+                    - img
+                - list [ref=e144]:
+                  - listitem "page 1" [ref=e145]: "1"
+                - button "Go to next page" [disabled] [ref=e146]:
+                  - generic:
+                    - img
+                - generic [ref=e147]:
+                  - generic [ref=e148]: Go to
+                  - spinbutton "Page" [ref=e151]: "1"
+          - dialog "表单设计器" [ref=e431]:
+            - generic [active] [ref=e432]:
+              - generic [ref=e433]:
+                - heading "表单设计器" [level=2] [ref=e434]
+                - button "Close this dialog" [ref=e435] [cursor=pointer]:
+                  - img [ref=e437]
+              - generic [ref=e440]:
+                - generic [ref=e441]:
+                  - generic [ref=e442]: 字段类型
+                  - generic [ref=e443]:
+                    - generic [ref=e444] [cursor=pointer]:
+                      - img [ref=e446]
+                      - generic [ref=e449]: 单行文本
+                    - generic [ref=e450] [cursor=pointer]:
+                      - img [ref=e452]
+                      - generic [ref=e454]: 多行文本
+                    - generic [ref=e455] [cursor=pointer]:
+                      - img [ref=e457]
+                      - generic [ref=e459]: 下拉选择
+                    - generic [ref=e460] [cursor=pointer]:
+                      - img [ref=e462]
+                      - generic [ref=e465]: 单选框
+                    - generic [ref=e466] [cursor=pointer]:
+                      - img [ref=e468]
+                      - generic [ref=e470]: 多选框
+                    - generic [ref=e471] [cursor=pointer]:
+                      - img [ref=e473]
+                      - generic [ref=e475]: 日期
+                    - generic [ref=e476] [cursor=pointer]:
+                      - img [ref=e478]
+                      - generic [ref=e482]: 日期时间
+                    - generic [ref=e483] [cursor=pointer]:
+                      - img [ref=e485]
+                      - generic [ref=e487]: 数字
+                    - generic [ref=e488] [cursor=pointer]:
+                      - img [ref=e490]
+                      - generic [ref=e492]: 文件上传
+                - generic [ref=e493]:
+                  - generic [ref=e494]:
+                    - generic [ref=e495]: 表单画布
+                    - generic [ref=e496]:
+                      - switch
+                      - generic [ref=e498] [cursor=pointer]: 设计
+                      - generic [ref=e502] [cursor=pointer]: 预览
+                  - generic [ref=e552] [cursor=pointer]:
+                    - generic [ref=e553]:
+                      - generic [ref=e555]: 单行文本
+                      - generic [ref=e556]: 姓名
+                      - generic [ref=e638]: "*"
+                    - generic [ref=e557]:
+                      - button "上移" [disabled] [ref=e558]:
+                        - img [ref=e561]
+                      - button "下移" [disabled] [ref=e563]:
+                        - img [ref=e566]
+                      - button "删除" [ref=e568]:
+                        - img [ref=e571]
+                - generic [ref=e524]:
+                  - generic [ref=e525]: 字段属性
+                  - generic [ref=e574]:
+                    - generic [ref=e575]:
+                      - generic [ref=e576]: 字段名称
+                      - textbox "字段名称" [ref=e580]:
+                        - /placeholder: 请输入字段名称（英文）
+                        - text: name
+                    - generic [ref=e581]:
+                      - generic [ref=e582]: 显示标签
+                      - textbox "显示标签" [ref=e586]:
+                        - /placeholder: 请输入显示标签
+                        - text: 姓名
+                    - generic [ref=e587]:
+                      - generic [ref=e588]: 字段类型
+                      - textbox "字段类型" [disabled] [ref=e592]: input
+                    - generic [ref=e593]:
+                      - generic [ref=e594]: 必填
+                      - generic [ref=e596]:
+                        - switch "必填" [checked]
+                    - generic [ref=e599]:
+                      - generic [ref=e600]: 占位提示
+                      - textbox "占位提示" [ref=e604]:
+                        - /placeholder: 请输入占位提示
+                        - text: 请输入姓名
+                    - generic [ref=e605]:
+                      - generic [ref=e606]: 默认值
+                      - textbox "默认值" [ref=e610]:
+                        - /placeholder: 请输入默认值
+                    - button "展开校验规则" [ref=e613] [cursor=pointer]:
+                      - generic [ref=e614]:
+                        - img [ref=e616]
+                        - text: 展开校验规则
+                    - generic [ref=e618]:
+                      - generic [ref=e619]: 排序
+                      - generic [ref=e621]:
+                        - button "decrease number" [ref=e622]:
+                          - img [ref=e624]
+                        - button "increase number" [ref=e626] [cursor=pointer]:
+                          - img [ref=e628]
+                        - spinbutton "排序" [ref=e632]: "0"
+              - generic [ref=e547]:
+                - button "取消" [ref=e548] [cursor=pointer]:
+                  - generic [ref=e549]: 取消
+                - button "保存" [ref=e550] [cursor=pointer]:
+                  - generic [ref=e551]: 保存
+  - generic [ref=e152]:
+    - generic [ref=e153] [cursor=pointer]: ×
+    - generic [ref=e154]:
+      - generic [ref=e155]:
+        - img [ref=e156]
+        - generic [ref=e158]: 拖拽到此处完成下载
+        - generic [ref=e159]: 图片将完成下载
+      - generic [ref=e160]: AIX智能下载器
+  - img [ref=e163] [cursor=pointer]
+  - generic "flow-ai-assistant"
+  - generic [ref=e164]: ::1

@@ -1,0 +1,120 @@
+- generic [ref=e1]:
+  - link "跳转到主要内容" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - generic [ref=e4]:
+    - complementary [ref=e5]:
+      - generic [ref=e6]:
+        - heading "Everything Admin" [level=1] [ref=e7]:
+          - generic [ref=e8]: Everything Admin
+        - button "折叠展开侧边栏" [ref=e9] [cursor=pointer]:
+          - img [ref=e11]
+      - menubar "主导航" [ref=e13]:
+        - menuitem "报名登记 数据管理" [ref=e14] [cursor=pointer]:
+          - img [ref=e16]
+          - generic [ref=e18]: 报名登记
+          - generic [ref=e20]: 数据管理
+        - menuitem "满意度调查 表单填写" [ref=e21] [cursor=pointer]:
+          - img [ref=e23]
+          - generic [ref=e25]: 满意度调查
+          - generic [ref=e27]: 表单填写
+        - menuitem "请假申请 数据管理" [active] [ref=e28] [cursor=pointer]:
+          - img [ref=e30]
+          - generic [ref=e32]: 请假申请
+          - generic [ref=e34]: 数据管理
+        - menuitem "仪表盘 数据管理" [ref=e35] [cursor=pointer]:
+          - img [ref=e37]
+          - generic [ref=e41]: 仪表盘
+          - generic [ref=e43]: 数据管理
+        - menuitem "系统管理" [ref=e44]:
+          - generic [ref=e45] [cursor=pointer]:
+            - img [ref=e47]
+            - generic [ref=e49]: 系统管理
+            - img [ref=e51]
+    - generic [ref=e53]:
+      - generic [ref=e54]:
+        - navigation "面包屑导航" [ref=e56]:
+          - navigation "Breadcrumb" [ref=e57]:
+            - generic [ref=e58]:
+              - link "首页" [ref=e59]
+              - text: /
+            - link "请假申请" [ref=e253]
+        - generic [ref=e62]:
+          - button "切换暗色模式" [ref=e63] [cursor=pointer]:
+            - img [ref=e66]
+          - button "通知中心" [ref=e69] [cursor=pointer]:
+            - img [ref=e70]
+          - button "管理员" [ref=e75] [cursor=pointer]:
+            - img [ref=e77]
+            - generic [ref=e78]: 管理员
+            - img [ref=e80]
+      - main [ref=e82]:
+        - generic [ref=e255]:
+          - generic [ref=e257]:
+            - generic [ref=e258]: 表单数据列表
+            - generic [ref=e259]:
+              - generic [ref=e261]:
+                - img [ref=e264]
+                - textbox "搜索数据..." [ref=e266]
+              - button "新增数据" [ref=e267] [cursor=pointer]:
+                - generic [ref=e268]:
+                  - img [ref=e270]
+                  - text: 新增数据
+              - button "批量删除" [disabled] [ref=e272]:
+                - generic [ref=e273]:
+                  - img [ref=e275]
+                  - text: 批量删除
+              - button "导出数据" [ref=e277] [cursor=pointer]:
+                - generic [ref=e278]:
+                  - img [ref=e280]
+                  - text: 导出数据
+          - generic [ref=e282]:
+            - generic [ref=e284]:
+              - table [ref=e286]:
+                - rowgroup [ref=e292]:
+                  - row "Select all rows 序号 提交时间 操作" [ref=e293]:
+                    - columnheader "Select all rows" [ref=e294]:
+                      - generic "Select all rows" [ref=e296]:
+                        - generic [ref=e297] [cursor=pointer]:
+                          - checkbox "Select all rows" [disabled]
+                    - columnheader "序号" [ref=e299]:
+                      - generic [ref=e300]: 序号
+                    - columnheader "提交时间" [ref=e301]:
+                      - generic [ref=e302]: 提交时间
+                    - columnheader "操作" [ref=e303]:
+                      - generic [ref=e304]: 操作
+              - generic [ref=e308]:
+                - table:
+                  - rowgroup
+                - generic [ref=e310]: No Data
+            - generic [ref=e311]:
+              - generic [ref=e312]: Total 0
+              - generic [ref=e315] [cursor=pointer]:
+                - generic:
+                  - combobox [ref=e317]
+                  - generic [ref=e318]: 10/page
+                - img [ref=e321]
+              - button "Go to previous page" [disabled] [ref=e323]:
+                - generic:
+                  - img
+              - list [ref=e324]:
+                - listitem "page 1" [ref=e325]: "1"
+              - button "Go to next page" [disabled] [ref=e326]:
+                - generic:
+                  - img
+              - generic [ref=e327]:
+                - generic [ref=e328]: Go to
+                - spinbutton "Page" [ref=e331]: "1"
+  - generic [ref=e154]:
+    - generic [ref=e155] [cursor=pointer]: ×
+    - generic [ref=e156]:
+      - generic [ref=e157]:
+        - img [ref=e158]
+        - generic [ref=e160]: 拖拽到此处完成下载
+        - generic [ref=e161]: 图片将完成下载
+      - generic [ref=e162]: AIX智能下载器
+  - img [ref=e165] [cursor=pointer]
+  - generic "flow-ai-assistant"
+  - generic [ref=e166]: ::1
+  - alert [ref=e332]:
+    - img [ref=e334]
+    - paragraph [ref=e336]: 加载数据失败

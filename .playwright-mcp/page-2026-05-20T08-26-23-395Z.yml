@@ -1,0 +1,14 @@
+- generic [active] [ref=e1]:
+  - link "跳转到主要内容" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - generic [ref=e3]:
+    - generic [ref=e4] [cursor=pointer]: ×
+    - generic [ref=e5]:
+      - generic [ref=e6]:
+        - img [ref=e7]
+        - generic [ref=e9]: 拖拽到此处完成下载
+        - generic [ref=e10]: 图片将完成下载
+      - generic [ref=e11]: AIX智能下载器
+  - img [ref=e14] [cursor=pointer]
+  - generic "flow-ai-assistant"
+  - generic [ref=e15]: ::1

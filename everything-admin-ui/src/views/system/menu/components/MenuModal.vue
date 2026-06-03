@@ -51,6 +51,12 @@
           />
         </el-select>
       </el-form-item>
+      <el-form-item v-if="form.type === 'C' && selectedFormKey" label="菜单模式">
+        <el-radio-group v-model="form.menuMode" @change="onMenuModeChange">
+          <el-radio value="data">数据管理</el-radio>
+          <el-radio value="render">表单填写</el-radio>
+        </el-radio-group>
+      </el-form-item>
       <el-form-item label="图标" prop="icon">
         <el-popover
           placement="bottom-start"
@@ -133,6 +139,7 @@ const form = reactive<Menu>({
   icon: '',
   component: '',
   formKey: '',
+  menuMode: 'data',
   sort: 0,
   status: 1
 })
@@ -163,11 +170,29 @@ const loadFormOptions = async () => {
 
 const onFormSelect = (formKey: string) => {
   if (formKey) {
-    form.component = 'system/form/render'
     form.formKey = formKey
+    form.menuMode = form.menuMode || 'data'
+    applyMenuMode()
   } else {
     form.component = ''
+    form.path = ''
     form.formKey = ''
+    form.menuMode = 'data'
+  }
+}
+
+const onMenuModeChange = () => {
+  if (form.formKey) applyMenuMode()
+}
+
+const applyMenuMode = () => {
+  const mode = form.menuMode || 'data'
+  if (mode === 'render') {
+    form.component = 'system/form/render'
+    form.path = 'system/form/render/' + form.formKey
+  } else {
+    form.component = 'system/form/FormDataByFormKey'
+    form.path = 'system/form-data/' + form.formKey
   }
 }
 
@@ -199,6 +224,7 @@ const handleClose = () => {
     icon: '',
     component: '',
     formKey: '',
+    menuMode: 'data',
     sort: 0,
     status: 1
   })

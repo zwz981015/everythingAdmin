@@ -1,9 +1,9 @@
--- 表单模板预置数据（status=0 草稿态，formKey tpl_ 前缀）
+-- 表单模板预置数据（status=1 启用态，formKey tpl_ 前缀）
 -- 模板表单定义
 
 -- 请假申请模板
 INSERT INTO sys_form_definition (id, form_name, form_key, description, status, create_by, deleted)
-VALUES (1001, '请假申请', 'tpl_leave_request', '员工请假申请表模板，包含请假类型、起止时间和原因', 0, 'system', 0);
+VALUES (1001, '请假申请', 'tpl_leave_request', '员工请假申请表模板，包含请假类型、起止时间和原因', 1, 'system', 0);
 
 INSERT INTO sys_form_field (id, form_id, field_name, field_label, field_type, sort_order, required, placeholder, create_by, deleted)
 VALUES
@@ -18,7 +18,7 @@ UPDATE sys_form_field SET options = '["事假","病假","年假","调休","婚�
 
 -- 满意度调查模板
 INSERT INTO sys_form_definition (id, form_name, form_key, description, status, create_by, deleted)
-VALUES (1002, '满意度调查', 'tpl_satisfaction_survey', '客户或员工满意度调查模板，包含评分和建议', 0, 'system', 0);
+VALUES (1002, '满意度调查', 'tpl_satisfaction_survey', '客户或员工满意度调查模板，包含评分和建议', 1, 'system', 0);
 
 INSERT INTO sys_form_field (id, form_id, field_name, field_label, field_type, sort_order, required, placeholder, create_by, deleted)
 VALUES
@@ -29,7 +29,7 @@ VALUES
 
 -- 报名登记模板
 INSERT INTO sys_form_definition (id, form_name, form_key, description, status, create_by, deleted)
-VALUES (1003, '报名登记', 'tpl_registration', '活动或课程报名登记模板，包含基本信息收集', 0, 'system', 0);
+VALUES (1003, '报名登记', 'tpl_registration', '活动或课程报名登记模板，包含基本信息收集', 1, 'system', 0);
 
 INSERT INTO sys_form_field (id, form_id, field_name, field_label, field_type, sort_order, required, placeholder, create_by, deleted)
 VALUES

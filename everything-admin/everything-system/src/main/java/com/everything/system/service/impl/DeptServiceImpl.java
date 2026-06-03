@@ -3,8 +3,10 @@ package com.everything.system.service.impl;
 import com.alibaba.excel.EasyExcel;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.everything.common.annotation.DataScope;
 import com.everything.common.exception.ServiceException;
 import com.everything.common.result.ExcelResultVO;
+import com.everything.system.aspect.DataScopeAspect;
 import com.everything.system.entity.Dept;
 import com.everything.system.mapper.DeptMapper;
 import com.everything.system.model.excel.DeptExcelModel;
@@ -28,14 +30,24 @@ public class DeptServiceImpl implements DeptService {
 
     private final DeptMapper deptMapper;
 
+    @DataScope(deptAlias = "d")
     @Override
     public List<Dept> treeList() {
-        List<Dept> all = deptMapper.selectList(new LambdaQueryWrapper<Dept>()
+        LambdaQueryWrapper<Dept> wrapper = new LambdaQueryWrapper<Dept>()
                 .eq(Dept::getDeleted, 0)
-                .orderByAsc(Dept::getSort));
+                .orderByAsc(Dept::getSort);
+
+        // 应用数据权限条件
+        String dataScopeCondition = DataScopeAspect.getDataScopeCondition();
+        if (dataScopeCondition != null && !dataScopeCondition.isEmpty()) {
+            wrapper.apply(dataScopeCondition.replace("AND ", ""));
+        }
+
+        List<Dept> all = deptMapper.selectList(wrapper);
         return buildTree(all);
     }
 
+    @DataScope(deptAlias = "d")
     @Override
     public Page<Dept> pageList(Map<String, Object> query, int pageNum, int pageSize) {
         LambdaQueryWrapper<Dept> wrapper = new LambdaQueryWrapper<Dept>()
@@ -46,6 +58,13 @@ public class DeptServiceImpl implements DeptService {
         if (StringUtils.hasText((CharSequence) query.get("status"))) {
             wrapper.eq(Dept::getStatus, query.get("status"));
         }
+
+        // 应用数据权限条件
+        String dataScopeCondition = DataScopeAspect.getDataScopeCondition();
+        if (dataScopeCondition != null && !dataScopeCondition.isEmpty()) {
+            wrapper.apply(dataScopeCondition.replace("AND ", ""));
+        }
+
         wrapper.orderByAsc(Dept::getSort);
         Page<Dept> page = new Page<>(pageNum, pageSize);
         deptMapper.selectPage(page, wrapper);

@@ -32,10 +32,11 @@
         <div class="table-header">
           <span class="table-title">{{ $t('role.title') }}</span>
           <div class="header-actions">
-            <el-button type="danger" v-permission="'role:delete'" :disabled="!selectedIds.length" @click="handleBatchDelete">
+            <ExportButton api-url="/export/roles" filename="角色列表" :label="$t('common.export')" />
+            <el-button type="danger" v-permission="'system:role:delete'" :disabled="!selectedIds.length" @click="handleBatchDelete">
               <el-icon><Delete /></el-icon> {{ $t('common.delete') }}
             </el-button>
-            <el-button type="primary" v-permission="'role:add'" @click="handleAdd">
+            <el-button type="primary" v-permission="'system:role:add'" @click="handleAdd">
               <el-icon><Plus /></el-icon> {{ $t('common.add') }}
             </el-button>
           </div>
@@ -64,13 +65,13 @@
         <el-table-column :label="$t('common.action')" width="200" fixed="right">
           <template #default="{ row }">
             <div class="action-buttons">
-              <el-button link type="primary" v-permission="'role:edit'" @click="handleEdit(row)">
+              <el-button link type="primary" v-permission="'system:role:edit'" @click="handleEdit(row)">
                 <el-icon><Edit /></el-icon> {{ $t('common.edit') }}
               </el-button>
-              <el-button link type="warning" v-permission="'role:permission'" @click="handlePermission(row)">
+              <el-button link type="warning" v-permission="'system:role:edit'" @click="handlePermission(row)">
                 <el-icon><Key /></el-icon> {{ $t('role.permissions') }}
               </el-button>
-              <el-button link type="danger" v-permission="'role:delete'" @click="handleDelete(row)">
+              <el-button link type="danger" v-permission="'system:role:delete'" @click="handleDelete(row)">
                 <el-icon><Delete /></el-icon> {{ $t('common.delete') }}
               </el-button>
             </div>
@@ -98,12 +99,14 @@
 
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { roleApi } from '@/api/modules'
 import type { Role } from '@/api/types'
 import RoleModal from './components/RoleModal.vue'
 import PermissionModal from './components/PermissionModal.vue'
 import { Search, Refresh, Plus, Edit, Key, Delete } from '@element-plus/icons-vue'
+import ExportButton from '@/components/ExportButton.vue'
 
 const loading = ref(false)
 const tableData = ref<Role[]>([])
@@ -117,6 +120,7 @@ const pagination = reactive({
   pageSize: 10,
   total: 0
 })
+const { t } = useI18n()
 const roleModalRef = ref()
 const permissionModalRef = ref()
 const selectedIds = ref<number[]>([])
@@ -132,7 +136,7 @@ const loadData = async () => {
     tableData.value = res.data.records
     pagination.total = res.data.total
   } catch (error) {
-    console.error('加载数据失败:', error)
+    ElMessage.error(t('common.loadDataFail'))
   } finally {
     loading.value = false
   }
@@ -160,13 +164,13 @@ const handleEdit = (row: Role) => {
 
 const handleDelete = async (row: Role) => {
   try {
-    await ElMessageBox.confirm('确认删除该角色吗？', '提示', { type: 'warning' })
+    await ElMessageBox.confirm(t('role.confirmDelete'), t('role.confirmTitle'), { type: 'warning' })
     await roleApi.delete(row.id!)
-    ElMessage.success('删除成功')
+    ElMessage.success(t('common.deleteSuccess'))
     loadData()
   } catch (error) {
     if (error !== 'cancel') {
-      console.error('删除失败:', error)
+      ElMessage.error(t('common.deleteFail'))
     }
   }
 }
@@ -182,23 +186,23 @@ const handleSelectionChange = (selection: Role[]) => {
 const handleStatusChange = async (row: Role) => {
   try {
     await roleApi.toggleStatus(row.id!, { status: row.status })
-    ElMessage.success(row.status === 1 ? '已启用' : '已禁用')
+    ElMessage.success(row.status === 1 ? t('role.enabled') : t('role.disabled'))
   } catch (err: any) {
     row.status = row.status === 1 ? 0 : 1
-    console.error('状态切换失败:', err)
+    ElMessage.error(t('role.toggleStatusFailed'))
   }
 }
 
 const handleBatchDelete = async () => {
   try {
-    await ElMessageBox.confirm(`确认删除选中的 ${selectedIds.value.length} 个角色吗？`, '提示', { type: 'warning' })
+    await ElMessageBox.confirm(t('role.confirmBatchDelete', { count: selectedIds.value.length }), t('role.confirmTitle'), { type: 'warning' })
     await roleApi.batchDelete(selectedIds.value)
-    ElMessage.success('批量删除成功')
+    ElMessage.success(t('role.batchDeleteSuccess'))
     selectedIds.value = []
     loadData()
   } catch (err: any) {
     if (err !== 'cancel') {
-      console.error('批量删除失败:', err)
+      ElMessage.error(t('role.batchDeleteFailed'))
     }
   }
 }

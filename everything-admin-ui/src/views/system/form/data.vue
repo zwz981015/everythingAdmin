@@ -42,17 +42,28 @@
         <el-table-column v-for="field in displayFields" :key="field.id" :prop="field.fieldName" :label="field.fieldLabel" min-width="140" show-overflow-tooltip sortable="custom">
           <template #default="{ row }">
             <template v-if="field.fieldType === 'file' && row[field.fieldName]">
-              <el-link :href="String(row[field.fieldName])" target="_blank" type="primary" :underline="false">
-                {{ extractFileName(String(row[field.fieldName])) }}
-              </el-link>
+              <template v-if="isImageUrl(String(row[field.fieldName]))">
+                <el-image
+                  :src="String(row[field.fieldName])"
+                  :preview-src-list="[String(row[field.fieldName])]"
+                  fit="cover"
+                  style="width: 40px; height: 40px; border-radius: 4px; cursor: pointer; vertical-align: middle;"
+                  :preview-teleported="true"
+                />
+              </template>
+              <template v-else>
+                <el-link :href="String(row[field.fieldName])" target="_blank" type="primary" :underline="false">
+                  {{ extractFileName(String(row[field.fieldName])) }}
+                </el-link>
+              </template>
             </template>
             <template v-else>
               {{ row[field.fieldName] ?? '-' }}
             </template>
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" :label="$t('form.submitTime')" width="170">
-          <template #default="{ row }">{{ formatDate(row.createTime) }}</template>
+        <el-table-column prop="submitTime" :label="$t('form.submitTime')" width="170">
+          <template #default="{ row }">{{ formatDate(row.submitTime) }}</template>
         </el-table-column>
         <el-table-column :label="$t('common.action')" width="150" fixed="right">
           <template #default="{ row }">
@@ -86,16 +97,27 @@
       <el-descriptions :column="1" border>
         <el-descriptions-item v-for="field in displayFields" :key="field.id" :label="field.fieldLabel">
           <template v-if="field.fieldType === 'file' && currentRow?.[field.fieldName]">
-            <el-link :href="String(currentRow[field.fieldName])" target="_blank" type="primary">
-              {{ extractFileName(String(currentRow[field.fieldName])) }}
-            </el-link>
+            <template v-if="isImageUrl(String(currentRow[field.fieldName]))">
+              <el-image
+                :src="String(currentRow[field.fieldName])"
+                :preview-src-list="[String(currentRow[field.fieldName])]"
+                fit="cover"
+                style="width: 120px; height: 120px; border-radius: 6px; cursor: pointer;"
+                :preview-teleported="true"
+              />
+            </template>
+            <template v-else>
+              <el-link :href="String(currentRow[field.fieldName])" target="_blank" type="primary">
+                {{ extractFileName(String(currentRow[field.fieldName])) }}
+              </el-link>
+            </template>
           </template>
           <template v-else>
             {{ currentRow?.[field.fieldName] ?? '-' }}
           </template>
         </el-descriptions-item>
         <el-descriptions-item :label="$t('form.submitter')">{{ currentRow?.submitterId ?? '-' }}</el-descriptions-item>
-        <el-descriptions-item :label="$t('form.submitTime')">{{ formatDate(currentRow?.createTime ?? '') }}</el-descriptions-item>
+        <el-descriptions-item :label="$t('form.submitTime')">{{ formatDate(currentRow?.submitTime ?? '') }}</el-descriptions-item>
       </el-descriptions>
     </el-dialog>
 
@@ -118,6 +140,7 @@ import { Search, Refresh, View, Delete, Plus, Edit, Download } from '@element-pl
 import type { FormDefinitionRecord, FormFieldDefinition, FlattenedFormDataRecord } from '@/types/form'
 import { formDefinitionApi, formDataApi } from '@/api/modules'
 import { flattenFormDataRows, initFormData, parseDataJson, sortFormDataRows, filterFormDataRows } from '@/utils/form'
+import { isImageUrl } from '@/utils/file'
 import DynamicForm from '@/components/DynamicForm/index.vue'
 
 const { t } = useI18n()

@@ -1,45 +1,43 @@
 <template>
   <div class="job-log-container">
-    <!-- 搜索表单 -->
     <el-card class="search-card" shadow="never">
       <el-form :inline="true" :model="queryForm" class="search-form">
-        <el-form-item label="任务名称">
-          <el-input v-model="queryForm.jobName" placeholder="请输入任务名称" clearable />
+        <el-form-item :label="t('jobLog.jobName')">
+          <el-input v-model="queryForm.jobName" :placeholder="t('jobLog.jobNamePlaceholder')" clearable />
         </el-form-item>
-        <el-form-item label="任务分组">
-          <el-select v-model="queryForm.jobGroup" placeholder="请选择任务分组" clearable>
-            <el-option label="默认" value="DEFAULT" />
-            <el-option label="系统" value="SYSTEM" />
+        <el-form-item :label="t('jobLog.jobGroup')">
+          <el-select v-model="queryForm.jobGroup" :placeholder="t('jobLog.jobGroupPlaceholder')" clearable>
+            <el-option :label="t('jobLog.default')" value="DEFAULT" />
+            <el-option :label="t('jobLog.system')" value="SYSTEM" />
           </el-select>
         </el-form-item>
-        <el-form-item label="执行状态">
-          <el-select v-model="queryForm.status" placeholder="请选择执行状态" clearable>
-            <el-option label="失败" :value="0" />
-            <el-option label="正常" :value="1" />
+        <el-form-item :label="t('jobLog.status')">
+          <el-select v-model="queryForm.status" :placeholder="t('jobLog.statusPlaceholder')" clearable>
+            <el-option :label="t('jobLog.fail')" :value="0" />
+            <el-option :label="t('jobLog.normal')" :value="1" />
           </el-select>
         </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="handleQuery">
-            <el-icon><Search /></el-icon> 搜索
+            <el-icon><Search /></el-icon> {{ t('common.search') }}
           </el-button>
           <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon> 重置
+            <el-icon><Refresh /></el-icon> {{ t('common.reset') }}
           </el-button>
         </el-form-item>
       </el-form>
     </el-card>
 
-    <!-- 表格 -->
     <el-card class="table-card" shadow="never">
       <template #header>
         <div class="table-header">
-          <span class="table-title">调度日志</span>
+          <span class="table-title">{{ t('jobLog.title') }}</span>
           <div>
             <el-button type="danger" :disabled="!selectedIds.length" @click="handleBatchDelete">
-              <el-icon><Delete /></el-icon> 删除
+              <el-icon><Delete /></el-icon> {{ t('jobLog.delete') }}
             </el-button>
             <el-button type="danger" @click="handleCleanAll">
-              <el-icon><Delete /></el-icon> 清空
+              <el-icon><Delete /></el-icon> {{ t('jobLog.clear') }}
             </el-button>
           </div>
         </div>
@@ -47,33 +45,33 @@
 
       <el-table :data="tableData" v-loading="loading" stripe @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="50" />
-        <el-table-column prop="jobLogId" label="日志编号" width="100" align="center" />
-        <el-table-column prop="jobName" label="任务名称" min-width="150" show-overflow-tooltip />
-        <el-table-column prop="jobGroup" label="任务分组" width="100" align="center">
+        <el-table-column prop="jobLogId" :label="t('jobLog.jobLogId')" width="100" align="center" />
+        <el-table-column prop="jobName" :label="t('jobLog.jobName')" min-width="150" show-overflow-tooltip />
+        <el-table-column prop="jobGroup" :label="t('jobLog.jobGroup')" width="100" align="center">
           <template #default="{ row }">
             <el-tag :type="row.jobGroup === 'SYSTEM' ? 'warning' : 'primary'" size="small">
-              {{ row.jobGroup === 'SYSTEM' ? '系统' : '默认' }}
+              {{ row.jobGroup === 'SYSTEM' ? t('jobLog.system') : t('jobLog.default') }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="invokeTarget" label="调用目标" min-width="200" show-overflow-tooltip />
-        <el-table-column prop="jobMessage" label="日志信息" min-width="150" show-overflow-tooltip />
-        <el-table-column prop="status" label="执行状态" width="90" align="center">
+        <el-table-column prop="invokeTarget" :label="t('jobLog.invokeTarget')" min-width="200" show-overflow-tooltip />
+        <el-table-column prop="jobMessage" :label="t('jobLog.jobMessage')" min-width="150" show-overflow-tooltip />
+        <el-table-column prop="status" :label="t('jobLog.status')" width="90" align="center">
           <template #default="{ row }">
             <el-tag :type="row.status === 1 ? 'success' : 'danger'" size="small">
-              {{ row.status === 1 ? '正常' : '失败' }}
+              {{ row.status === 1 ? t('jobLog.normal') : t('jobLog.fail') }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="startTime" label="开始时间" width="170">
+        <el-table-column prop="startTime" :label="t('jobLog.startTime')" width="170">
           <template #default="{ row }">{{ formatDate(row.startTime) }}</template>
         </el-table-column>
-        <el-table-column prop="stopTime" label="结束时间" width="170">
+        <el-table-column prop="stopTime" :label="t('jobLog.stopTime')" width="170">
           <template #default="{ row }">{{ formatDate(row.stopTime) }}</template>
         </el-table-column>
-        <el-table-column label="操作" width="80" fixed="right">
+        <el-table-column :label="t('jobLog.action')" width="80" fixed="right">
           <template #default="{ row }">
-            <el-button type="primary" link @click="handleViewDetail(row)">详细</el-button>
+            <el-button type="primary" link @click="handleViewDetail(row)">{{ t('jobLog.detail') }}</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -91,26 +89,25 @@
       </div>
     </el-card>
 
-    <!-- 详情弹窗 -->
-    <el-dialog v-model="detailDialogVisible" title="调度日志详细" width="700px">
+    <el-dialog v-model="detailDialogVisible" :title="t('jobLog.detailTitle')" width="700px">
       <el-descriptions :column="2" border>
-        <el-descriptions-item label="日志编号">{{ currentLog?.jobLogId }}</el-descriptions-item>
-        <el-descriptions-item label="任务名称">{{ currentLog?.jobName }}</el-descriptions-item>
-        <el-descriptions-item label="任务分组">
+        <el-descriptions-item :label="t('jobLog.jobLogId')">{{ currentLog?.jobLogId }}</el-descriptions-item>
+        <el-descriptions-item :label="t('jobLog.jobName')">{{ currentLog?.jobName }}</el-descriptions-item>
+        <el-descriptions-item :label="t('jobLog.jobGroup')">
           <el-tag :type="currentLog?.jobGroup === 'SYSTEM' ? 'warning' : 'primary'" size="small">
-            {{ currentLog?.jobGroup === 'SYSTEM' ? '系统' : '默认' }}
+            {{ currentLog?.jobGroup === 'SYSTEM' ? t('jobLog.system') : t('jobLog.default') }}
           </el-tag>
         </el-descriptions-item>
-        <el-descriptions-item label="执行状态">
+        <el-descriptions-item :label="t('jobLog.status')">
           <el-tag :type="currentLog?.status === 1 ? 'success' : 'danger'" size="small">
-            {{ currentLog?.status === 1 ? '正常' : '失败' }}
+            {{ currentLog?.status === 1 ? t('jobLog.normal') : t('jobLog.fail') }}
           </el-tag>
         </el-descriptions-item>
-        <el-descriptions-item label="调用目标" :span="2">{{ currentLog?.invokeTarget }}</el-descriptions-item>
-        <el-descriptions-item label="日志信息" :span="2">{{ currentLog?.jobMessage || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="开始时间">{{ formatDate(currentLog?.startTime) }}</el-descriptions-item>
-        <el-descriptions-item label="结束时间">{{ formatDate(currentLog?.stopTime) }}</el-descriptions-item>
-        <el-descriptions-item v-if="currentLog?.exceptionInfo" label="异常信息" :span="2">
+        <el-descriptions-item :label="t('jobLog.invokeTarget')" :span="2">{{ currentLog?.invokeTarget }}</el-descriptions-item>
+        <el-descriptions-item :label="t('jobLog.jobMessage')" :span="2">{{ currentLog?.jobMessage || '-' }}</el-descriptions-item>
+        <el-descriptions-item :label="t('jobLog.startTime')">{{ formatDate(currentLog?.startTime) }}</el-descriptions-item>
+        <el-descriptions-item :label="t('jobLog.stopTime')">{{ formatDate(currentLog?.stopTime) }}</el-descriptions-item>
+        <el-descriptions-item v-if="currentLog?.exceptionInfo" :label="t('jobLog.exceptionInfo')" :span="2">
           <pre class="exception-content">{{ currentLog?.exceptionInfo }}</pre>
         </el-descriptions-item>
       </el-descriptions>
@@ -124,6 +121,9 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Refresh, Delete } from '@element-plus/icons-vue'
 import { jobApi } from '@/api/modules/job'
 import type { JobLog, JobLogQuery } from '@/api/types'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 const loading = ref(false)
 const tableData = ref<JobLog[]>([])
@@ -166,7 +166,7 @@ const loadData = async () => {
     tableData.value = res.data?.records || []
     pagination.total = res.data?.total || 0
   } catch {
-    ElMessage.error('加载数据失败')
+    ElMessage.error(t('jobLog.loadDataFail'))
   } finally {
     loading.value = false
   }
@@ -205,26 +205,26 @@ const handleViewDetail = (row: JobLog) => {
 
 const handleBatchDelete = async () => {
   try {
-    await ElMessageBox.confirm(`确认要删除选中的${selectedIds.value.length}条日志吗？`, '确认')
+    await ElMessageBox.confirm(t('jobLog.confirmBatchDelete', { count: selectedIds.value.length }), t('common.confirm'))
     await jobApi.deleteLog(selectedIds.value)
-    ElMessage.success('删除成功')
+    ElMessage.success(t('jobLog.deleteSuccess'))
     loadData()
   } catch (error: unknown) {
     if (error !== 'cancel') {
-      ElMessage.error('删除失败')
+      ElMessage.error(t('jobLog.deleteFail'))
     }
   }
 }
 
 const handleCleanAll = async () => {
   try {
-    await ElMessageBox.confirm('确认要清空所有调度日志吗？此操作不可恢复！', '确认')
+    await ElMessageBox.confirm(t('jobLog.confirmClearAll'), t('common.confirm'))
     await jobApi.cleanLog()
-    ElMessage.success('清空成功')
+    ElMessage.success(t('jobLog.clearSuccess'))
     loadData()
   } catch (error: unknown) {
     if (error !== 'cancel') {
-      ElMessage.error('清空失败')
+      ElMessage.error(t('jobLog.clearFail'))
     }
   }
 }

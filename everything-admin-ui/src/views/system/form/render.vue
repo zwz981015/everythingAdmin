@@ -38,17 +38,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Loading } from '@element-plus/icons-vue'
 import DynamicForm from '@/components/DynamicForm/index.vue'
-import { publicFormApi } from '@/api/modules/publicForm'
-import { formDataApi } from '@/api/modules/formData'
+import { formDefinitionApi, formDataApi } from '@/api/modules'
 import { initFormData } from '@/utils/form'
-import { useUserStore } from '@/stores/user'
 import type { FormFieldDefinition } from '@/types/form'
-import type { MenuTreeNode } from '@/api/types'
 import { useI18n } from 'vue-i18n'
 
 interface FormDefinitionDetail {
@@ -58,7 +55,6 @@ interface FormDefinitionDetail {
 
 const { t } = useI18n()
 const route = useRoute()
-const userStore = useUserStore()
 
 const loading = ref(true)
 const submitting = ref(false)
@@ -68,32 +64,28 @@ const formDef = ref<FormDefinitionDetail | null>(null)
 const formData = ref<Record<string, unknown>>({})
 const dynamicFormRef = ref<InstanceType<typeof DynamicForm> | null>(null)
 
-function findFormKeyInMenus(menus: MenuTreeNode[], currentPath: string): string | undefined {
-  for (const menu of menus) {
-    if (menu.path && '/' + menu.path === currentPath && menu.formKey) {
-      return menu.formKey
-    }
-    if (menu.children) {
-      const found = findFormKeyInMenus(menu.children, currentPath)
-      if (found) return found
-    }
-  }
-  return undefined
-}
+let loadCounter = 0
 
 const loadForm = async () => {
-  const currentPath = route.path
-  const formKey = findFormKeyInMenus(userStore.menus, currentPath)
+  const formKey = route.params.formKey as string || ''
+  const currentLoad = ++loadCounter
+  loading.value = true
+  errorMsg.value = ''
+  submitted.value = false
+  formDef.value = null
+  formData.value = {}
   if (!formKey) {
     errorMsg.value = t('form.formNotFound')
     loading.value = false
     return
   }
   try {
-    const res = await publicFormApi.getByKey(formKey)
+    const res = await formDefinitionApi.getDetailByKey(formKey)
+    if (currentLoad !== loadCounter) return
     formDef.value = res.data
     formData.value = initFormData(res.data.fields)
   } catch (err: unknown) {
+    if (currentLoad !== loadCounter) return
     const msg = err instanceof Error ? err.message : ''
     if (msg.includes('停用') || msg.includes('disabled')) {
       errorMsg.value = t('form.formDisabled')
@@ -101,7 +93,7 @@ const loadForm = async () => {
       errorMsg.value = t('form.formNotFound')
     }
   } finally {
-    loading.value = false
+    if (currentLoad === loadCounter) loading.value = false
   }
 }
 
@@ -134,6 +126,10 @@ const resetForm = () => {
 }
 
 onMounted(loadForm)
+
+watch(() => route.params.formKey, (newKey, oldKey) => {
+  if (newKey && newKey !== oldKey) loadForm()
+})
 </script>
 
 <style scoped>

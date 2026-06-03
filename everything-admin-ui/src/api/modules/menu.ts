@@ -30,7 +30,7 @@ export const menuApi = {
     return request.get<any, Result<number[]>>(`/system/menu/role/${roleId}`)
   },
 
-  publishForm(data: { parentId: number; formKey: string; formName: string; icon?: string; sort?: number }) {
+  publishForm(data: { parentId: number; formKey: string; formName: string; icon?: string; sort?: number; menuMode?: string }) {
     return request.post('/system/menu/publish-form', data)
   }
 }

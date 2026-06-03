@@ -183,7 +183,7 @@ import { ElMessage } from 'element-plus'
 import {
   ArrowUp, ArrowDown, Delete, CopyDocument,
   Edit, Document, List, CircleCheck, Finished,
-  Calendar, Timer, Sort, FolderOpened,
+  Calendar, Timer, Sort, PictureFilled,
   Star, Histogram, Menu as MenuIcon
 } from '@element-plus/icons-vue'
 import type { FormFieldType, FormFieldDefinition, ValidationRules } from '@/types/form'
@@ -211,7 +211,7 @@ const fieldTypes = [
   { value: 'date', label: t('form.fieldTypes.date'), icon: Calendar },
   { value: 'datetime', label: t('form.fieldTypes.datetime'), icon: Timer },
   { value: 'number', label: t('form.fieldTypes.number'), icon: Sort },
-  { value: 'file', label: t('form.fieldTypes.file'), icon: FolderOpened },
+  { value: 'file', label: t('form.fieldTypes.file'), icon: PictureFilled },
   { value: 'rate', label: t('form.fieldTypes.rate'), icon: Star },
   { value: 'slider', label: t('form.fieldTypes.slider'), icon: Histogram },
   { value: 'cascader', label: t('form.fieldTypes.cascader'), icon: MenuIcon }

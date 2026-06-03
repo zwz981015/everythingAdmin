@@ -8,6 +8,16 @@
         <component :is="fileIcon" />
       </el-icon>
     </div>
+    <div class="file-grid-overlay">
+      <el-button
+        link
+        type="primary"
+        size="small"
+        @click.stop="$emit('copyUrl', fileUrl)"
+      >
+        <el-icon><Link /></el-icon>
+      </el-button>
+    </div>
     <div class="file-grid-info">
       <span class="file-grid-name" :title="file.originalName">{{ file.originalName }}</span>
       <span class="file-grid-size">{{ formatSize(file.fileSize) }}</span>
@@ -26,6 +36,7 @@ const props = defineProps<{
 
 defineEmits<{
   preview: [file: SysFile]
+  copyUrl: [url: string]
 }>()
 
 const isImage = computed(() => isImageFile(props.file.fileType))
@@ -50,6 +61,8 @@ const fileUrl = computed(() => {
   cursor: pointer;
   transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
   background: var(--el-fill-color-blank);
+  position: relative;
+  overflow: hidden;
 }
 .file-grid-card:hover {
   border-color: var(--el-color-primary-light-3);
@@ -82,6 +95,17 @@ const fileUrl = computed(() => {
   color: var(--el-text-color-secondary);
   background: var(--el-fill-color-light);
   border-radius: 6px;
+}
+
+.file-grid-overlay {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.file-grid-card:hover .file-grid-overlay {
+  opacity: 1;
 }
 
 .file-grid-info {

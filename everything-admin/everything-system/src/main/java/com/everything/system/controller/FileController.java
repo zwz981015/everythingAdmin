@@ -6,11 +6,17 @@ import com.everything.system.entity.SysFile;
 import com.everything.system.service.FileService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Map;
 
 /**
@@ -70,5 +76,23 @@ public class FileController {
     public Result<Void> deleteById(@PathVariable Long fileId) {
         fileService.deleteFileById(fileId);
         return Result.success();
+    }
+
+    /**
+     * 流式输出本地存储的文件（用于预览/下载）
+     */
+    @Operation(summary = "流式获取本地文件")
+    @GetMapping("/stream/{filename}")
+    public void streamFile(@PathVariable String filename, HttpServletResponse response) throws IOException {
+        Path filePath = Paths.get("./uploads").toAbsolutePath().normalize().resolve(filename);
+        if (!Files.exists(filePath)) {
+            response.sendError(HttpServletResponse.SC_NOT_FOUND);
+            return;
+        }
+        String mimeType = Files.probeContentType(filePath);
+        response.setContentType(mimeType != null ? mimeType : "application/octet-stream");
+        try (OutputStream out = response.getOutputStream()) {
+            Files.copy(filePath, out);
+        }
     }
 }

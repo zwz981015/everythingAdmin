@@ -4,6 +4,7 @@ import com.everything.system.model.monitor.*;
 import com.everything.system.service.MonitorService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import oshi.SystemInfo;
 import oshi.hardware.CentralProcessor;
@@ -29,6 +30,9 @@ public class MonitorServiceImpl implements MonitorService {
     private final RedisTemplate<String, Object> redisTemplate;
     private final SystemInfo systemInfo;
 
+    private volatile Server cachedServer;
+    private volatile long[] prevTicks;
+
     public MonitorServiceImpl(RedisTemplate<String, Object> redisTemplate, SystemInfo systemInfo) {
         this.redisTemplate = redisTemplate;
         this.systemInfo = systemInfo;
@@ -36,29 +40,45 @@ public class MonitorServiceImpl implements MonitorService {
 
     @Override
     public Server getServerInfo() {
-        Server server = new Server();
-        HardwareAbstractionLayer hal = systemInfo.getHardware();
+        if (cachedServer == null) {
+            refreshServerInfo();
+        }
+        return cachedServer;
+    }
 
-        server.setCpu(getCpuInfo(hal.getProcessor()));
-        server.setMem(getMemInfo(hal.getMemory()));
-        server.setJvm(getJvmInfo());
-        server.setSys(getSysInfo());
-        server.setDisks(getDiskInfo(systemInfo.getOperatingSystem()));
+    @Scheduled(fixedDelay = 60000, initialDelay = 0)
+    public void refreshServerInfo() {
+        try {
+            Server server = new Server();
+            HardwareAbstractionLayer hal = systemInfo.getHardware();
 
-        return server;
+            server.setCpu(getCpuInfo(hal.getProcessor()));
+            server.setMem(getMemInfo(hal.getMemory()));
+            server.setJvm(getJvmInfo());
+            server.setSys(getSysInfo());
+            server.setDisks(getDiskInfo(systemInfo.getOperatingSystem()));
+
+            cachedServer = server;
+        } catch (Exception e) {
+            log.error("获取服务器信息失败", e);
+        }
     }
 
     private Cpu getCpuInfo(CentralProcessor processor) {
         Cpu cpu = new Cpu();
         cpu.setCoreCount(processor.getLogicalProcessorCount());
 
-        long[] prevTicks = processor.getSystemCpuLoadTicks();
-        try { Thread.sleep(1000); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
-        long[] ticks = processor.getSystemCpuLoadTicks();
+        long[] currentTicks = processor.getSystemCpuLoadTicks();
+        long[] prev = prevTicks;
+        prevTicks = currentTicks;
 
-        long user = ticks[CentralProcessor.TickType.USER.getIndex()] - prevTicks[CentralProcessor.TickType.USER.getIndex()];
-        long sys = ticks[CentralProcessor.TickType.SYSTEM.getIndex()] - prevTicks[CentralProcessor.TickType.SYSTEM.getIndex()];
-        long idle = ticks[CentralProcessor.TickType.IDLE.getIndex()] - prevTicks[CentralProcessor.TickType.IDLE.getIndex()];
+        if (prev == null) {
+            return cpu;
+        }
+
+        long user = currentTicks[CentralProcessor.TickType.USER.getIndex()] - prev[CentralProcessor.TickType.USER.getIndex()];
+        long sys = currentTicks[CentralProcessor.TickType.SYSTEM.getIndex()] - prev[CentralProcessor.TickType.SYSTEM.getIndex()];
+        long idle = currentTicks[CentralProcessor.TickType.IDLE.getIndex()] - prev[CentralProcessor.TickType.IDLE.getIndex()];
         long total = user + sys + idle;
 
         cpu.setUserRate(total > 0 ? Math.round(user * 100.0 / total * 100.0) / 100.0 : 0);

@@ -41,10 +41,10 @@
               <el-icon><Upload /></el-icon> {{ $t('common.import') }}
             </el-button>
             <ExportButton api-url="/export/users" filename="用户列表" :label="$t('common.export')" />
-            <el-button type="danger" v-permission="'user:delete'" :disabled="!selectedIds.length" @click="handleBatchDelete">
+            <el-button type="danger" v-permission="'system:user:delete'" :disabled="!selectedIds.length" @click="handleBatchDelete">
               <el-icon><Delete /></el-icon> {{ $t('common.delete') }}
             </el-button>
-            <el-button type="primary" v-permission="'user:add'" @click="handleAdd">
+            <el-button type="primary" v-permission="'system:user:add'" @click="handleAdd">
               <el-icon><Plus /></el-icon> {{ $t('common.add') }}
             </el-button>
           </div>
@@ -88,7 +88,7 @@
               <el-button link type="info" @click="handleResetPwd(row)">
                 <el-icon><Lock /></el-icon> {{ $t('common.reset') }}
               </el-button>
-              <el-button link type="danger" v-permission="'user:delete'" @click="handleDelete(row)">
+              <el-button link type="danger" v-permission="'system:user:delete'" @click="handleDelete(row)">
                 <el-icon><Delete /></el-icon> {{ $t('common.delete') }}
               </el-button>
             </div>

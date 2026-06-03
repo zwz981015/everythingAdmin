@@ -85,16 +85,27 @@
         </div>
       </div>
 
-      <div v-if="viewMode === 'grid'" class="file-grid">
+      <div v-if="viewMode === 'grid' && loading" class="file-grid">
+        <div v-for="n in 8" :key="'skeleton-' + n" class="skeleton-card">
+          <div class="skeleton-thumbnail" />
+          <div class="skeleton-line skeleton-line-name" />
+          <div class="skeleton-line skeleton-line-size" />
+        </div>
+      </div>
+
+      <div v-else-if="viewMode === 'grid'" class="file-grid">
         <FileGridCard
           v-for="file in sortedTableData"
           :key="file.fileId"
           :file="file"
           @preview="handlePreview"
+          @copy-url="handleCopyUrl"
         />
       </div>
 
-      <el-table v-else :data="sortedTableData" v-loading="loading" stripe @selection-change="handleSelectionChange">
+      <el-empty v-if="!loading && sortedTableData.length === 0" :description="t('file.emptyHint')" />
+
+      <el-table v-if="viewMode === 'table'" :data="sortedTableData" v-loading="loading" stripe @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="50" align="center" />
         <el-table-column prop="fileId" :label="t('file.id')" width="80" align="center" />
         <el-table-column prop="originalName" :label="t('file.fileName')" min-width="200" show-overflow-tooltip />
@@ -110,10 +121,13 @@
         <el-table-column prop="storageType" :label="t('file.storage')" width="80" align="center" />
         <el-table-column prop="createBy" :label="t('file.uploader')" width="100" />
         <el-table-column prop="createTime" :label="t('file.uploadTime')" width="170" :formatter="formatTime" />
-        <el-table-column :label="t('common.action')" width="200" fixed="right">
+        <el-table-column :label="t('common.action')" width="240" fixed="right">
           <template #default="{ row }">
             <el-button link type="primary" size="small" @click="handlePreview(row)">{{ t('file.preview') }}</el-button>
             <el-button link type="primary" size="small" @click="handleDownload(row)">{{ t('file.download') }}</el-button>
+            <el-button link type="primary" size="small" @click="handleCopyUrl(getFileUrl(row))">
+              <el-icon><Link /></el-icon>
+            </el-button>
             <el-button link type="danger" size="small" @click="handleDelete(row)">{{ t('common.delete') }}</el-button>
           </template>
         </el-table-column>
@@ -145,12 +159,13 @@
 import { ref, reactive, onMounted, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Refresh, Upload, Delete, UploadFilled, Document, Close, SortUp, SortDown } from '@element-plus/icons-vue'
+import { Search, Refresh, Upload, Delete, UploadFilled, Document, Close, SortUp, SortDown, Link } from '@element-plus/icons-vue'
 import { fileApi } from '@/api/modules/file'
 import type { SysFile, FileQuery } from '@/api/modules/file'
-import { formatSize, sortFiles } from '@/utils/file'
+import { formatSize, sortFiles, copyFileUrl } from '@/utils/file'
 import type { SortBy, SortOrder } from '@/utils/file'
 import FileGridCard from './FileGridCard.vue'
+import FilePreviewDialog from './FilePreviewDialog.vue'
 
 const { t } = useI18n()
 
@@ -318,6 +333,15 @@ const handleDownload = (row: SysFile) => {
   link.click()
 }
 
+const handleCopyUrl = async (url: string) => {
+  try {
+    await copyFileUrl(url)
+    ElMessage.success(t('file.copyUrlSuccess'))
+  } catch {
+    ElMessage.error(t('file.copyUrlFail'))
+  }
+}
+
 const handleDelete = async (row: SysFile) => {
   try {
     await ElMessageBox.confirm(t('file.confirmDelete', { name: row.originalName }), t('common.confirm'))
@@ -406,6 +430,40 @@ onMounted(() => { loadData() })
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 12px;
 }
+
+.skeleton-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 10px;
+  background: var(--el-fill-color-blank);
+}
+.skeleton-thumbnail {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--el-fill-color-light) 25%, var(--el-fill-color) 50%, var(--el-fill-color-light) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+.skeleton-line {
+  height: 12px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--el-fill-color-light) 25%, var(--el-fill-color) 50%, var(--el-fill-color-light) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  margin-top: 8px;
+}
+.skeleton-line-name { width: 70%; }
+.skeleton-line-size { width: 40%; }
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
 .pagination-wrapper { display: flex; justify-content: flex-end; margin-top: 16px; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 </style>

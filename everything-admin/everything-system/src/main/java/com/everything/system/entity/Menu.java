@@ -32,6 +32,8 @@ public class Menu implements Serializable {
 
     private String formKey;
 
+    private String menuMode;
+
     private Integer sort;
 
     private Integer visible;

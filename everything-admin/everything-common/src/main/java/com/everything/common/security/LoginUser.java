@@ -72,6 +72,16 @@ public class LoginUser implements Serializable {
     private Set<String> menus;
 
     /**
+     * 数据范围: 1=全部, 2=本人, 3=本部门, 4=本部门及以下, 5=自定义
+     */
+    private Integer dataScope;
+
+    /**
+     * 自定义数据权限部门ID集合
+     */
+    private Set<Long> customDeptIds;
+
+    /**
      * 登录Token
      */
     private String token;

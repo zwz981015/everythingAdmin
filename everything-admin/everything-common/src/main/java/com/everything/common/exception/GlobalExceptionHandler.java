@@ -2,6 +2,7 @@ package com.everything.common.exception;
 
 import com.everything.common.result.Result;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.BindException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -43,6 +44,12 @@ public class GlobalExceptionHandler {
                 : "参数绑定失败";
         log.error("参数绑定异常: {}", message);
         return Result.error(400, message);
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public Result<Void> handleAccessDeniedException(AccessDeniedException e) {
+        log.warn("权限不足: {}", e.getMessage());
+        return Result.error(403, "权限不足");
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)

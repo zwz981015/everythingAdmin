@@ -8,6 +8,9 @@ export default defineConfig({
     vue(),
     UnoCSS()
   ],
+  define: {
+    global: 'globalThis'
+  },
   resolve: {
     alias: {
       '@': resolve(__dirname, 'src')
@@ -24,6 +27,11 @@ export default defineConfig({
       '/uploads': {
         target: 'http://localhost:8088',
         changeOrigin: true
+      },
+      '/ws': {
+        target: 'http://localhost:8088/api',
+        changeOrigin: true,
+        ws: true
       }
     }
   }

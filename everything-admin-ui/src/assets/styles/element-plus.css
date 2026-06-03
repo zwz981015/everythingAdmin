@@ -218,3 +218,87 @@
 .el-tabs__item:hover {
   color: var(--color-primary);
 }
+
+/* ============================================
+   Dark Mode Overrides
+   ============================================ */
+html.dark .el-button--default {
+  background-color: #313132;
+  border-color: #4c4d4f;
+  color: var(--text-regular);
+}
+
+html.dark .el-input__wrapper {
+  background-color: #313132;
+  box-shadow: 0 0 0 1px #4c4d4f inset;
+}
+
+html.dark .el-table {
+  --el-table-bg-color: #1d1e1f;
+  --el-table-tr-bg-color: #1d1e1f;
+  --el-table-header-bg-color: #262727;
+  --el-table-row-hover-bg-color: #2c2c2c;
+  --el-table-border-color: #3c3c3c;
+}
+
+html.dark .el-table th.el-table__cell {
+  background-color: #262727 !important;
+}
+
+html.dark .el-table--striped .el-table__body tr.el-table__row--striped td.el-table__cell {
+  background-color: #262727;
+}
+
+html.dark .el-card {
+  background-color: #1d1e1f;
+  border-color: #3c3c3c;
+}
+
+html.dark .el-dialog {
+  background-color: #1d1e1f;
+}
+
+html.dark .el-dialog__header {
+  border-bottom-color: #3c3c3c;
+}
+
+html.dark .el-dropdown-menu {
+  background-color: #1d1e1f;
+  border-color: #3c3c3c;
+}
+
+html.dark .el-dropdown-menu__item:hover {
+  background-color: #2c2c2c;
+}
+
+html.dark .el-select-dropdown {
+  background-color: #1d1e1f;
+  border-color: #3c3c3c;
+}
+
+html.dark .el-select-dropdown__item:hover {
+  background-color: #2c2c2c;
+}
+
+html.dark .el-pagination button,
+html.dark .el-pager li {
+  background-color: #313132;
+  color: var(--text-regular);
+}
+
+html.dark .el-popover {
+  background-color: #1d1e1f;
+  border-color: #3c3c3c;
+}
+
+html.dark .el-tag {
+  border-color: #4c4d4f;
+}
+
+html.dark .el-form-item__label {
+  color: var(--text-regular);
+}
+
+html.dark .el-menu {
+  background-color: var(--sidebar-bg);
+}

@@ -13,7 +13,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.multipart.MultipartFile;
-import software.amazon.awssdk.services.s3.S3Client;
 
 import java.util.Arrays;
 import java.util.Map;
@@ -33,9 +32,6 @@ class FileServiceRecordTest {
     private SysConfigMapper sysConfigMapper;
 
     @Mock
-    private S3Client s3Client;
-
-    @Mock
     private ConfigService configService;
 
     @Mock
@@ -48,7 +44,7 @@ class FileServiceRecordTest {
 
     @BeforeEach
     void setUp() {
-        fileService = new FileServiceImpl(sysConfigMapper, s3Client, configService, sysFileMapper);
+        fileService = new FileServiceImpl(sysConfigMapper, configService, sysFileMapper);
     }
 
     @Test

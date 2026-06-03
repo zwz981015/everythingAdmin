@@ -13,16 +13,16 @@
 
     <el-row :gutter="20" class="stat-row">
       <el-col :span="6">
-        <StatCard icon="User" :value="stats.userCount" :label="$t('dashboard.userCount')" color="#409eff" :trend="8" />
+        <StatCard :icon="User" :value="stats.userCount" :label="$t('dashboard.userCount')" color="#409eff" :trend="8" />
       </el-col>
       <el-col :span="6">
-        <StatCard icon="OfficeBuilding" :value="stats.deptCount" :label="$t('dashboard.deptCount')" color="#67c23a" :trend="3" />
+        <StatCard :icon="OfficeBuilding" :value="stats.deptCount" :label="$t('dashboard.deptCount')" color="#67c23a" :trend="3" />
       </el-col>
       <el-col :span="6">
-        <StatCard icon="Key" :value="stats.roleCount" :label="$t('dashboard.roleCount')" color="#e6a23c" :trend="-1" />
+        <StatCard :icon="Key" :value="stats.roleCount" :label="$t('dashboard.roleCount')" color="#e6a23c" :trend="-1" />
       </el-col>
       <el-col :span="6">
-        <StatCard icon="Menu" :value="stats.menuCount" :label="$t('dashboard.menuCount')" color="#909399" :trend="5" />
+        <StatCard :icon="Menu" :value="stats.menuCount" :label="$t('dashboard.menuCount')" color="#909399" :trend="5" />
       </el-col>
     </el-row>
 

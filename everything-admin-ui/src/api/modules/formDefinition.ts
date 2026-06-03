@@ -36,5 +36,9 @@ export const formDefinitionApi = {
 
   getMenuByFormId(id: number) {
     return request.get(`/system/form/definition/${id}/menu`)
+  },
+
+  getDetailByKey(formKey: string) {
+    return request.get(`/system/form/definition/key/${formKey}`)
   }
 }

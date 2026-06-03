@@ -1,0 +1,154 @@
+- generic [active] [ref=e1]:
+  - link "跳转到主要内容" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - generic [ref=e111]:
+    - complementary [ref=e112]:
+      - generic [ref=e113]:
+        - heading "Everything Admin" [level=1] [ref=e114]:
+          - generic [ref=e115]: Everything Admin
+        - button "折叠展开侧边栏" [ref=e116] [cursor=pointer]:
+          - img [ref=e118]
+      - menubar "主导航" [ref=e120]:
+        - menuitem "仪表盘" [ref=e121] [cursor=pointer]:
+          - img [ref=e123]
+          - generic [ref=e127]: 仪表盘
+        - menuitem "系统管理" [ref=e128]:
+          - generic [ref=e129] [cursor=pointer]:
+            - img [ref=e131]
+            - generic [ref=e133]: 系统管理
+            - img [ref=e135]
+    - generic [ref=e137]:
+      - generic [ref=e138]:
+        - navigation "面包屑导航" [ref=e140]:
+          - navigation "Breadcrumb" [ref=e141]:
+            - generic [ref=e142]:
+              - link "首页" [ref=e143]
+              - text: /
+            - link "首页" [ref=e145]
+        - generic [ref=e146]:
+          - button "切换暗色模式" [ref=e147] [cursor=pointer]:
+            - img [ref=e150]
+          - button "通知中心" [ref=e153] [cursor=pointer]:
+            - img [ref=e154]
+          - button "管理员" [ref=e159] [cursor=pointer]:
+            - img [ref=e161]
+            - generic [ref=e162]: 管理员
+            - img [ref=e164]
+      - main [ref=e166]:
+        - generic [ref=e167]:
+          - generic [ref=e168]:
+            - generic [ref=e169]:
+              - heading "仪表盘" [level=1] [ref=e170]
+              - paragraph [ref=e171]: 欢迎使用 Everything Admin 系统
+            - button "刷新数据" [ref=e172] [cursor=pointer]:
+              - generic [ref=e173]:
+                - img [ref=e175]
+                - text: 刷新数据
+          - generic [ref=e177]:
+            - generic [ref=e179]:
+              - img [ref=e182]
+              - generic [ref=e184]:
+                - generic [ref=e185]: "2"
+                - generic [ref=e186]: 用户总数
+              - generic [ref=e187]:
+                - img [ref=e189]
+                - generic [ref=e191]: 8%
+            - generic [ref=e193]:
+              - img [ref=e196]
+              - generic [ref=e200]:
+                - generic [ref=e201]: "4"
+                - generic [ref=e202]: 部门数量
+              - generic [ref=e203]:
+                - img [ref=e205]
+                - generic [ref=e207]: 3%
+            - generic [ref=e209]:
+              - img [ref=e212]
+              - generic [ref=e214]:
+                - generic [ref=e215]: "2"
+                - generic [ref=e216]: 角色数量
+              - generic [ref=e217]:
+                - img [ref=e219]
+                - generic [ref=e221]: 1%
+            - generic [ref=e223]:
+              - img [ref=e226]
+              - generic [ref=e228]:
+                - generic [ref=e229]: "85"
+                - generic [ref=e230]: 菜单数量
+              - generic [ref=e231]:
+                - img [ref=e233]
+                - generic [ref=e235]: 5%
+          - generic [ref=e236]:
+            - generic [ref=e238]:
+              - generic [ref=e240]: 快捷操作
+              - generic [ref=e241]:
+                - button "用户" [ref=e242] [cursor=pointer]:
+                  - img [ref=e245]
+                  - generic [ref=e247]: 用户
+                - button "角色管理" [ref=e248] [cursor=pointer]:
+                  - img [ref=e251]
+                  - generic [ref=e253]: 角色管理
+                - button "菜单管理" [ref=e254] [cursor=pointer]:
+                  - img [ref=e257]
+                  - generic [ref=e259]: 菜单管理
+                - button "部门管理" [ref=e260] [cursor=pointer]:
+                  - img [ref=e263]
+                  - generic [ref=e267]: 部门管理
+                - button "新增用户" [ref=e268] [cursor=pointer]:
+                  - img [ref=e271]
+                  - generic [ref=e273]: 新增用户
+                - button "新增角色" [ref=e274] [cursor=pointer]:
+                  - img [ref=e277]
+                  - generic [ref=e279]: 新增角色
+                - button "新增菜单" [ref=e280] [cursor=pointer]:
+                  - img [ref=e283]
+                  - generic [ref=e285]: 新增菜单
+                - button "新增部门" [ref=e286] [cursor=pointer]:
+                  - img [ref=e289]
+                  - generic [ref=e291]: 新增部门
+            - generic [ref=e293]:
+              - generic [ref=e295]: 系统状态
+              - generic [ref=e296]:
+                - generic [ref=e297]:
+                  - generic [ref=e298]: 当前版本
+                  - generic [ref=e299]: v1.0.0
+                - generic [ref=e300]:
+                  - generic [ref=e301]: 系统时间
+                  - generic [ref=e302]: 2026/05/26 15:40:30
+                - generic [ref=e303]:
+                  - generic [ref=e304]: 在线用户
+                  - generic [ref=e305]: 19 人
+                - generic [ref=e306]:
+                  - generic [ref=e307]: 数据库状态
+                  - generic [ref=e308]: 正常
+                - generic [ref=e309]:
+                  - generic [ref=e310]: Redis 状态
+                  - generic [ref=e311]: 正常
+          - generic [ref=e312]:
+            - generic [ref=e314]:
+              - generic [ref=e315]:
+                - generic [ref=e316]: 用户增长趋势
+                - radiogroup "radio-group" [ref=e317]:
+                  - generic [ref=e318]:
+                    - radio "近7天" [checked] [ref=e319]
+                    - generic [ref=e320] [cursor=pointer]: 近7天
+                  - generic [ref=e321]:
+                    - radio "近30天" [ref=e322]
+                    - generic [ref=e323] [cursor=pointer]: 近30天
+              - img "用户增长趋势" [ref=e324]
+            - generic [ref=e328]:
+              - generic [ref=e330]: 部门分布
+              - img "部门分布" [ref=e331]
+  - generic [ref=e73]:
+    - generic [ref=e74] [cursor=pointer]: ×
+    - generic [ref=e75]:
+      - generic [ref=e76]:
+        - img [ref=e77]
+        - generic [ref=e79]: 拖拽到此处完成下载
+        - generic [ref=e80]: 图片将完成下载
+      - generic [ref=e81]: AIX智能下载器
+  - img [ref=e84] [cursor=pointer]
+  - generic "flow-ai-assistant"
+  - generic [ref=e85]: "null"
+  - alert [ref=e334]:
+    - img [ref=e336]
+    - paragraph [ref=e338]: 登录成功

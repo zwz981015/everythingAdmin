@@ -99,12 +99,25 @@
           class="file-field"
         >
           <template v-if="localModel[field.fieldName]">
-            <el-link :href="String(localModel[field.fieldName])" target="_blank" class="file-name">
-              {{ extractFileName(String(localModel[field.fieldName])) }}
-            </el-link>
-            <el-button v-if="!disabled" link type="danger" size="small" @click="removeFile(field.fieldName)">
-              {{ $t('form.removeFile') }}
-            </el-button>
+            <div class="file-preview">
+              <template v-if="isImageUrl(String(localModel[field.fieldName]))">
+                <el-image
+                  :src="String(localModel[field.fieldName])"
+                  :preview-src-list="[String(localModel[field.fieldName])]"
+                  fit="cover"
+                  style="width: 80px; height: 80px; border-radius: 6px; cursor: pointer;"
+                  :preview-teleported="true"
+                />
+              </template>
+              <template v-else>
+                <el-link :href="String(localModel[field.fieldName])" target="_blank" class="file-name">
+                  {{ extractFileName(String(localModel[field.fieldName])) }}
+                </el-link>
+              </template>
+              <el-button v-if="!disabled" link type="danger" size="small" @click="removeFile(field.fieldName)">
+                {{ $t('form.removeFile') }}
+              </el-button>
+            </div>
           </template>
           <template v-else>
             <el-upload
@@ -160,6 +173,7 @@ import type { FormFieldDefinition } from '@/types/form'
 import { parseOptions, validateFormData } from '@/utils/form'
 import type { ValidationResult } from '@/utils/form'
 import { fileApi } from '@/api/modules'
+import { isImageUrl } from '@/utils/file'
 
 const props = withDefaults(defineProps<{
   fields: readonly FormFieldDefinition[]
@@ -246,6 +260,12 @@ const removeFile = (fieldName: string) => {
 <style scoped>
 .file-field {
   width: 100%;
+}
+
+.file-preview {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .file-name {

@@ -34,5 +34,4 @@ public class LogLogin implements Serializable {
 
     private Date loginTime;
 
-    private Integer deleted;
 }

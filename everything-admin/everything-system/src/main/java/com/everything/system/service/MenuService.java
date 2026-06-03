@@ -48,5 +48,5 @@ public interface MenuService {
     /**
      * 发布表单为菜单
      */
-    void publishFormAsMenu(Long parentId, String formKey, String formName, String icon, Integer sort);
+    void publishFormAsMenu(Long parentId, String formKey, String formName, String icon, Integer sort, String menuMode);
 }

@@ -6,7 +6,7 @@
           <span class="table-title">{{ $t('dept.title') }}</span>
           <div class="header-actions">
             <ExportButton api-url="/export/depts" filename="部门列表" :label="$t('common.export')" />
-            <el-button type="primary" v-permission="'dept:add'" @click="handleAdd(null)">
+            <el-button type="primary" v-permission="'system:dept:add'" @click="handleAdd(null)">
               <el-icon><Plus /></el-icon> {{ $t('common.add') }}
             </el-button>
           </div>
@@ -29,13 +29,13 @@
         <el-table-column :label="$t('common.action')" width="220" fixed="right">
           <template #default="{ row }">
             <div class="action-buttons">
-              <el-button link type="primary" v-permission="'dept:add'" @click="handleAdd(row)">
+              <el-button link type="primary" v-permission="'system:dept:add'" @click="handleAdd(row)">
                 <el-icon><Plus /></el-icon> {{ $t('common.add') }}
               </el-button>
-              <el-button link type="primary" v-permission="'dept:edit'" @click="handleEdit(row)">
+              <el-button link type="primary" v-permission="'system:dept:edit'" @click="handleEdit(row)">
                 <el-icon><Edit /></el-icon> {{ $t('common.edit') }}
               </el-button>
-              <el-button link type="danger" v-permission="'dept:delete'" @click="handleDelete(row)">
+              <el-button link type="danger" v-permission="'system:dept:delete'" @click="handleDelete(row)">
                 <el-icon><Delete /></el-icon> {{ $t('common.delete') }}
               </el-button>
             </div>

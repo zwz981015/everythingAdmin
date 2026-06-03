@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { User, Monitor } from '@element-plus/icons-vue'
 import StatCard from '../common/StatCard.vue'
 
 // Mock Element Plus components
@@ -22,7 +23,7 @@ describe('StatCard Component', () => {
     const wrapper = mount(StatCard, {
       ...globalMocks,
       props: {
-        icon: 'User',
+        icon: User,
         value: 1234,
         label: '总用户数'
       }
@@ -36,7 +37,7 @@ describe('StatCard Component', () => {
     const wrapper = mount(StatCard, {
       ...globalMocks,
       props: {
-        icon: 'User',
+        icon: User,
         value: 100,
         label: '用户',
         color: '#409EFF'
@@ -51,7 +52,7 @@ describe('StatCard Component', () => {
     const wrapper = mount(StatCard, {
       ...globalMocks,
       props: {
-        icon: 'User',
+        icon: User,
         value: 100,
         label: '用户'
       }
@@ -65,7 +66,7 @@ describe('StatCard Component', () => {
     const wrapper = mount(StatCard, {
       ...globalMocks,
       props: {
-        icon: 'User',
+        icon: User,
         value: 100,
         label: '用户',
         trend: 12.5
@@ -82,7 +83,7 @@ describe('StatCard Component', () => {
     const wrapper = mount(StatCard, {
       ...globalMocks,
       props: {
-        icon: 'User',
+        icon: User,
         value: 100,
         label: '用户',
         trend: -8.3
@@ -99,7 +100,7 @@ describe('StatCard Component', () => {
     const wrapper = mount(StatCard, {
       ...globalMocks,
       props: {
-        icon: 'User',
+        icon: User,
         value: 100,
         label: '用户'
       }
@@ -112,7 +113,7 @@ describe('StatCard Component', () => {
     const wrapper = mount(StatCard, {
       ...globalMocks,
       props: {
-        icon: 'Monitor',
+        icon: Monitor,
         value: '98.5%',
         label: '系统健康'
       }

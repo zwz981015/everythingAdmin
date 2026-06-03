@@ -62,11 +62,11 @@ describe('UserDropdown Component', () => {
 
   it('should show profile option', () => {
     const wrapper = mountComponent()
-    expect(wrapper.text()).toContain('个人中心')
+    expect(wrapper.text()).toContain('route.profile')
   })
 
   it('should show logout option', () => {
     const wrapper = mountComponent()
-    expect(wrapper.text()).toContain('退出登录')
+    expect(wrapper.text()).toContain('common.logout')
   })
 })

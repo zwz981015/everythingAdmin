@@ -2,6 +2,7 @@ package com.everything.system.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.everything.system.entity.Role;
+import com.everything.system.model.excel.RoleExcelModel;
 import java.util.List;
 import java.util.Map;
 
@@ -54,4 +55,9 @@ public interface RoleService {
      * 批量删除角色
      */
     void batchDelete(List<Long> ids);
+
+    /**
+     * 导出角色列表
+     */
+    List<RoleExcelModel> exportRoles();
 }

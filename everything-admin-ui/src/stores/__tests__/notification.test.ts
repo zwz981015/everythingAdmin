@@ -26,7 +26,7 @@ describe('Notification Store', () => {
 
   describe('fetchUnreadCount', () => {
     it('should fetch and set unread count', async () => {
-      vi.mocked(notificationApi.unreadCount).mockResolvedValue({ data: { count: 5 } })
+      vi.mocked(notificationApi.unreadCount).mockResolvedValue({ code: 200, message: 'success', data: { count: 5 }, timestamp: Date.now() })
       const store = useNotificationStore()
 
       await store.fetchUnreadCount()
@@ -47,7 +47,7 @@ describe('Notification Store', () => {
 
   describe('markAsRead', () => {
     it('should mark notification as read and decrement count', async () => {
-      vi.mocked(notificationApi.markAsRead).mockResolvedValue({ code: 200 })
+      vi.mocked(notificationApi.markAsRead).mockResolvedValue({ code: 200, message: 'success', data: undefined, timestamp: Date.now() })
       const store = useNotificationStore()
       store.unreadCount = 5
 
@@ -58,7 +58,7 @@ describe('Notification Store', () => {
     })
 
     it('should not decrement below zero', async () => {
-      vi.mocked(notificationApi.markAsRead).mockResolvedValue({ code: 200 })
+      vi.mocked(notificationApi.markAsRead).mockResolvedValue({ code: 200, message: 'success', data: undefined, timestamp: Date.now() })
       const store = useNotificationStore()
       store.unreadCount = 0
 
@@ -70,7 +70,7 @@ describe('Notification Store', () => {
 
   describe('markAllAsRead', () => {
     it('should mark all as read and reset count to 0', async () => {
-      vi.mocked(notificationApi.markAllAsRead).mockResolvedValue({ code: 200 })
+      vi.mocked(notificationApi.markAllAsRead).mockResolvedValue({ code: 200, message: 'success', data: undefined, timestamp: Date.now() })
       const store = useNotificationStore()
       store.unreadCount = 10
 

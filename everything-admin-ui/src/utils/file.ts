@@ -57,6 +57,18 @@ export function isImageFile(fileType: string): boolean {
   return IMAGE_TYPES.has(fileType.toLowerCase())
 }
 
+export function getFileExtensionFromUrl(url: string): string {
+  const pathname = url.split('?')[0].split('#')[0]
+  const filename = pathname.split('/').pop() || ''
+  const parts = filename.split('.')
+  if (parts.length < 2) return ''
+  return parts.pop()!.toLowerCase()
+}
+
+export function isImageUrl(url: string): boolean {
+  return isImageFile(getFileExtensionFromUrl(url))
+}
+
 export function isPreviewableFile(fileType: string): boolean {
   const t = fileType.toLowerCase()
   if (BINARY_DOC_TYPES.has(t)) return false
@@ -75,4 +87,8 @@ export function sortFiles(files: readonly SysFile[], sortBy: SortBy, order: Sort
 
   sorted.sort(comparators[sortBy] ?? comparators.name)
   return sorted
+}
+
+export async function copyFileUrl(fileUrl: string): Promise<void> {
+  await navigator.clipboard.writeText(fileUrl)
 }
